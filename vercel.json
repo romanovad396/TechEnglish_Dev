@@ -1,0 +1,1 @@
+{"framework":null,"buildCommand":"npm run build","outputDirectory":"public","trailingSlash":true,"headers":[{"source":"/(study|account)/(.*)","headers":[{"key":"X-Robots-Tag","value":"noindex, nofollow"}]}]}

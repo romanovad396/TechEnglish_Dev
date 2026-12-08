@@ -1,0 +1,1 @@
+function expand(){const el=document.getElementById(location.hash.slice(1));if(el)el.open=true;}expand();addEventListener('hashchange',expand);

@@ -1,0 +1,27 @@
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+*.log
+npm-debug.log*
+
+# Credentials and local environments
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Deployment and preview metadata
+.vercel/
+.openai/
+.sites-checkout/
+
+# Generated for the deployment origin by build.js
+/public/sitemap.xml
+
+# Editors and operating systems
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
