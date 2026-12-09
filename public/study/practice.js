@@ -21,6 +21,28 @@
       note:'В Present Perfect после has нужна третья форма глагола. Reduce → reduced. Результат изменения актуален сейчас.',
       source:'Round-Up 5 · Unit 1, Present Forms'
     }
+
+    ,{
+      title:'Describe a fallback value',file:'settings.js',lines:['const timeout = config.timeout ?? 5000;','// Keep zero; use the default only for null or undefined.'],
+      question:'Which sentence correctly describes the fallback?',
+      choices:['The default is used only when the value is null or undefined.','The default is used whenever the value is zero.','The default is always used.'],correct:0,
+      note:'Passive voice: is used — используется. The nullish coalescing operator (??) preserves 0 and uses the fallback only for null or undefined.',
+      source:'Original IT example · SDD Appendix B, Round-Up 5 Unit 6 (Passive Voice)'
+    },
+    {
+      title:'Describe a validation rule',file:'validation.js',lines:['const isValid = email.includes("@");','// Reject the input if the check fails.'],
+      question:'Complete the sentence: The input is ___ if the check fails. (reject)',
+      answers:['rejected'],
+      note:'Present Simple Passive: is + past participle. Reject → rejected. This is a simplified check, not complete email validation.',
+      source:'Original IT example · SDD Appendix B, Round-Up 5 Unit 6 (Passive Voice)'
+    },
+    {
+      title:'Read an immutable update',file:'tasks.js',lines:['const updated = tasks.map(task =>','  task.id === id ? { ...task, done: true } : task',');'],
+      question:'Which description is accurate?',
+      choices:['Every task is marked as done.','A new array is created, and matching tasks are marked as done.','The original array is sorted.'],correct:1,
+      note:'A new array is created — создаётся новый массив. Matching tasks are marked — подходящие задачи отмечаются. map does not sort the original array.',
+      source:'Original IT example · SDD Appendix B, Round-Up 5 Unit 6 (Passive Voice)'
+    }
   ];
   const docs=[
     {
