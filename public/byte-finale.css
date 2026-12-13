@@ -1,0 +1,50 @@
+.bf{--accent:#c5fb89;position:relative;display:flex;align-items:center;isolation:isolate;overflow:hidden;border:1px solid #928cfa59;border-radius:18px;background:radial-gradient(ellipse at 12% 90%,#34436a,transparent 52%),linear-gradient(115deg,#202043,#11182a);color:#f5f7ff;margin:16px 0;padding:14px 18px 14px 4px;text-align:left;line-height:1.4;box-sizing:border-box}
+.bf::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(1px 1px at 44% 34%,#dddfff,transparent) 0 0/47px 61px,radial-gradient(1px 1px at 70% 48%,#c9eafa,transparent) 0 0/83px 79px;opacity:.55}
+.bf-care{--accent:#ffbace}
+.light .bf{background:radial-gradient(ellipse at 10% 70%,#c9deff,transparent 55%),linear-gradient(115deg,#e5deff,#f5f9ff);color:#20284c}
+.bf-scene{position:relative;flex:0 0 138px;height:130px}
+.bf .bf-bot{width:100%;height:100%;overflow:visible;display:block}
+.bf-led{filter:drop-shadow(0 0 5px #bffe8b)}
+.bf-copy{min-width:0;display:grid;gap:5px;font:14px/1.45 system-ui,sans-serif;overflow-wrap:anywhere}
+.bf-copy b{font-size:clamp(17px,2vw,21px);line-height:1.2}
+.bf-copy [lang=ru]{opacity:.9}
+.bf-meta{display:flex;align-items:center;gap:12px;font:700 12px/1.4 monospace;letter-spacing:.12em;color:#cbc4ff;min-height:28px}
+.light .bf-meta{color:#564292}
+.bf-meta strong{display:inline-block;background:#c4fa88;color:#14251c;border-radius:20px;font:800 15px/1.3 monospace;letter-spacing:0;padding:5px 13px;white-space:nowrap;box-shadow:0 0 20px #b9ff7330}
+.bf-token,.bf-burst{position:absolute;left:80%;top:21%;color:var(--accent);font:24px/1 system-ui;transform:translate(-50%,-50%);text-shadow:0 0 14px currentColor}
+.light .bf-token,.light .bf-burst{color:#7455c7}
+.light .bf-care .bf-token,.light .bf-care .bf-burst{color:#c53970}
+.bf-burst i{position:absolute;width:4px;height:7px;border-radius:3px;background:currentColor;opacity:0}
+.bf-burst i:nth-child(even){background:#ac9bff}
+.bf-head,.bf-left,.bf-right,.bf-lift,.bf-shadow,.bf-smile{transform-box:fill-box;transform-origin:center}
+@media(max-width:530px){
+ .bf{flex-direction:column;text-align:center;padding:8px 14px 18px}
+ .bf-scene{flex:0 0 105px;width:114px}
+ .bf-meta{justify-content:center}
+}
+@media(prefers-reduced-motion:no-preference){
+ .bf-joy .bf-lift{animation:bf-hop 1.35s both}
+ .bf-joy .bf-shadow{animation:bf-shrink 1.35s}
+ .bf-joy .bf-left{animation:bf-wave 1.3s}
+ .bf-joy .bf-right{animation:bf-give 1.4s}
+ .bf-care .bf-head{animation:bf-nod 1.85s ease-in-out}
+ .bf-care .bf-left{animation:bf-hug 1.8s ease-in-out}
+ .bf-care .bf-right{animation:bf-give 1.9s .28s}
+ .bf-care .bf-smile{animation:bf-soften 1.5s}
+ .bf-token{animation:bf-offer .69s .42s backwards}
+ .bf-care .bf-token{animation-delay:.88s}
+ .bf-burst i{animation:bf-spark .86s calc(.82s + var(--lag))}
+ .bf-care .bf-burst i{animation-delay:calc(1.24s + var(--lag))}
+ .bf-meta strong{animation:bf-reward .65s .87s backwards}
+ .bf-care .bf-meta strong{animation-delay:1.32s}
+}
+@keyframes bf-hop{0%,100%{transform:none}14%{transform:translateY(6px) scale(1.05,.91)}38%{transform:translateY(-13px) rotate(-8deg)}60%{transform:translateY(3px) scale(1.03,.96)}79%{transform:translateY(-5px) rotate(5deg)}}
+@keyframes bf-shrink{38%,79%{transform:scaleX(.6);opacity:.1}}
+@keyframes bf-wave{28%,66%{transform:translate(-10px,-47px) rotate(-45deg)}47%,80%{transform:translate(-9px,-38px) rotate(20deg)}}
+@keyframes bf-give{35%{transform:translate(-17px,-6px) rotate(32deg)}58%,75%{transform:translate(12px,-24px) rotate(64deg)}}
+@keyframes bf-nod{27%,44%{transform:translateY(6px) rotate(-11deg)}74%{transform:translateY(-4px) rotate(6deg)}}
+@keyframes bf-hug{30%,66%{transform:translate(23px,-7px) rotate(54deg)}}
+@keyframes bf-soften{0%,50%{transform:scaleY(-.75)}90%{transform:scaleY(1.2)}}
+@keyframes bf-offer{0%{transform:translate(-30px,53px) scale(.1);opacity:0}68%{transform:translate(-50%,-80%) scale(1.32)}}
+@keyframes bf-spark{0%{transform:scale(.2);opacity:0}20%{opacity:1}100%{transform:translate(var(--x),var(--y)) rotate(150deg);opacity:0}}
+@keyframes bf-reward{0%{opacity:0;transform:translate(-62px,10px) scale(.25)}55%{opacity:1;transform:translateY(-5px) scale(1.14)}80%{transform:scale(.95)}}

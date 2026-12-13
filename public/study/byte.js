@@ -64,6 +64,8 @@ function shuffleOptions(q){
 }
 function shell(title,body,mood='ready'){
  dialog.innerHTML='<header class="byte-dialog-head">'+robot(model().rank,mood)+'<div><span class="byte-kicker">'+(run.mode==='bug'?'BUG HUNT':'BOSS BATTLE')+' / '+esc(run.level)+'</span><h2 id="byte-dialog-title" tabindex="-1">'+esc(title)+'</h2></div><button type="button" class="byte-close" data-byte="close" aria-label="Закрыть миссию">×</button></header>'+body;
+ if(run.result)dialog.querySelector('.byte-dialog-head .byte-robot').style.display='none';
+ if(run.result)dialog.querySelector('.byte-dialog-head').style.gridTemplateColumns='minmax(0,1fr) 36px';
  dialog.querySelector('h2').focus();
 }
 function showQuestion(){
@@ -88,11 +90,12 @@ function answer(i){
  const next=dialog.querySelector('[data-byte="next"]');next.hidden=false;next.textContent=run.index===run.pool.length-1?'Результат':'Следующее задание';next.focus();
 }
 function finish(){
+ const before=stats().xp;
  const result=E.record(state,{mode:run.mode,level:run.level,answers:run.answers,date:run.date});
  state=result.state;run.result=result;
  if(result.passed){window.studyStore.setItem(key,JSON.stringify(state));window.Course.recordGameActivity(run.mode==='bug'?'bug-'+run.pool[0].id:'boss-'+run.level);}
  const msg=result.passed?(run.mode==='bug'?'Bug fixed! Исправление сохранено.':'Boss defeated! Испытание пройдено.'):'Это тренировка, а не штраф. Попробуй ещё раз после разбора.';
- shell(result.passed?'Mission complete!':'Mission review','<p class="byte-result"><b>'+result.score+'/'+result.total+'</b> правильных ответов</p><p>'+esc(msg)+'</p>'+encouragement(result.score===result.total?'perfect':result.passed?'finished':'partial',run.index)+'<div class="byte-actions">'+action('retry','Повторить')+'<button type="button" class="limebtn" data-byte="close">К проекту</button></div>',result.passed?'happy':'thinking');
+ shell(result.passed?'Mission complete!':'Mission review','<p class="byte-result"><b>'+result.score+'/'+result.total+'</b> правильных ответов</p><p>'+esc(msg)+'</p>'+finale(result.passed?(result.score===result.total?'win':'pass'):'care',stats().xp-before)+'<div class="byte-actions">'+action('retry','Повторить')+'<button type="button" class="limebtn" data-byte="close">К проекту</button></div>',result.passed?'happy':'thinking');
 }
 function click(e){
  const b=e.target.closest('[data-byte]');if(!b||!dialog||!dialog.contains(b))return;
@@ -116,5 +119,6 @@ document.addEventListener('click',e=>{
  else if(a.startsWith('boss-'))open('boss',a.slice(5),b);
  else if(a==='export')exportLog();
 });
-window.ByteGame=Object.freeze({teaser,page,encouragement,avatar:()=>robot(model().rank)});
+function finale(mood,xp=0){return window.byteFinale?.({mood,xp,rank:model().rank})||encouragement(mood==='care'?'partial':'finished');}
+window.ByteGame=Object.freeze({finale,teaser,page,encouragement,avatar:()=>robot(model().rank)});
 })();

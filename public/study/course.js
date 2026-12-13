@@ -268,19 +268,19 @@ function addWord(l){
 }
 function finish(){
  view='summary';const r=run,c=r.marks.filter(m=>m.correct===true).length,unclear=r.marks.filter(m=>m.correct===null).length;
- activity();let note='',actions='';
+ activity();let xp=0,note='',actions='';
  if(r.mode==='test'){data.level=levels[r.rank];note='Рекомендуемый стартовый уровень — '+data.level+'.';actions=btn('tab-'+data.level,'Открыть уроки '+data.level,'ce-main');}
  else{
- let xp=0;if(r.mode==='lesson'&&!data.done.includes(r.l.id)){data.done.push(r.l.id);xp=c*10;}
+ if(r.mode==='lesson'&&!data.done.includes(r.l.id)){data.done.push(r.l.id);xp=c*10;}
  else if(r.mode==='warm'||r.mode==='drill')xp=c*5;
- data.xp+=xp;note=c+' из '+r.items.length+' подтверждённых ответов'+(unclear?' · '+unclear+' для самопроверки':'')+' · +'+xp+' XP';
+ data.xp+=xp;note=c+' из '+r.items.length+' подтверждённых ответов'+(unclear?' · '+unclear+' для самопроверки':'');
  const misses=[...new Set(r.marks.filter(m=>m.correct===false).map(m=>m.l))];
  if(r.mode==='drill'&&!misses.length&&!unclear)delete data.errors[r.l.id];
  actions=misses.length?'<h3>План повторения</h3>'+misses.map(i=>btn('drill-'+i,esc(lessons[i].title)+' · мини-урок')).join(''):'';
  if(r.mode==='lesson'){addWord(r.l);actions+='<p>В словаре: <b>'+esc(r.l.word)+'</b> — '+esc(r.l.meaning)+'.</p>';}
  actions+=btn('catalog','К урокам','ce-main');
  }
- save();shell(r.mode==='test'?'Диагностика завершена':'Практика завершена','Результат', '<p class="ce-summary">'+esc(note)+'</p>'+(window.ByteGame?.encouragement(c===r.items.length?'perfect':c+unclear===r.items.length?'finished':'partial',c)||'')+actions);
+ save();shell(r.mode==='test'?'Диагностика завершена':'Практика завершена','Результат', '<p class="ce-summary">'+esc(note)+'</p>'+(window.ByteGame?.finale(r.mode==='test'?(c<10?'start':'test'):c===r.items.length?'win':c+unclear===r.items.length?'done':c>=.8*r.items.length?'pass':'care',xp)||'')+actions);
 }
 function warmup(){
  const pool=shuffle(lessons.filter(l=>l.level===data.level)).slice(0,5);start(pool.map((l,i)=>i%2===0?choice(l):glossary(l)),'warm',pool[0]);
@@ -302,7 +302,7 @@ function review(){
 }
 function showCard(revealed=false){
  view='srs';const w=reviewCards[reviewAt];
- if(!w){shell('Слова повторены','Личный словарь','<p>Повторено карточек: '+reviewAt+'. Даты следующего повторения обновлены.</p>'+btn('vocab','Мой словарь','ce-main'));return;}
+ if(!w){shell('Слова повторены','Личный словарь','<p>Повторено карточек: '+reviewAt+'. Даты следующего повторения обновлены.</p>'+(window.ByteGame?.finale('done')||'')+btn('vocab','Мой словарь','ce-main'));return;}
  shell(w.word,'Карточка '+(reviewAt+1)+' / '+reviewCards.length,'<p>'+esc(w.level)+' · '+esc(w.module)+'</p><div class="ce-prompt">'+esc(w.example)+'</div>'+(revealed?'<p class="ce-summary">'+esc(w.meaning)+'</p>'+btn('remember','Помню','ce-main')+' '+btn('again','Повторить завтра'):btn('flip','Показать перевод','ce-main')));
 }
 function rate(familiar){const w=reviewCards[reviewAt],interval=[1,3,7,14,30],d=new Date();d.setDate(d.getDate()+(familiar?interval[w.step]:1));w.step=familiar?Math.min(4,w.step+1):0;w.due=day(d);activity();save();reviewAt++;showCard();}
