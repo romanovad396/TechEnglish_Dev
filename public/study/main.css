@@ -2,3 +2,20 @@
 .goal-line{display:flex;justify-content:space-between;margin-top:14px;padding-top:10px;border-top:1px solid var(--line);font-size:12px;color:var(--sub)}.goal-line b{color:var(--fg)}
 .training-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:16px;margin-top:20px}
 .profile-stats{display:flex;gap:26px;border-block:1px solid var(--line);padding:14px 0;margin-top:18px}.profile-stats b,.profile-stats small{display:block}.profile-stats small{font-size:12px;color:var(--sub)}
+
+
+/* Developer Universe: responsive release track, with text equivalents for every milestone. */
+.journey .over{color:var(--fg);margin-bottom:6px}
+.journey .journey-total{margin:0 0 12px;color:var(--fg)}
+.journey-track{list-style:none;padding:0;margin:0;display:grid;gap:0}
+.journey-stage{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.journey-node{display:grid;place-items:center;width:28px;height:28px;border:1px solid var(--line);border-radius:50%;font-weight:700;color:var(--fg);background:var(--hover)}
+.journey-info{min-width:0}
+.journey-info strong,.journey-info small{display:block;overflow-wrap:anywhere}
+.journey-info small,.journey-count{color:var(--sub);font-size:12px}
+.journey-count{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.journey-info progress{display:block;width:100%;height:8px;margin-top:8px;accent-color:var(--lime)}
+body.light .journey-info progress{accent-color:#52762c}
+.journey .journey-next{margin:14px 0 0;overflow-wrap:anywhere}
+.journey .limebtn,.journey .softbtn{margin-top:12px;max-width:100%;white-space:normal}
+@media(max-width:480px){.journey-stage{gap:8px;grid-template-columns:24px minmax(0,1fr) auto}.journey-node{width:24px;height:24px}.journey .limebtn,.journey .softbtn{width:100%}}

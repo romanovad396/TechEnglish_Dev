@@ -126,6 +126,21 @@ function stats(){
  while(data.dates.includes(day(d))){streak++;d.setDate(d.getDate()-1);}
  return {xp:data.xp,completed:data.done.length,words:Object.keys(data.words).length,streak,level:data.level,dates:[...data.dates],errors:{...data.errors},goal:data.goal,focus:data.focus,done:[...data.done]};
 }
+// Game milestones are derived from existing lesson progress, not a second XP balance.
+function journey(){
+ const done=new Set(data.done);
+ const stages=levels.map(level=>{
+  const items=lessons.filter(l=>l.level===level);
+  return {level,total:items.length,completed:items.filter(l=>done.has(l.id)).length};
+ });
+ const next=lessons.find(l=>l.level===data.level&&!done.has(l.id))||lessons.find(l=>!done.has(l.id));
+ return {stages,next:next?{level:next.level,title:next.title,id:next.id}:null};
+}
+function nextJourneyLesson(){
+ const next=journey().next;
+ if(next)open(next.level,next.id%8);
+ else browse();
+}
 function task(l,type,title,prompt,ref,options,source,more={}){return {l,type,title,prompt,ref,options,source,...more};}
 function choice(l,second=false){const sample=second?l.two:l.one, correct=answer(sample);return task(l,'choice','Выберите правильную форму',gap(sample),correct,shuffle([correct,...(second?l.alts:l.opts)]),'choice');}
 function glossary(l){const others=shuffle(lessons.filter(x=>x.meaning!==l.meaning));return task(l,'choice','Подберите перевод термина',l.word,l.meaning,shuffle([l.meaning,...new Set(others.slice(0,2).map(x=>x.meaning))]),'lex');}
@@ -299,5 +314,5 @@ function click(e){
  if(action==='add'){addWord(lessons[+param]);b.textContent='✓ В словаре';return;}
  if(action==='srs')return review();if(action==='flip')return showCard(true);if(action==='remember')return rate(true);if(action==='again')return rate(false);if(action==='export')return exportCsv();
 }
-window.Course={open,placement,vocabulary,review,browse,stats,warmup,drill,setGoal(minutes,focus){if([5,10,20].includes(Number(minutes)))data.goal=Number(minutes);if(goals.includes(focus))data.focus=focus;save();},titles:()=>levels.map((level,i)=>({level,title:modules[i][0],topic:modules[i].join(' · '),count:8}))};
+window.Course={open,placement,vocabulary,review,browse,stats,warmup,drill,journey,nextJourneyLesson,setGoal(minutes,focus){if([5,10,20].includes(Number(minutes)))data.goal=Number(minutes);if(goals.includes(focus))data.focus=focus;save();},titles:()=>levels.map((level,i)=>({level,title:modules[i][0],topic:modules[i].join(' · '),count:8}))};
 })();
