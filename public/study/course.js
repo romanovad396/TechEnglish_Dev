@@ -254,7 +254,7 @@ async function check(option){
  if(r.mode==='test'){r.balance+=correct?1:-1;if(Math.abs(r.balance)>=2){r.rank=Math.min(5,Math.max(0,r.rank+Math.sign(r.balance)));r.balance=0;}}
  if(option!==undefined)holder.querySelector('[data-ce="option-'+option+'"]').classList.add(correct?'ce-good':'ce-wrong');
  const remaining=r.i+1<(r.mode==='test'?20:r.items.length);
- modal.querySelector('.ce-result').innerHTML='<div class="ce-feedback '+(correct===false?'ce-error':'')+'"><b>'+(correct===null?'Сравните с образцом':correct?'Верно':'Разберём ответ')+'</b><p>'+esc(explanation)+'</p><small>Образец</small><div lang="en">'+esc(t.ref)+'</div>'+(r.mode==='test'?'':'<details><summary>Правило на английском</summary>'+esc(t.l.rule)+'</details>')+'</div>'+btn('next',remaining?'Дальше':'Посмотреть результат','ce-main');
+ modal.querySelector('.ce-result').innerHTML='<div class="ce-feedback '+(correct===false?'ce-error':'')+'"><b>'+(correct===null?'Сравните с образцом':correct?'Верно':'Разберём ответ')+'</b><p>'+esc(explanation)+'</p><small>Образец</small><div lang="en">'+esc(t.ref)+'</div>'+(r.mode==='test'?'':'<details><summary>Правило на английском</summary>'+esc(t.l.rule)+'</details>')+'</div>'+(window.ByteGame?.encouragement(correct===null?'review':correct?'correct':'retry',r.i)||'')+btn('next',remaining?'Дальше':'Посмотреть результат','ce-main');
  modal.querySelector('[data-ce="next"]').focus({preventScroll:true});
 }
 function next(){
@@ -280,7 +280,7 @@ function finish(){
  if(r.mode==='lesson'){addWord(r.l);actions+='<p>В словаре: <b>'+esc(r.l.word)+'</b> — '+esc(r.l.meaning)+'.</p>';}
  actions+=btn('catalog','К урокам','ce-main');
  }
- save();shell(r.mode==='test'?'Диагностика завершена':'Практика завершена','Результат', '<p class="ce-summary">'+esc(note)+'</p>'+actions);
+ save();shell(r.mode==='test'?'Диагностика завершена':'Практика завершена','Результат', '<p class="ce-summary">'+esc(note)+'</p>'+(window.ByteGame?.encouragement(c===r.items.length?'perfect':c+unclear===r.items.length?'finished':'partial',c)||'')+actions);
 }
 function warmup(){
  const pool=shuffle(lessons.filter(l=>l.level===data.level)).slice(0,5);start(pool.map((l,i)=>i%2===0?choice(l):glossary(l)),'warm',pool[0]);

@@ -1,13 +1,13 @@
 const {test}=require('node:test');
 const {readFileSync}=require('node:fs');
 const {join}=require('node:path');
-const paths=["course.js","byte-engine.js","byte.js","main.js","session.js","index.html","byte.css","mentor.js"];
+const paths=["course.js","byte-engine.js","byte.js","main.js","session.js","index.html","byte.css","mentor.js","practice.js"];
 const files=Object.fromEntries(paths.map(p=>[p,readFileSync(join(__dirname,'../public/study',p),'utf8')]));
 function runChecks(files){
  const store=new Map(),window={studyStore:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)},dispatchEvent:()=>{}},document={addEventListener:()=>{}};
  const load=path=>new Function("window","document","CustomEvent",files[path])(window,document,function(){});
  for(const path of ["course.js","byte-engine.js","byte.js"])load(path);
- for(const path of ["main.js","mentor.js"])new Function("window",files[path]);
+ for(const path of ["main.js","mentor.js","practice.js"])new Function("window",files[path]);
  const e=window.ByteEngine,d=new Date(2026,11,13,12),s=window.Course.stats(),j=window.Course.journey(),empty=e.normalize({});
  const checks=[];function check(name,ok){if(!ok)throw Error(name);checks.push(name)}
  check("36 questions across six levels",e.questions.length===36&&e.levels.every(l=>e.boss(l).length===6));
@@ -40,6 +40,21 @@ function runChecks(files){
  check("Mentor uses Byte avatar",files["mentor.js"].includes("window.ByteGame?.avatar()")&&window.ByteGame.avatar().includes("<svg"));
  check("Typed boss prompt available at every level",e.levels.every(l=>e.boss(l).find(q=>q.skill==="Backend").prompt.includes("___")));
  store.set("techenglish-byte-v1",JSON.stringify(boss.state));load("byte.js");check("Saved game progress restores",window.ByteGame.page().includes("B2</b> · Пройден")&&window.ByteGame.avatar().includes("byte-rank-2"));
+
+ check("First visit encouragement",e.motivation(empty,s,j,d).kind==="fresh");
+ check("Return after break without penalty",e.motivation(empty,{...s,dates:["2026-12-01"]},j,d).kind==="returning");
+ check("Yesterday activity invites small step",e.motivation(empty,{...s,dates:["2026-12-12"]},j,d).kind==="ready");
+ check("Today's course activity is acknowledged",e.motivation(empty,{...s,dates:[e.day(d)]},j,d).kind==="today");
+ check("Today's game activity is acknowledged",e.motivation(first.state,s,j,d).kind==="today");
+ const allStages={stages:j.stages.map(x=>({...x,completed:x.total}))};
+ check("Completed portfolio is acknowledged",e.motivation({bosses:e.levels},s,allStages,d).kind==="complete");
+ check("Bilingual messages for all outcomes",["fresh","ready","returning","today","complete","correct","retry","review","finished","partial","perfect","mentor"].every(k=>{const m=e.encouragement(k,d);return m.kind===k&&m.en.length>0&&/[а-яё]/i.test(m.ru)}));
+ check("Feedback varies by question",e.encouragement("retry",d,0).en!==e.encouragement("retry",d,1).en);
+ check("Unknown outcome uses safe fallback",e.encouragement("unknown",d).kind==="ready");
+ check("Bilingual HTML and optional warmup",window.ByteGame.teaser().includes('lang="en"')&&window.ByteGame.teaser().includes('lang="ru"')&&window.ByteGame.teaser().includes('data-act="warmup"'));
+ check("Course, practice and mentor encouragement connected",["course.js","practice.js","mentor.js"].every(p=>files[p].includes("window.ByteGame?.encouragement(")));
+ check("Game feedback distinguishes correct and retry",files["byte.js"].includes("encouragement(ok?'correct':'retry'")&&files["byte.js"].includes("result.passed?'finished':'partial'"));
+ check("No XP change from reading encouragement",(()=>{const before=window.Course.stats().xp;window.ByteGame.teaser();window.ByteGame.encouragement("retry");return window.Course.stats().xp===before})());
  return checks;
 }
 test('Byte game logic and static integration',()=>{const checks=runChecks(files);console.log(checks.join('\n'));});
