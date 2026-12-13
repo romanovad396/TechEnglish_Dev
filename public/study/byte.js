@@ -3,7 +3,7 @@
 const E=window.ByteEngine, key='techenglish-byte-v1';
 let state;
 try{state=E.normalize(JSON.parse(window.studyStore.getItem(key)||'{}'));}catch{state=E.normalize();}
-let dialog=null,run=null,returnAction=null;
+let dialog=null,run=null,returnAction=null,bugLevel=null;
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const stats=()=>window.Course.stats();
 const journey=()=>window.Course.journey();
@@ -26,16 +26,16 @@ function teaser(){
 }
 function action(name,label,extra=''){return '<button type="button" class="softbtn" data-byte="'+name+'" '+extra+'>'+esc(label)+'</button>';}
 function page(){
- const m=model(),s=stats(),j=journey(),level=E.levels.includes(s.level)?s.level:'A1',q=E.daily(level,new Date());
+ const m=model(),s=stats(),j=journey(),level=E.levels.includes(bugLevel)?bugLevel:E.levels.includes(s.level)?s.level:'A1';
  const dates=m.calendar.map(d=>'<span class="byte-day '+(d.active?'byte-active':'')+'" title="'+d.key+' · '+(d.active?'занятие':'нет занятия')+'" aria-label="'+d.key+' '+(d.active?'занятие':'нет занятия')+'">'+(d.active?'✓':'·')+'</span>').join('');
  const skills=m.skills.map(x=>'<li><b>'+esc(x.name)+'</b><progress max="'+x.total+'" value="'+x.done+'" aria-label="'+esc(x.name)+'"></progress><small>'+x.done+'/'+x.total+' заданий</small></li>').join('');
  const bosses=E.levels.map(l=>'<div class="byte-boss-row"><span><b>'+l+'</b> · '+(state.bosses.includes(l)?'Пройден':'6 заданий')+'</span>'+action('boss-'+l,state.bosses.includes(l)?'Повторить':'Начать')+'</div>').join('');
- const badges=m.badges.map(b=>'<li class="'+(b.earned?'byte-earned':'')+'"><span aria-hidden="true">'+(b.earned?'◆':'◇')+'</span><b>'+esc(b.name)+'</b><small>'+(b.earned?'Получено':'Ещё не получено')+'</small></li>').join('');
+ const badges=m.badges.map(b=>'<li class="'+(b.earned?'byte-earned':'')+'"><span aria-hidden="true">'+(b.earned?'◆':'◇')+'</span><b>'+esc(b.name)+'</b><small>'+esc(b.criteria)+'</small><small>'+(b.earned?'Получено':'Ещё не получено')+'</small></li>').join('');
  const releases=j.stages.map(t=>'<li><b>'+esc(t.level)+'</b><span>'+t.completed+'/'+t.total+' уроков · '+(state.bosses.includes(t.level)?'Boss ✓':'Boss ещё не пройден')+'</span><strong>'+(m.releases.includes(t.level)?'Выпущен':'В разработке')+'</strong></li>').join('');
  return '<div class="byte-universe"><div class="byte-hero card">'+robot(m.rank,'ready')+'<div><span class="byte-kicker">DEVELOPER UNIVERSE / '+esc(rankName[m.rank])+'</span><h1>Привет, я '+version(m.rank)+'!</h1><p>'+esc(speech(m))+'</p><div class="byte-actions"><button class="limebtn" data-act="nextJourneyLesson">Следующий урок</button><button class="softbtn" data-act="mentor">Поговорить с Tech Mentor</button></div><small>Улучшения Byte: 4 урока, 3 разных бага или 1 Boss для Developer; 24 урока или 3 релиза для Architect.</small></div></div>'+
- '<div class="byte-grid"><section class="card byte-panel"><span class="byte-kicker">DAILY MISSION / '+level+'</span><h2>Bug Hunt</h2><p>Исправь грамматический баг. '+(state.fixes.includes(q.id)?'Этот баг уже закрыт — можно повторить.':'Новый баг для твоей коллекции.')+'</p><p><b>'+state.fixes.length+'/12</b> уникальных багов закрыто</p>'+action('bug','Fix the bug')+'</section>'+
+ '<div class="byte-grid"><section class="card byte-panel"><span class="byte-kicker">DAILY MISSION / '+level+'</span><h2>Bug Hunt</h2><p>Исправь грамматический баг. За каждый новый баг +30 XP.</p><label class="byte-level">Уровень <select id="byte-bug-level">'+E.levels.map(l=>'<option '+(l===level?'selected':'')+'>'+l+'</option>').join('')+'</select></label><p><b>'+state.fixes.length+'/12</b> уникальных багов закрыто</p>'+action('bug','Fix the bug')+'</section>'+
  '<section class="card byte-panel"><span class="byte-kicker">COMMIT STREAK</span><h2>'+m.streak+' дней подряд</h2><div class="byte-calendar" aria-label="Активность за последние 28 дней">'+dates+'</div><p>Учебный коммит — день с завершённым уроком, повторением или успешной игровой миссией. Это не коммиты GitHub.</p></section>'+
- '<section class="card byte-panel"><span class="byte-kicker">BOSS BATTLE</span><h2>Испытания по уровням</h2><p>6 вопросов · нужно 5 правильных. Повторять можно без ограничений.</p>'+bosses+'</section>'+
+ '<section class="card byte-panel"><span class="byte-kicker">BOSS BATTLE</span><h2>Испытания по уровням</h2><p>6 вопросов · нужно 5 правильных. Первый успех +60 XP. Повторять можно без ограничений.</p>'+bosses+'</section>'+
  '<section class="card byte-panel"><span class="byte-kicker">SKILL TREE</span><h2>Дерево практики</h2><p>Ветки показывают решённые игровые задачи, а не профессиональную квалификацию.</p><ul class="byte-skills">'+skills+'</ul></section>'+
  '<section class="card byte-panel"><span class="byte-kicker">RELEASE DAY</span><h2>'+m.releases.length+'/6 релизов в портфолио</h2><p>Заверши все уроки уровня и пройди его Boss Battle, чтобы выпустить учебный релиз.</p><ul class="byte-releases">'+releases+'</ul>'+action('export','Скачать журнал релизов',m.releases.length?'':'disabled')+'</section>'+
  '<section class="card byte-panel"><span class="byte-kicker">ACHIEVEMENTS</span><h2>Коллекция достижений</h2><ul class="byte-badges">'+badges+'</ul><p>Ошибки не отнимают XP, жизни или улучшения Byte.</p></section></div></div>';
@@ -68,7 +68,7 @@ function shell(title,body,mood='ready'){
 }
 function showQuestion(){
  const q=run.pool[run.index];run.checked=false;run.order=shuffleOptions(q);
- shell('Миссия '+(run.index+1)+' / '+run.pool.length,'<progress class="byte-mission-progress" max="'+run.pool.length+'" value="'+run.index+'" aria-label="Прогресс миссии"></progress><p class="byte-kicker">'+esc(q.skill)+'</p><p class="byte-prompt" lang="en">'+esc(q.prompt)+'</p><div class="byte-options" role="group" aria-label="Варианты ответа">'+run.order.map(i=>'<button type="button" data-byte="answer-'+i+'" lang="en">'+esc(q.options[i])+'</button>').join('')+'</div><div class="byte-feedback" role="status" aria-live="polite"></div><div class="byte-actions"><button type="button" class="softbtn" data-byte="hint">Подсказка Byte</button><button type="button" class="limebtn" data-byte="next" hidden>Далее</button></div>');
+ shell('Миссия '+(run.index+1)+' / '+run.pool.length,'<progress class="byte-mission-progress" max="'+run.pool.length+'" value="'+run.index+'" aria-label="Прогресс миссии"></progress><p class="byte-kicker">'+esc(q.skill)+'</p><p class="byte-prompt" lang="en">'+esc(q.prompt)+'</p><div class="byte-options" role="group" aria-label="Варианты ответа">'+run.order.map(i=>'<button type="button" data-byte="answer-'+i+'" lang="en">'+esc(q.options[i])+'</button>').join('')+'</div><div class="byte-feedback" role="status" aria-live="polite"></div><div class="byte-actions">'+(run.mode==='bug'?'<button type="button" class="softbtn" data-byte="hint">Подсказка Byte</button>':'')+'<button type="button" class="limebtn" data-byte="next" hidden>Далее</button></div>');
 }
 function answer(i){
  if(run.checked||!run.order.includes(i))return;
@@ -82,7 +82,7 @@ function answer(i){
 function finish(){
  const result=E.record(state,{mode:run.mode,level:run.level,answers:run.answers,date:run.date});
  state=result.state;run.result=result;
- if(result.passed)window.studyStore.setItem(key,JSON.stringify(state));
+ if(result.passed){window.studyStore.setItem(key,JSON.stringify(state));window.Course.recordGameActivity(run.mode==='bug'?'bug-'+run.pool[0].id:'boss-'+run.level);}
  const msg=result.passed?(run.mode==='bug'?'Bug fixed! Исправление сохранено.':'Boss defeated! Испытание пройдено.'):'Это тренировка, а не штраф. Попробуй ещё раз после разбора.';
  shell(result.passed?'Mission complete!':'Mission review','<p class="byte-result"><b>'+result.score+'/'+result.total+'</b> правильных ответов</p><p>'+esc(msg)+'</p><p>Byte: ошибки помогают найти тему для повторения.</p><div class="byte-actions">'+action('retry','Повторить')+'<button type="button" class="limebtn" data-byte="close">К проекту</button></div>',result.passed?'happy':'thinking');
 }
@@ -90,7 +90,7 @@ function click(e){
  const b=e.target.closest('[data-byte]');if(!b||!dialog||!dialog.contains(b))return;
  const a=b.dataset.byte;
  if(a==='close')return dialog.close();
- if(a==='hint'){if(!run.checked)dialog.querySelector('.byte-feedback').textContent='Byte: '+run.pool[run.index].note;return;}
+ if(a==='hint'){if(run.mode==='bug'&&!run.checked)dialog.querySelector('.byte-feedback').textContent='Byte: '+run.pool[run.index].note;return;}
  if(a.startsWith('answer-'))return answer(Number(a.slice(7)));
  if(a==='next'&&run.checked){if(run.index+1===run.pool.length)return finish();run.index++;return showQuestion();}
  if(a==='retry'&&run.result){run.index=0;run.answers=[];run.result=null;return showQuestion();}
@@ -103,7 +103,7 @@ function exportLog(){
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-byte]');if(!b||!b.closest('#main')||dialog)return;
  const a=b.dataset.byte;
- if(a==='bug')open('bug',stats().level,b);
+ if(a==='bug'){bugLevel=document.querySelector('#byte-bug-level')?.value||stats().level;open('bug',bugLevel,b);}
  else if(a.startsWith('boss-'))open('boss',a.slice(5),b);
  else if(a==='export')exportLog();
 });
