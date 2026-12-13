@@ -110,11 +110,17 @@
     button.hidden=state.mode!=='local'||browserAvailability==='unavailable';
     button.disabled=false;
     button.textContent=browserAvailability==='available'?'Включить ИИ браузера':'Загрузить ИИ браузера';
-    dialog.querySelector('.tm-mode').textContent={model:'ИИ браузера',cloud:'Серверный ИИ',local:'Локальный справочник'}[state.mode];
+    dialog.querySelector('.tm-mode').textContent={model:'ИИ браузера',cloud:'Облачный ИИ',local:'Локальный справочник'}[state.mode];
     dialog.querySelector('.tm-cloud').textContent=state.mode==='cloud'?'Отключить облачный ИИ':'Облачный ИИ';
     dialog.querySelector('.tm-cloud').hidden=state.mode==='model';
   }
+  let cloudStart=0;
   function cloudOptions(){
+    if(state.busy)return;
+    if(state.mode!=='cloud'){
+      if(!window.confirm('Включить облачный ИИ до перезагрузки страницы? Вопросы, контекст урока и ответы на проверку будут отправляться через Vercel AI Gateway провайдеру модели. Не вводите личные данные, пароли и закрытый код.'))return;
+      cloudStart=state.history.length;
+    }
     state.mode=state.mode==='cloud'?'local':'cloud';updateMode();
   }
   async function infer(text,signal){
@@ -211,21 +217,22 @@
     let reply,fail=false;
     if (state.mode!=='local') {
       try {
-        const history=state.history.filter(x=>x.role!=='notice').slice(-5).map(m=>m.role+' — '+m.text).join('\n');
+        const history=state.history.slice(state.mode==='cloud'?cloudStart:0).filter(x=>x.role!=='notice').slice(-5).map(m=>m.role+' — '+m.text).join('\n');
         const raw=await infer('Return only JSON with two string fields: text (your answer in English) and translation (an accurate Russian translation of the entire answer). Use one short original IT example.\nLesson context:\n'+state.context.slice(0,1600)+'\nConversation:\n'+history,AbortSignal.timeout(30000));
         try{const parsed=JSON.parse(raw.match(/\{[\s\S]*\}/)?.[0]||'');if(typeof parsed.text==='string'&&parsed.text.trim())reply={text:parsed.text,translation:typeof parsed.translation==='string'?parsed.translation:null};}catch{}
+        if(!reply && state.mode==='cloud')throw Error('Invalid tutor response');
         if(!reply) reply={text:raw};
-      } catch {fail=true;}
+      } catch (err){fail=err.status?err.message:'Модель недоступна.';}
     }
     if (request!==state.request) return;
     if (!reply) reply=offline(q);
-    status.textContent=fail?'Модель недоступна. Ответ из локального справочника.':'';
+    status.textContent=fail?fail+' Ответ из локального справочника.':'';
     append('assistant',reply.text,reply.translation);state.busy=false;dialog.querySelector('.tm-send').disabled=false;
     input.focus();
   }
   function open(context) {
     const next=contextText(context);
-    if (next!==state.context) { state.request++;state.busy=false;state.history=[];state.exercise=null; }
+    if (next!==state.context) { state.request++;state.busy=false;state.history=[];cloudStart=0;state.exercise=null; }
     state.context=next;state.ctxObj=context && typeof context==='object'?context:null;
     if (!dialog) {
       dialog=document.createElement('dialog');dialog.className='tm-dialog';dialog.setAttribute('aria-labelledby','tm-title');document.body.append(dialog);
