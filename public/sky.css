@@ -19,15 +19,25 @@ body[data-sky]{isolation:isolate;min-height:100vh}
 [data-sky=home] .hero img{filter:drop-shadow(0 8px 32px #8374ff30)}
 #sky-theme{display:grid;place-items:center;border-radius:50%;width:38px;height:38px;padding:0;margin:0;border:1px solid #94affb66;background:#14223b;color:#ffe8a1}
 [data-sky]:not([data-sky=quiet]).light{color-scheme:light;color:#162447;background:#eff6ff}
-:is([data-sky=home],[data-sky=entry]).light :is(article,form,input){background:#ffffffea;border-color:#b9c6df}
-:is([data-sky=home],[data-sky=entry]).light :is(header,footer){border-color:#b1bfd9}
-:is([data-sky=home],[data-sky=entry]).light a:not(.button){color:#234793}
-:is([data-sky=home],[data-sky=entry]).light .brand b{color:#287243}
+:is([data-sky=home],[data-sky=entry],[data-sky=demo]).light :is(article,form,input){background:#ffffffea;border-color:#b9c6df}
+:is([data-sky=home],[data-sky=entry],[data-sky=demo]).light :is(header,footer){border-color:#b1bfd9}
+:is([data-sky=home],[data-sky=entry],[data-sky=demo]).light a:not(.button){color:#234793}
+:is([data-sky=home],[data-sky=entry],[data-sky=demo]).light .brand b{color:#287243}
 .light #sky-theme{color:#3b408a;background:#fff}
 @media(max-width:760px){
  [data-sky=home] .hero{grid-template-columns:1fr}
  [data-sky=home] h1{font-size:clamp(1.65rem,7.9vw,3.5rem)}
  [data-sky=entry] h1{font-size:clamp(2rem,9vw,3rem)}
- :is([data-sky=home],[data-sky=entry]) nav{gap:.7rem;font-size:.91rem}
+ :is([data-sky=home],[data-sky=entry],[data-sky=demo]) nav{gap:.7rem;font-size:.91rem}
 }
 @media print,(forced-colors:active){#sky{display:none}}
+
+[data-sky=demo] main{max-width:840px;padding-block:clamp(2rem,5vw,4rem);overflow-wrap:anywhere}
+[data-sky=demo] h1{font-size:clamp(1.85rem,5vw,4rem);margin:.3em 0}
+[data-sky=demo] article{margin:1.3rem 0;padding:clamp(1rem,3vw,2rem);background:#101a30d6;border-color:#94affb42;box-shadow:0 10px 36px #0002}
+[data-sky=demo] h2{margin:0;font-size:clamp(1.25rem,3vw,1.65rem)}
+[data-sky=demo] details{background:#080f207a;border-color:#94affb42;padding:.8rem 1rem;margin-bottom:0}
+[data-sky=demo].light details{background:#edf3ff;color:#162447;border-color:#c4d2ef}
+[data-sky=demo].light .level{color:#266139}
+[data-sky=demo].light article{background:#ffffffe0}
+[data-sky=demo] article button{max-width:100%;overflow-wrap:anywhere}
