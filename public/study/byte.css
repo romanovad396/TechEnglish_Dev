@@ -47,3 +47,6 @@ body.light .byte-badges .byte-earned span{color:#376222}
 @media(max-width:720px){.byte-grid{grid-template-columns:1fr}.byte-hero,.byte-teaser{grid-template-columns:100px minmax(0,1fr);padding:16px;gap:12px}}
 @media(max-width:390px){.byte-hero,.byte-teaser{grid-template-columns:1fr}.byte-hero .byte-robot,.byte-teaser .byte-robot{max-width:96px}.byte-dialog{padding:14px}.byte-dialog-head{grid-template-columns:48px minmax(0,1fr) 36px}}
 @media(prefers-reduced-motion:reduce){.byte-float,.byte-eye,.byte-happy .byte-float{animation:none}}
+
+.byte-mentor-mark .byte-robot{width:34px;height:34px;max-width:none}.byte-mentor-mark .byte-float{animation:none}
+.byte-input-label{font-size:14px;color:var(--sub)}.byte-options input{width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;color:var(--fg);background:var(--bg)}.byte-options input:focus-visible{outline:2px solid var(--purple);outline-offset:2px}
