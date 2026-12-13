@@ -121,6 +121,17 @@ let data;try{data=JSON.parse(window.studyStore.getItem(key))||{};}catch{data={};
 data={xp:0,done:[],words:{},errors:{},dates:[],level:'B1',goal:10,focus:goals[3],...data};
 function save(){try{window.studyStore.setItem(key,JSON.stringify(data));}catch{}window.dispatchEvent(new CustomEvent('coursechange'));}
 function activity(){const now=day();if(!data.dates.includes(now))data.dates.push(now);}
+// Game XP is awarded once per unique mission; repeat practice still records activity.
+function recordGameActivity(reward){
+ const valid=typeof reward==='string'&&/^(bug-(A1|A2|B1|B2|C1|C2)-[01]|boss-(A1|A2|B1|B2|C1|C2))$/.test(reward);
+ if(!valid)return;
+ if(!Array.isArray(data.gameRewards))data.gameRewards=[];
+ if(!data.gameRewards.includes(reward)){
+  data.gameRewards.push(reward);
+  data.xp+=reward.startsWith('bug-')?30:60;
+ }
+ activity();save();
+}
 function stats(){
  let streak=0, d=new Date(); if(!data.dates.includes(day(d)))d.setDate(d.getDate()-1);
  while(data.dates.includes(day(d))){streak++;d.setDate(d.getDate()-1);}
@@ -314,5 +325,5 @@ function click(e){
  if(action==='add'){addWord(lessons[+param]);b.textContent='✓ В словаре';return;}
  if(action==='srs')return review();if(action==='flip')return showCard(true);if(action==='remember')return rate(true);if(action==='again')return rate(false);if(action==='export')return exportCsv();
 }
-window.Course={open,placement,vocabulary,review,browse,stats,warmup,drill,journey,nextJourneyLesson,setGoal(minutes,focus){if([5,10,20].includes(Number(minutes)))data.goal=Number(minutes);if(goals.includes(focus))data.focus=focus;save();},titles:()=>levels.map((level,i)=>({level,title:modules[i][0],topic:modules[i].join(' · '),count:8}))};
+window.Course={open,placement,vocabulary,review,browse,stats,warmup,drill,journey,nextJourneyLesson,recordGameActivity,setGoal(minutes,focus){if([5,10,20].includes(Number(minutes)))data.goal=Number(minutes);if(goals.includes(focus))data.focus=focus;save();},titles:()=>levels.map((level,i)=>({level,title:modules[i][0],topic:modules[i].join(' · '),count:8}))};
 })();
