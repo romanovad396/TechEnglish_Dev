@@ -1,0 +1,33 @@
+body[data-sky]{isolation:isolate;min-height:100vh}
+#sky{
+ position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1;
+ background:radial-gradient(ellipse 55% 66% at 91% 24%,#633caa60,transparent),
+ radial-gradient(ellipse 58% 50% at 65% 56%,#24458968,transparent),
+ radial-gradient(ellipse 45% 64% at 4% 95%,#14697c55,transparent),#070c1c
+}
+.light #sky{
+ background:radial-gradient(ellipse 62% 75% at 86% 20%,#d8c9ff,transparent),
+ radial-gradient(ellipse 60% 66% at 62% 60%,#bfe4ff,transparent),
+ radial-gradient(ellipse 55% 60% at 4% 100%,#b9f1ed,transparent),#f7faff
+}
+[data-sky=quiet] #sky{opacity:.38}
+[data-sky=quiet].light #sky{opacity:.58}
+[data-sky=entry] form,[data-sky=home] article{background:#101a30ed;border-color:#94affb42;box-shadow:0 10px 36px #0002}
+[data-sky=entry] input{background:#080f20;border-color:#62728c;color:inherit}
+[data-sky=home] .hero{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)}
+[data-sky=home] h1{font-size:clamp(2rem,5.3vw,4.65rem);overflow-wrap:anywhere}
+[data-sky=home] .hero img{filter:drop-shadow(0 8px 32px #8374ff30)}
+#sky-theme{display:grid;place-items:center;border-radius:50%;width:38px;height:38px;padding:0;margin:0;border:1px solid #94affb66;background:#14223b;color:#ffe8a1}
+[data-sky]:not([data-sky=quiet]).light{color-scheme:light;color:#162447;background:#eff6ff}
+:is([data-sky=home],[data-sky=entry]).light :is(article,form,input){background:#ffffffea;border-color:#b9c6df}
+:is([data-sky=home],[data-sky=entry]).light :is(header,footer){border-color:#b1bfd9}
+:is([data-sky=home],[data-sky=entry]).light a:not(.button){color:#234793}
+:is([data-sky=home],[data-sky=entry]).light .brand b{color:#287243}
+.light #sky-theme{color:#3b408a;background:#fff}
+@media(max-width:760px){
+ [data-sky=home] .hero{grid-template-columns:1fr}
+ [data-sky=home] h1{font-size:clamp(1.65rem,7.9vw,3.5rem)}
+ [data-sky=entry] h1{font-size:clamp(2rem,9vw,3rem)}
+ :is([data-sky=home],[data-sky=entry]) nav{gap:.7rem;font-size:.91rem}
+}
+@media print,(forced-colors:active){#sky{display:none}}
