@@ -9,12 +9,17 @@ export default async function handler(req,res){
   const base=process.env.SUPABASE_URL,apikey=process.env.SUPABASE_ANON_KEY;
   if(!base||!apikey)return fail(503,'Вход станет доступен после подключения базы аккаунтов.');
   const token=(req.headers.cookie||'').match(/(?:^|; *)te_session=([^;]+)/)?.[1];
-  const request=(path,opts={})=>fetch(base+path,{...opts,signal:AbortSignal.timeout(10000),headers:{apikey,'Content-Type':'application/json',Authorization:'Bearer '+(token||apikey),...opts.headers}});
+  const request=(path,opts={})=>fetch(base+path,{...opts,signal:AbortSignal.timeout(10000),headers:{apikey,'Content-Type':'application/json',...(token && action!=='login' && action!=='register' ? {Authorization:'Bearer '+token} : {}),...opts.headers}});
   try{
     if(action==='login'||action==='register'){
       if(typeof email!=='string'||email.length>254||typeof password!=='string'||password.length>128||!password)return fail(400,'Проверьте email и пароль.');
       const r=await request(action==='login'?'/auth/v1/token?grant_type=password':'/auth/v1/signup',{method:'POST',body:JSON.stringify({email,password})});
-      if(!r.ok)return fail(r.status===429?429:400,'Проверьте данные и подтверждение адреса электронной почты.');
+      if(!r.ok){
+        const {error_code,code}=await r.json().catch(()=>({}));
+        if(error_code==='email_address_not_authorized'||code==='email_address_not_authorized')return fail(503,'Отправка писем на этот адрес пока недоступна. Администратору нужно подключить почтовый сервис.');
+        if(r.status===429)return fail(429,'Слишком много запросов. Попробуйте позже.');
+        return fail(400,'Проверьте данные и подтверждение адреса электронной почты.');
+      }
       const auth=await r.json();
       if(auth.access_token)res.setHeader('Set-Cookie',cookie(auth.access_token));
       return res.json({signedIn:Boolean(auth.access_token)});
