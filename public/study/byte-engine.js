@@ -37,7 +37,7 @@ window.ByteEngine=(function makeEngine(rows){
   const calendar=Array.from({length:28},(_,i)=>{const d=new Date(date);d.setDate(d.getDate()-27+i);const key=day(d);return {key,active:activity.has(key)};});
   let streak=0,d=new Date(date);if(!activity.has(day(d)))d.setDate(d.getDate()-1);while(activity.has(day(d))){streak++;d.setDate(d.getDate()-1);}
   const rank=(stats.completed>=24||releases.length>=3)?3:(stats.completed>=4||s.fixes.length>=3||s.bosses.length>=1)?2:1;
-  return {rank,releases,calendar,streak,skills:skills.map(name=>({name,done:questions.filter(q=>q.skill===name&&s.correct.includes(q.id)).length,total:levels.length})),badges:[{name:'First Commit',earned:stats.completed>0},{name:'Bug Hunter',earned:s.fixes.length>=10},{name:'First Release',earned:releases.length>0},{name:'Boss Breaker',earned:s.bosses.length>0},{name:'Docs Explorer',earned:s.correct.includes('B1-2')&&s.correct.includes('B2-2')},{name:'Tech Lead',earned:releases.includes('C2')},{name:'Commit Streak',earned:streak>=7}]};
+  return {rank,releases,calendar,streak,skills:skills.map(name=>({name,done:questions.filter(q=>q.skill===name&&s.correct.includes(q.id)).length,total:levels.length})),badges:[{name:'First Commit',earned:stats.completed>0||s.dates.length>0},{name:'Bug Hunter',earned:s.fixes.length>=10},{name:'First Release',earned:releases.length>0},{name:'Boss Breaker',earned:s.bosses.length>0},{name:'Docs Ninja',earned:s.correct.includes('B1-2')&&s.correct.includes('B2-2')},{name:'Code Master',earned:s.correct.includes('A1-2')&&s.correct.includes('C1-2')},{name:'Tech Lead',earned:releases.includes('C2')},{name:'Commit Streak',earned:streak>=7}]};
  }
  return {levels,questions,normalize,daily,boss,record,summary,day};
 })({
@@ -58,7 +58,7 @@ window.ByteEngine=(function makeEngine(rows){
   ],
   [
    "Backend",
-   "The API sends a ___.",
+   "Code: return { status: 200 };\nThe API sends a ___.",
    "response|keyboard|screen",
    0,
    "Response — ответ API."
@@ -146,7 +146,7 @@ window.ByteEngine=(function makeEngine(rows){
   ],
   [
    "Backend",
-   "The request ___ by the server.",
+   "API guide: the server validates every request.\nThe request ___ by the server.",
    "is validated|validate|is validate",
    0,
    "Passive Voice: be + past participle."
@@ -190,7 +190,7 @@ window.ByteEngine=(function makeEngine(rows){
   ],
   [
    "Backend",
-   "The token must ___ before use.",
+   "API guide: verify tokens before use.\nThe token must ___ before use.",
    "be verified|verified|be verify",
    0,
    "Modal passive: must be + past participle."
@@ -234,7 +234,7 @@ window.ByteEngine=(function makeEngine(rows){
   ],
   [
    "Backend",
-   "The ___ of the cache reduced latency.",
+   "Code review: a cache was implemented.\nThe ___ of the cache reduced latency.",
    "implementation|implement|implemented",
    0,
    "Nominalisation: implementation."
