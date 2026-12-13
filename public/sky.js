@@ -31,7 +31,7 @@
  if(!ctx)return;
  let stars,links,w,h,frame,time=0,last=0,seed;
  const rand=()=> (seed=seed*16807%2147483647)/2147483647;
- const mouse={x:0,y:0,active:false};
+ const mouse={x:0,y:0,active:false,touch:false,strength:0};
  // Normalized paths for Cassiopeia, the Dipper and Orion.
  const shapes=[
    [[0,0],[.19,.28],[.42,.12],[.65,.36],[1,.06]],
@@ -54,7 +54,10 @@
    }
  }
  function resize(){
-   w=innerWidth;h=innerHeight;
+   // The mobile address bar changes innerHeight during a swipe.
+   const width=sky.clientWidth,height=sky.clientHeight;
+   if(w===width&&h===height)return;
+   w=width;h=height;
    const scale=Math.min(devicePixelRatio||1,2);
    sky.width=w*scale;sky.height=h*scale;ctx.setTransform(scale,0,0,scale,0,0);
    seed=497;stars=[];links=[];
@@ -73,22 +76,38 @@
  function draw(dt){
    ctx.clearRect(0,0,w,h);
    const light=isDay(), motion=reduced.matches?0:quiet ? .45:1;
-   const radius=Math.min(w*.36,quiet?145:215);
+   const radius=mouse.touch?(quiet?160:195):Math.min(w*.36,quiet?145:215);
+   mouse.strength+=((mouse.active?1:0)-mouse.strength)*(1-Math.exp(-dt*(mouse.active?23:6)));
    const near=[];
    for(const p of stars){
      const k=motion*p.depth, phase=time*.38+p.phase;
      const x=p.x+Math.cos(phase)*k*13,y=p.y+Math.sin(phase*.87)*k*10;
      const dx=mouse.x-x,dy=mouse.y-y,d=Math.hypot(dx,dy);
-     const pull=mouse.active?Math.max(0,1-d/radius):0;
-     const ease=1-Math.exp(-dt*(pull?9:4));
-     p.dx+=(dx*pull*k*.95-p.dx)*ease;
-     p.dy+=(dy*pull*k*.95-p.dy)*ease;
+     const pull=mouse.strength*Math.max(0,1-d/radius);
+     const gain=mouse.touch?1.55:.95;
+     const ease=1-Math.exp(-dt*(pull>.05?(mouse.touch?17:9):4));
+     p.dx+=(dx*pull*k*gain-p.dx)*ease;
+     p.dy+=(dy*pull*k*gain-p.dy)*ease;
      p.sx=x+p.dx*(motion?1:0);p.sy=y+p.dy*(motion?1:0);p.pull=pull;
      if(pull>.33&&motion)near.push(p);
    }
    ctx.strokeStyle=light?'#5853ab':'#96caff';ctx.lineWidth=1;
    for(const [a,b] of links)line(a,b,.34+.34*a.pull);
    // Connect nearby stars to each other, keeping the cursor itself free.
+   if(mouse.touch&&mouse.strength>.015&&motion){
+     // A small constellation follows the fingertip even in a sparse patch.
+     const points=[];
+     for(let i=0;i<5;i++){
+       const angle=i*1.26+time*.45;
+       const radius=(i%2?52:34)*mouse.strength;
+       const pt={sx:mouse.x+Math.cos(angle)*radius,sy:mouse.y+Math.sin(angle)*radius};
+       if(i)line(points[i-1],pt,.5*mouse.strength);
+       points.push(pt);
+       ctx.globalAlpha=mouse.strength;
+       ctx.fillStyle=light?'#6151b0':'#cefaff';
+       ctx.beginPath();ctx.arc(pt.sx,pt.sy,1.9,0,Math.PI*2);ctx.fill();
+     }
+   }
    near.sort((a,b)=>b.pull-a.pull);
    for(let i=1;i<Math.min(near.length,12);i++){
      const a=near[i];let closest,dist=radius*.46;
@@ -126,18 +145,29 @@
  function restart(){
    cancelAnimationFrame(frame);
    if(document.hidden)return;
-   mouse.active=false;draw(0);
+   mouse.active=false;mouse.strength=0;draw(0);
    if(!reduced.matches)frame=requestAnimationFrame(loop);
  }
- addEventListener('pointermove',e=>{mouse.x=e.clientX;mouse.y=e.clientY;mouse.active=true},{passive:true});
+ function follow(point,touch){
+   if(reduced.matches)return;
+   mouse.x=point.clientX;mouse.y=point.clientY;
+   mouse.touch=touch;mouse.active=true;
+ }
  const leave=()=>mouse.active=false;
- addEventListener('pointerout',e=>{if(!e.relatedTarget)leave()});
- addEventListener('pointercancel',leave);
- addEventListener('pointerup',e=>{if(e.pointerType==='touch')leave()});
+ // Native scrolling cancels pointer streams. Passive touch events keep tracking
+ // the finger without preventing scrolling, tapping or pinch zoom.
+ const touch=e=>e.touches.length===1?follow(e.touches[0],true):leave();
+ for(const type of ['touchstart','touchmove','touchend','touchcancel']){
+   addEventListener(type,touch,{passive:true,capture:true});
+ }
+ addEventListener('pointermove',e=>{if(e.pointerType!=='touch')follow(e,false)},{passive:true});
+ addEventListener('pointerout',e=>{if(e.pointerType!=='touch'&&!e.relatedTarget)leave()});
+ addEventListener('pointercancel',e=>{if(e.pointerType!=='touch')leave()});
  addEventListener('blur',leave);
  addEventListener('resize',resize);
  document.addEventListener('visibilitychange',restart);
  reduced.addEventListener('change',restart);
- new MutationObserver(()=>{theme();restart()}).observe(body,{attributes:true,attributeFilter:['class']});
+ let day=isDay();
+ new MutationObserver(()=>{if(isDay()!==day){day=isDay();theme();restart()}}).observe(body,{attributes:true,attributeFilter:['class']});
  resize();
 })();

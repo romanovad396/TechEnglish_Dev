@@ -38,8 +38,33 @@ setInterval(()=>{
  const times=studyTime();times[key]=(times[key]||0)+seconds;window.studyStore.setItem('te-study-time',JSON.stringify(times));
  if(!location.hash||location.hash==='#overview')render();
 },10000);
-const settings=()=>{const s=getStats(),achievements=[];if(s.completed)achievements.push('Первый урок');if(s.streak>=10)achievements.push('10 дней подряд');if(s.words>=10)achievements.push('10 слов в словаре');$('#learning-stats').innerHTML='<div class="profile-stats"><div><b>'+s.completed+'/48</b><small>Уроков</small></div><div><b>'+s.words+'</b><small>Слов</small></div><div><b>'+s.xp+'</b><small>XP</small></div></div>'+(achievements.length?'<p>'+achievements.join(' · ')+'</p>':'');$('#purpose').value=getStats().focus||'Все направления';$('#norm').value=getStats().goal||10;$('#prefs').showModal()};
-$('#saveprefs').onclick=()=>{Course.setGoal(Number($('#norm').value),$('#purpose').value)};
+// Profile art stays local. Only the selected ID is synced.
+const faces=[
+ ['byte','Byte','#bedeff','<path d="M32 20V10"/><circle cx="32" cy="10" r="4" fill="#bcfa85"/><rect x="8" y="29" width="48" height="11" rx="4" fill="#9581fe"/><rect x="12" y="17" width="40" height="35" rx="12" fill="white"/><rect x="17" y="22" width="30" height="24" rx="8" fill="#182037"/><path stroke="#bdff88" d="M25 29v5m14-5v5m-10 4q3 3 6 0"/>'],
+ ['cat','Лунный кот','#d2b4ff','<path fill="#28233e" d="M12 35 14 11l13 10h10l13-10 2 24q0 17-20 17T12 35Z"/><path stroke="#dfff9d" d="M23 32v4m18-4v4"/><path stroke="#ffb6da" d="m30 39 2 2 2-2M18 21l3 3m25-3-3 3"/>'],
+ ['orbit','Сатурн','#2c2956','<g transform="rotate(-25 32 32)"><circle cx="32" cy="32" r="18" fill="#ffae86"/><path stroke="#ffe1a9" stroke-width="6" d="M20 25h24M23 43h18"/><path stroke="#cdc1ff" d="M12 28Q-5 36 32 36T52 28"/></g>'],
+ ['terminal','Терминал','#c2f493','<rect x="10" y="14" width="44" height="36" rx="8" fill="#1e2936"/><path stroke="#99e3bf" d="M16 21h1m5 0h1m5 0h1"/><path stroke="#d7ff91" d="m20 29 7 6-7 6m13 0h10"/>'],
+ ['rocket','Ракета','#9ee6ee','<g transform="rotate(42 32 32)"><path fill="#b57cff" d="m24 26-9 12v9l17-6 17 6v-9l-9-12"/><path fill="white" d="M23 41Q17 20 32 7q15 13 9 34Z"/><circle cx="32" cy="25" r="5" fill="#77c8ff"/><path fill="#ffad58" d="M27 46h10l-5 11Z"/></g>'],
+ ['alien','Гость из космоса','#413263','<path fill="#c1fb89" d="M12 28a20 19 0 0 1 40 0Q52 44 32 55 12 44 12 28Z"/><path fill="#161d37" d="M19 27q9 0 9 10-9 0-9-10Zm26 0q-9 0-9 10 9 0 9-10Z"/><path d="M30 44h4"/>'],
+ ['star','Звёздочка','#ffbad2','<path fill="#ffea89" d="m32 8 8 15 17 3-12 12 3 17-16-8-16 8 3-17L7 26l17-3Z"/><path d="M26 30v4m12-4v4m-9 4q3 3 6 0"/>'],
+ ['astro','Космонавт','#8684ee','<path fill="#d5dafa" d="M12 64q0-19 20-19t20 19"/><rect x="9" y="24" width="46" height="16" rx="4" fill="#ffa973"/><circle cx="32" cy="30" r="20" fill="#fff"/><rect fill="#292943" x="17" y="20" width="30" height="22" rx="10"/><path stroke="#94ecff" d="m24 29 4-4m1 8 6-6"/><path stroke="#fa8b6d" d="M29 57h6"/>']
+];
+function portrait([,,bg,art]){
+ return '<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="'+bg+'"/><path d="M9 8v6m-3-3h6m41 40v6m-3-3h6" stroke="#fff" stroke-width="2" opacity=".75"/><g fill="none" stroke="#191933" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">'+art+'</g></svg>';
+}
+let face=faces.find(([id])=>id===window.studyStore.getItem('te-avatar'))||faces[0];
+$('.avatar').innerHTML=portrait(face);
+$('#profile-email').textContent=$('#email').textContent;
+$('.face-grid').innerHTML=faces.map(item=>'<label title="'+item[1]+'"><input type="radio" name="face" aria-label="'+item[1]+'" value="'+item[0]+'">'+portrait(item)+'</label>').join('');
+const settings=()=>{$('#prefs form').elements.face.value=face[0];const s=getStats(),achievements=[];if(s.completed)achievements.push('Первый урок');if(s.streak>=10)achievements.push('10 дней подряд');if(s.words>=10)achievements.push('10 слов в словаре');$('#learning-stats').innerHTML='<div class="profile-stats"><div><b>'+s.completed+'/48</b><small>Уроков</small></div><div><b>'+s.words+'</b><small>Слов</small></div><div><b>'+s.xp+'</b><small>XP</small></div></div>'+(achievements.length?'<p>'+achievements.join(' · ')+'</p>':'');$('#purpose').value=getStats().focus||'Все направления';$('#norm').value=getStats().goal||10;$('#prefs').showModal();$('#prefs').scrollTop=0};
+$('#saveprefs').onclick=()=>{
+ const choice=faces.find(([id])=>id===$('#prefs form').elements.face.value);
+ if(choice&&choice!==face){
+  face=choice;
+  $('.avatar').innerHTML=portrait(face);
+  window.studyStore.setItem('te-avatar',face[0]);
+ }
+ Course.setGoal(Number($('#norm').value),$('#purpose').value)};
 document.body.classList.toggle('light',window.studyStore.getItem('te-theme')==='light');
 document.addEventListener('click',e=>{if(e.target.closest('#hamb')){document.body.classList.toggle('menu');return}if(document.body.classList.contains('menu'))document.body.classList.remove('menu');const b=e.target.closest('[data-page],[data-mode],[data-level],[data-act]');if(!b||!b.closest('#side,.shell'))return;if(b.dataset.page){location.hash=b.dataset.page;return}if(b.dataset.mode)return Practice.open(b.dataset.mode);if(b.dataset.level)return Course.open(b.dataset.level);const act=b.dataset.act;if(act==='mentor')openMentor('');else if(act==='lesson')Course.open('B1');else if(act==='settings')settings();else if(act==='theme'){document.body.classList.toggle('light');window.studyStore.setItem('te-theme',document.body.classList.contains('light')?'light':'dark')}else if(act&&window.Course?.[act])Course[act]()});
 window.addEventListener('hashchange',render);window.addEventListener('coursechange',render);render()
