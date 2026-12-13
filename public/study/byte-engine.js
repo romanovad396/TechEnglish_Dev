@@ -41,7 +41,36 @@ window.ByteEngine=(function makeEngine(rows){
   const rank=(stats.completed>=24||releases.length>=3)?3:(stats.completed>=4||s.fixes.length>=3||s.bosses.length>=1)?2:1;
   return {rank,releases,calendar,streak,skills:skills.map(name=>({name,done:questions.filter(q=>q.skill===name&&s.correct.includes(q.id)).length,total:levels.length})),badges:[{name:'First Commit',criteria:'Первый урок или успешная миссия',earned:stats.completed>0||s.dates.length>0},{name:'Bug Hunter',criteria:'10 разных багов',earned:s.fixes.length>=10},{name:'First Release',criteria:'Первый релиз в портфолио',earned:releases.length>0},{name:'Boss Breaker',criteria:'Первое испытание',earned:s.bosses.length>0},{name:'Docs Ninja',criteria:'2 задания по API-документации',earned:s.correct.includes('B1-2')&&s.correct.includes('B2-2')},{name:'Code Master',criteria:'2 задания с кодом и ревью',earned:s.correct.includes('A1-2')&&s.correct.includes('C1-2')},{name:'Tech Lead',criteria:'Учебный релиз C2',earned:releases.includes('C2')},{name:'Commit Streak',criteria:'7 дней подряд хотя бы однажды',earned:best>=7}]};
  }
- return {levels,questions,normalize,daily,boss,record,summary,day};
+
+ // Encouragement is local, deterministic, bilingual and never tied to a penalty.
+ const lines={
+  fresh:[["Hello, teammate! Let's start small.","Привет, напарник! Начнём с малого."],["Every developer starts somewhere.","Каждый разработчик с чего-то начинает."]],
+  ready:[["One small step is still progress.","Даже маленький шаг — это прогресс."],["Let's ship one tiny improvement today.","Давай сегодня сделаем одно небольшое улучшение."],["You don't have to know everything to begin.","Не нужно знать всё, чтобы начать."]],
+  returning:[["Welcome back! Let's pick up where you left off.","С возвращением! Продолжим с того места, где остановились."],["Your progress is still here. Start at your own pace.","Твой прогресс на месте. Начни в удобном темпе."]],
+  today:[["Nice work today! A break is part of learning, too.","Отличная работа сегодня! Отдых тоже часть обучения."],["You've already made progress today. More practice is optional.","Сегодня ты уже продвинулся. Продолжай, только если хочется."]],
+  complete:[["All releases shipped! Keep your skills fresh at your own pace.","Все релизы выпущены! Поддерживай навыки в удобном темпе."]],
+  correct:[["Nice work, teammate!","Отличная работа, напарник!"],["That one is fixed. Keep building!","Эта задача решена. Продолжаем разработку!"],["Good catch!","Отлично подмечено!"]],
+  retry:[["Even good developers debug their code.","Даже хорошие разработчики отлаживают свой код."],["A bug is a clue, not a verdict.","Баг — это подсказка, а не приговор."],["Let's learn from this one.","Давай разберёмся на этом примере."]],
+  review:[["Compare your answer with the example.","Сравни свой ответ с примером."],["There can be more than one good way to say it.","Одну мысль можно выразить несколькими способами."]],
+  finished:[["Mission complete! You've put in the practice.","Миссия завершена! Ты потренировался."],["Small commits build big projects.","Из маленьких коммитов вырастают большие проекты."]],
+  partial:[["Every attempt teaches you something.","Каждая попытка помогает чему-то научиться."],["Review one tricky point, then try again if you want.","Разбери один сложный момент и повтори, если захочешь."]],
+  perfect:[["All answers correct. Great job!","Все ответы верны. Отличная работа!"]],
+  mentor:[["Ask me a question. We'll work through it together.","Задай вопрос. Разберём его вместе."]]
+ };
+ function encouragement(kind,date=new Date(),step=0){
+  const options=lines[kind]||lines.ready;
+  const n=Math.floor(Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())/86400000)+(Number.isInteger(step)?step:0);
+  const [en,ru]=options[((n%options.length)+options.length)%options.length];
+  return {kind:lines[kind]?kind:'ready',en,ru};
+ }
+ function motivation(state,stats,journey,date){
+  const s=normalize(state),m=summary(s,stats,journey,date),today=day(date),yesterday=new Date(date);yesterday.setDate(yesterday.getDate()-1);
+  const dates=[...new Set([...unique(stats.dates,validDate),...s.dates])].filter(x=>x<=today).sort();
+  const last=dates[dates.length-1];
+  const kind=m.releases.length===6?'complete':last===today?'today':last&&last<day(yesterday)?'returning':!last&&!stats.completed?'fresh':'ready';
+  return encouragement(kind,date);
+ }
+ return {levels,questions,normalize,daily,boss,record,summary,day,encouragement,motivation};
 })({
  "A1": [
   [
