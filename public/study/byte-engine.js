@@ -46,15 +46,15 @@ window.ByteEngine=(function makeEngine(rows){
  "A1": [
   [
    "QA",
-   "The server ___ online.",
-   "is|are|am",
+   "// The server are online.\nFix the comment.",
+   "The server is online.|The server are online.|The server am online.",
    0,
    "Server — единственное число, поэтому is."
   ],
   [
    "Frontend",
-   "There ___ two buttons.",
-   "is|are|am",
+   "// There is two buttons.\nFix the comment.",
+   "There is two buttons.|There are two buttons.|There am two buttons.",
    1,
    "Two buttons — множественное число: there are."
   ],
@@ -90,15 +90,15 @@ window.ByteEngine=(function makeEngine(rows){
  "A2": [
   [
    "QA",
-   "We ___ the bug yesterday.",
-   "fix|fixed|fixes",
+   "// We fix the bug yesterday.\nFix the comment.",
+   "We fix the bug yesterday.|We fixed the bug yesterday.|We fixes the bug yesterday.",
    1,
    "Yesterday требует Past Simple: fixed."
   ],
   [
    "Frontend",
-   "The page is ___ now.",
-   "loading|loads|loaded yesterday",
+   "// The page is loads now.\nFix the comment.",
+   "The page is loading now.|The page is loads now.|The page loaded now.",
    0,
    "Now и is: Present Continuous."
   ],
@@ -134,15 +134,15 @@ window.ByteEngine=(function makeEngine(rows){
  "B1": [
   [
    "QA",
-   "The bug ___ been fixed.",
-   "has|have|is",
+   "// The bug have been fixed.\nFix the comment.",
+   "The bug has been fixed.|The bug have been fixed.|The bug is been fixed.",
    0,
    "The bug — единственное число: has been fixed."
   ],
   [
    "Frontend",
-   "If the form is empty, we ___ an error.",
-   "will show|would showed|shows",
+   "// If the form is empty, we shows an error.\nFix the comment.",
+   "If the form is empty, we will show an error.|If the form is empty, we would showed an error.|If the form is empty, we shows an error.",
    0,
    "First Conditional: if + Present Simple, will + глагол."
   ],
@@ -178,15 +178,15 @@ window.ByteEngine=(function makeEngine(rows){
  "B2": [
   [
    "QA",
-   "If we had tested it, we ___ the defect.",
-   "would have found|will find|would found",
+   "// If we had tested it, we would found the defect.\nFix the comment.",
+   "If we had tested it, we would have found the defect.|If we had tested it, we will find the defect.|If we had tested it, we would found the defect.",
    0,
    "Third Conditional: would have + past participle."
   ],
   [
    "Frontend",
-   "The reviewer said the layout ___ broken.",
-   "was|were|be",
+   "// The reviewer said the layout were broken.\nFix the comment.",
+   "The reviewer said the layout was broken.|The reviewer said the layout were broken.|The reviewer said the layout be broken.",
    0,
    "Reported speech: was согласуется с layout."
   ],
@@ -222,15 +222,15 @@ window.ByteEngine=(function makeEngine(rows){
  "C1": [
   [
    "QA",
-   "Only after the patch ___ the tests pass.",
-   "did|they did|were",
+   "// Only after the patch they did the tests pass.\nFix the comment.",
+   "Only after the patch did the tests pass.|Only after the patch they did the tests pass.|Only after the patch were the tests pass.",
    0,
    "Only after в начале вызывает инверсию: did the tests pass."
   ],
   [
    "Frontend",
-   "We recommend that the interface ___ accessible.",
-   "be|is being|was being",
+   "// We recommend that the interface was being accessible.\nFix the comment.",
+   "We recommend that the interface be accessible.|We recommend that the interface is being accessible.|We recommend that the interface was being accessible.",
    0,
    "Mandative subjunctive: be."
   ],
@@ -266,15 +266,15 @@ window.ByteEngine=(function makeEngine(rows){
  "C2": [
   [
    "QA",
-   "The anomaly does not ___ a causal inference.",
-   "warrant|warrants|warranting",
+   "// The anomaly does not warrants a causal inference.\nFix the comment.",
+   "The anomaly does not warrant a causal inference.|The anomaly does not warrants a causal inference.|The anomaly does not warranting a causal inference.",
    0,
    "После does not — base form; warrant an inference — устойчивое сочетание."
   ],
   [
    "Frontend",
-   "The design is robust, ___ costly to maintain.",
-   "albeit|whereby|lest",
+   "// The design is robust, whereby costly to maintain.\nFix the comment.",
+   "The design is robust, albeit costly to maintain.|The design is robust, whereby costly to maintain.|The design is robust, lest costly to maintain.",
    0,
    "Albeit вводит уступку."
   ],
