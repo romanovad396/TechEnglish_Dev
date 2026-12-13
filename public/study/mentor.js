@@ -118,10 +118,11 @@
   function cloudOptions(){
     if(state.busy)return;
     if(state.mode!=='cloud'){
-      if(!window.confirm('Включить облачный ИИ до перезагрузки страницы? Вопросы, контекст урока и ответы на проверку будут отправляться через Vercel AI Gateway провайдеру модели. Не вводите личные данные, пароли и закрытый код.'))return;
+      if(!window.confirm('Включить облачный ИИ до перезагрузки страницы? Вопросы, контекст урока и ответы на проверку будут отправляться через OpenRouter провайдеру модели. Не вводите личные данные, пароли и закрытый код.'))return;
       cloudStart=state.history.length;
     }
     state.mode=state.mode==='cloud'?'local':'cloud';updateMode();
+    dialog.querySelector('.tm-status').textContent=state.mode==='cloud'?'OpenRouter · бесплатные модели. Не отправляйте конфиденциальные данные.':'';
   }
   async function infer(text,signal){
     if(state.mode==='cloud'){
