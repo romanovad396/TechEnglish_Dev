@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>TechEnglish.dev</title>
+  <defs>
+    <linearGradient id="lime" x2=".75" y2="1">
+      <stop stop-color="#e1ffa8"/>
+      <stop offset="1" stop-color="#8dea69"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#lime)" stroke="#152319" stroke-width="2" d="M17 3h30Q62 3 62 18v19q0 15-15 15H31L16 62q-3 1-3-2v-9Q2 49 2 37V18Q2 3 17 3Z"/>
+  <path d="m17 17 11 10-11 10m18 0h12" fill="none" stroke="#111719" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

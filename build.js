@@ -4,6 +4,12 @@ if(!base)throw Error('Set SITE_URL to the public HTTPS origin');
 const origin=new URL(base).origin;
 if(!origin.startsWith('https://'))throw Error('SITE_URL requires HTTPS');
 const paths=JSON.parse(fs.readFileSync('routes.json','utf8'));
+const icons='<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any"><link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">';
+for(const path of new Set([...paths,'/account/','/study/'])){
+ const file='public'+path+'index.html';
+ const html=fs.readFileSync(file,'utf8').replaceAll(icons,'');
+ fs.writeFileSync(file,html.replace('</head>',icons+'</head>'));
+}
 const tag='<script type="module" src="/analytics.js"></script>';
 const production=process.env.VERCEL_ENV==='production';
 if(production){
