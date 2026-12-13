@@ -22,7 +22,7 @@ function speech(m){
 }
 function teaser(){
  const m=model();
- return '<section class="card byte-teaser" aria-labelledby="byte-teaser-title">'+robot(m.rank,state.dates.includes(E.day(new Date()))?'happy':'ready')+'<div><span class="byte-kicker">YOUR AI SIDEKICK</span><h2 id="byte-teaser-title">'+version(m.rank)+'</h2><p>'+esc(speech(m))+'</p><button class="limebtn" data-page="universe">Открыть Developer Universe</button></div></section>';
+ return '<section class="card byte-teaser" aria-labelledby="byte-teaser-title">'+robot(m.rank,state.dates.includes(E.day(new Date()))?'happy':'ready')+'<div><span class="byte-kicker">YOUR LEARNING SIDEKICK</span><h2 id="byte-teaser-title">'+version(m.rank)+'</h2><p>'+esc(speech(m))+'</p><button class="limebtn" data-page="universe">Открыть Developer Universe</button></div></section>';
 }
 function action(name,label,extra=''){return '<button type="button" class="softbtn" data-byte="'+name+'" '+extra+'>'+esc(label)+'</button>';}
 function page(){
@@ -49,6 +49,7 @@ function open(mode,level,trigger){
  dialog=document.createElement('dialog');dialog.className='byte-dialog';dialog.setAttribute('aria-labelledby','byte-dialog-title');
  document.body.append(dialog);
  dialog.addEventListener('click',click);
+ dialog.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='byte-text'){e.preventDefault();checkText();}});
  dialog.addEventListener('close',()=>{
   dialog.remove();dialog=null;run=null;
   window.dispatchEvent(new CustomEvent('coursechange'));
@@ -67,16 +68,24 @@ function shell(title,body,mood='ready'){
  dialog.querySelector('h2').focus();
 }
 function showQuestion(){
- const q=run.pool[run.index];run.checked=false;run.order=shuffleOptions(q);
- shell('Миссия '+(run.index+1)+' / '+run.pool.length,'<progress class="byte-mission-progress" max="'+run.pool.length+'" value="'+run.index+'" aria-label="Прогресс миссии"></progress><p class="byte-kicker">'+esc(q.skill)+'</p><p class="byte-prompt" lang="en">'+esc(q.prompt)+'</p><div class="byte-options" role="group" aria-label="Варианты ответа">'+run.order.map(i=>'<button type="button" data-byte="answer-'+i+'" lang="en">'+esc(q.options[i])+'</button>').join('')+'</div><div class="byte-feedback" role="status" aria-live="polite"></div><div class="byte-actions">'+(run.mode==='bug'?'<button type="button" class="softbtn" data-byte="hint">Подсказка Byte</button>':'')+'<button type="button" class="limebtn" data-byte="next" hidden>Далее</button></div>');
+ const q=run.pool[run.index];run.checked=false;run.order=shuffleOptions(q);run.typed=run.mode==='boss'&&q.skill==='Backend';
+ const input=run.typed?'<label class="byte-input-label" for="byte-text">Введи пропущенное слово или фразу</label><input id="byte-text" lang="en" autocomplete="off" maxlength="160"><button type="button" class="softbtn" data-byte="check-text">Проверить</button>':run.order.map(i=>'<button type="button" data-byte="answer-'+i+'" lang="en">'+esc(q.options[i])+'</button>').join('');
+ shell('Миссия '+(run.index+1)+' / '+run.pool.length,'<progress class="byte-mission-progress" max="'+run.pool.length+'" value="'+run.index+'" aria-label="Прогресс миссии"></progress><p class="byte-kicker">'+esc(q.skill)+'</p><p class="byte-prompt" lang="en">'+esc(q.prompt)+'</p><div class="byte-options" role="group" aria-label="Варианты ответа">'+input+'</div><div class="byte-feedback" role="status" aria-live="polite"></div><div class="byte-actions">'+(run.mode==='bug'?'<button type="button" class="softbtn" data-byte="hint">Подсказка Byte</button>':'')+'<button type="button" class="limebtn" data-byte="next" hidden>Далее</button></div>');
+}
+function checkText(){
+ if(!run?.typed||run.checked)return;
+ const field=dialog.querySelector('#byte-text'),value=field.value.trim();if(!value){field.focus();return;}
+ const norm=x=>String(x).normalize('NFKC').toLowerCase().trim().replace(/[.!?]+$/,'').replace(/\s+/g,' ');
+ const q=run.pool[run.index];answer(norm(value)===norm(q.options[q.answer])?q.answer:-1);
 }
 function answer(i){
- if(run.checked||!run.order.includes(i))return;
+ if(run.checked||(!run.order.includes(i)&&!(run.typed&&i===-1)))return;
  const q=run.pool[run.index],ok=i===q.answer;
  run.checked=true;run.answers[run.index]=i;
  dialog.querySelectorAll('[data-byte^="answer-"]').forEach(b=>{b.disabled=true;if(Number(b.dataset.byte.slice(7))===q.answer)b.classList.add('byte-correct');else if(Number(b.dataset.byte.slice(7))===i)b.classList.add('byte-wrong');});
+ if(run.typed){dialog.querySelector('#byte-text').readOnly=true;dialog.querySelector('[data-byte="check-text"]').disabled=true;}
  dialog.querySelector('.byte-feedback').textContent=(ok?'Nice work! ':'Попробуем разобраться. ')+q.note+' Ответ: '+q.options[q.answer];
- dialog.querySelector('.byte-robot').classList.remove('byte-ready');dialog.querySelector('.byte-robot').classList.add(ok?'byte-happy':'byte-thinking');
+ dialog.querySelector('.byte-robot').outerHTML=robot(model().rank,ok?'happy':'thinking');
  const next=dialog.querySelector('[data-byte="next"]');next.hidden=false;next.textContent=run.index===run.pool.length-1?'Результат':'Следующее задание';next.focus();
 }
 function finish(){
@@ -91,7 +100,8 @@ function click(e){
  const a=b.dataset.byte;
  if(a==='close')return dialog.close();
  if(a==='hint'){if(run.mode==='bug'&&!run.checked)dialog.querySelector('.byte-feedback').textContent='Byte: '+run.pool[run.index].note;return;}
- if(a.startsWith('answer-'))return answer(Number(a.slice(7)));
+ if(a==='check-text')return checkText();
+ if(a.startsWith('answer-')&&!run.typed)return answer(Number(a.slice(7)));
  if(a==='next'&&run.checked){if(run.index+1===run.pool.length)return finish();run.index++;return showQuestion();}
  if(a==='retry'&&run.result){run.index=0;run.answers=[];run.result=null;return showQuestion();}
 }
@@ -107,5 +117,5 @@ document.addEventListener('click',e=>{
  else if(a.startsWith('boss-'))open('boss',a.slice(5),b);
  else if(a==='export')exportLog();
 });
-window.ByteGame=Object.freeze({teaser,page});
+window.ByteGame=Object.freeze({teaser,page,avatar:()=>robot(model().rank)});
 })();
