@@ -35,7 +35,7 @@ async function start(){
   if(dirty&&!window.confirm('Последние изменения не сохранены. Выйти из аккаунта?'))return;
   try{await request({action:'logout'});dirty=false;location.replace('/account/');}catch(error){message.textContent=error.message;}
  };
- for(const name of ['course','mentor','practice','main']){
+ for(const name of ['course','mentor','practice','byte-engine','byte','main']){
   await new Promise((resolve,reject)=>{const el=document.createElement('script');el.src='/study/'+name+'.js';el.onload=resolve;el.onerror=reject;document.body.append(el);});
  }
 }
