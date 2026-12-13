@@ -1,3 +1,5 @@
+import { randomBytes, createHash } from 'node:crypto';
+const verifierCookie = value => '__Host-te_pkce='+value+'; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age='+(value?600:0);
 const cookie = token => 'te_session='+token+'; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age='+(token?3600:0);
 export default async function handler(req,res){
   res.setHeader('Cache-Control','private, no-store');
@@ -9,8 +11,37 @@ export default async function handler(req,res){
   const base=process.env.SUPABASE_URL,apikey=process.env.SUPABASE_ANON_KEY;
   if(!base||!apikey)return fail(503,'Вход станет доступен после подключения базы аккаунтов.');
   const token=(req.headers.cookie||'').match(/(?:^|; *)te_session=([^;]+)/)?.[1];
-  const request=(path,opts={})=>fetch(base+path,{...opts,signal:AbortSignal.timeout(10000),headers:{apikey,'Content-Type':'application/json',...(token && action!=='login' && action!=='register' ? {Authorization:'Bearer '+token} : {}),...opts.headers}});
+  const request=(path,opts={})=>fetch(base+path,{...opts,signal:AbortSignal.timeout(10000),headers:{apikey,'Content-Type':'application/json',...(token && ['save','session','mentor'].includes(action) ? {Authorization:'Bearer '+token} : {}),...opts.headers}});
   try{
+    if(action==='githubStatus'){
+      const settings=await request('/auth/v1/settings');
+      return res.json({enabled:settings.ok && (await settings.json()).external?.github===true});
+    }
+    if(action==='github'){
+      const verifier=randomBytes(48).toString('base64url');
+      const url=new URL('/auth/v1/authorize',base);
+      url.search=new URLSearchParams({
+        provider:'github',redirect_to:'https://techenglishdev.vercel.app/account/',
+        code_challenge:createHash('sha256').update(verifier).digest('base64url'),
+        code_challenge_method:'s256'
+      });
+      res.setHeader('Set-Cookie',verifierCookie(verifier));
+      return res.json({url:url.href});
+    }
+    if(action==='githubCallback'){
+      const verifier=(req.headers.cookie||'').match(/(?:^|; *)__Host-te_pkce=([A-Za-z0-9_-]{64})(?:;|$)/)?.[1];
+      const code=req.body.code;
+      const retry='Вход через GitHub не завершён. Повторите попытку в этом браузере.';
+      if(!verifier||typeof code!=='string'||!code||code.length>512)return fail(400,retry);
+      res.setHeader('Set-Cookie',verifierCookie(''));
+      const r=await request('/auth/v1/token?grant_type=pkce',{method:'POST',
+        body:JSON.stringify({auth_code:code,code_verifier:verifier})});
+      if(!r.ok)return fail(400,retry);
+      const auth=await r.json();
+      if(!auth.access_token)return fail(400,retry);
+      res.setHeader('Set-Cookie',[verifierCookie(''),cookie(auth.access_token)]);
+      return res.json({signedIn:true});
+    }
     if(action==='login'||action==='register'){
       if(typeof email!=='string'||email.length>254||typeof password!=='string'||password.length>128||!password)return fail(400,'Проверьте email и пароль.');
       const r=await request(action==='login'?'/auth/v1/token?grant_type=password':'/auth/v1/signup',{method:'POST',body:JSON.stringify({email,password})});
