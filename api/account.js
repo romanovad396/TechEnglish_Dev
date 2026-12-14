@@ -74,7 +74,8 @@ export default async function handler(req,res){
     if(action==='mentor'){
       if(typeof prompt!=='string'||!prompt.trim()||prompt.length>12000)return fail(400,'Сократите вопрос.');
       const key=process.env.MENTOR_API_KEY;
-      if(!key)return fail(503,'Облачный ИИ пока не настроен.');
+      const backup=req.body.allowGroq===true && process.env.GROQ_API_KEY;
+      if(!key&&!backup)return fail(503,'Облачный ИИ пока не настроен.');
       const quota=await request('/rest/v1/rpc/allow_mentor',{method:'POST',body:'{}'});
       if(!quota.ok||await quota.json()!==true)return fail(429,'Лимит запросов исчерпан. Попробуйте через минуту.');
       const url='https://openrouter.ai/api/v1/chat/completions';
@@ -83,15 +84,25 @@ export default async function handler(req,res){
         {role:'user',content:prompt}
       ]};
       if(prompt.startsWith('Return only JSON'))body.response_format={type:'json_object'};
-      const deadline=Date.now()+ (prompt.startsWith('Return only JSON with boolean')?17000:26000);
-      for(let attempt=0;attempt<2;attempt++){
+      const grading=prompt.startsWith('Return only JSON with boolean');
+      const chat=prompt.startsWith('Return only JSON with two string fields');
+      const deadline=Date.now()+(grading?17000:26000);
+      const primary={name:'OpenRouter',url,key,body};
+      const reserve={name:'Groq',url:'https://api.groq.com/openai/v1/chat/completions',key:backup,
+        body:{model:'openai/gpt-oss-20b',messages:body.messages,response_format:body.response_format,
+          reasoning_effort:'low',max_completion_tokens:2048}};
+      const routes=backup?(key?[primary,reserve]:[reserve]):[primary,primary];
+      for(const route of routes){
         const remaining=deadline-Date.now();
         if(remaining<1500)break;
+        const canSwitch=route===primary&&!!backup;
+        const budget=canSwitch?Math.floor(remaining/2):remaining;
         let r;
         try{
-          r=await fetch(url,{method:'POST',redirect:'error',signal:AbortSignal.timeout(remaining),
-            headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify(body)});
+          r=await fetch(route.url,{method:'POST',redirect:'error',signal:AbortSignal.timeout(budget),
+            headers:{Authorization:'Bearer '+route.key,'Content-Type':'application/json'},body:JSON.stringify(route.body)});
         }catch{continue;}
+        if(canSwitch&&[402,404,408,429,500,502,503,504].includes(r.status))continue;
         if(r.status===429||r.status===503){
           const wait=Number(r.headers.get('retry-after'));
           if(Number.isFinite(wait)&&wait>0&&wait<=86400)
@@ -101,17 +112,23 @@ export default async function handler(req,res){
         if(r.status===402)return fail(503,'Закончился доступный лимит ИИ.');
         if(r.status>=500)continue;
         if(!r.ok)return fail(503,'Модель временно недоступна.');
-        const content=(await r.json().catch(()=>null))?.choices?.[0]?.message?.content;
+        const payload=await r.json().catch(()=>null);
+        const choice=payload?.choices?.[0];
+        if(choice?.finish_reason==='content_filter'||choice?.message?.refusal)
+          return fail(422,'Попробуйте переформулировать учебный вопрос.');
+        const content=choice?.message?.content;
         if(typeof content!=='string'||!content.trim())continue;
-        if(prompt.startsWith('Return only JSON with two string fields')){
+        if(chat||grading){
           let answer;
           try{answer=JSON.parse(content.match(/\{[\s\S]*\}/)?.[0]||'');}catch{continue;}
-          if(!['text','translation'].every(k=>typeof answer?.[k]==='string'&&answer[k].trim()))continue;
+          if(chat&&!['text','translation'].every(k=>typeof answer?.[k]==='string'&&answer[k].trim()))continue;
+          if(grading&&(typeof answer?.correct!=='boolean'||typeof answer.explanation!=='string'||!answer.explanation.trim()))continue;
         }
-        return res.json({text:content});
+        return res.json({text:content,provider:route.name});
       }
       return fail(503,'Не удалось получить ответ ИИ. Попробуйте ещё раз.');
     }
     return fail(400,'Неизвестное действие.');
   }catch{return fail(503,'Сервис временно недоступен.');}
 }
+
