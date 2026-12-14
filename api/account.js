@@ -92,7 +92,12 @@ export default async function handler(req,res){
           r=await fetch(url,{method:'POST',redirect:'error',signal:AbortSignal.timeout(remaining),
             headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify(body)});
         }catch{continue;}
-        if(r.status===429)return fail(429,'Лимит бесплатной модели исчерпан. Попробуйте позже.');
+        if(r.status===429||r.status===503){
+          const wait=Number(r.headers.get('retry-after'));
+          if(Number.isFinite(wait)&&wait>0&&wait<=86400)
+            return fail(r.status,'ИИ временно занят. Повторите через '+Math.ceil(wait)+' сек.');
+          if(r.status===429)return fail(429,'Сервис ИИ ограничил частоту запросов. Попробуйте позже.');
+        }
         if(r.status===402)return fail(503,'Закончился доступный лимит ИИ.');
         if(r.status>=500)continue;
         if(!r.ok)return fail(503,'Модель временно недоступна.');
