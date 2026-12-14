@@ -226,6 +226,12 @@
       } catch (err){fail=err.status?err.message:'Модель недоступна.';}
     }
     if (request!==state.request) return;
+    if (!reply && state.mode==='cloud') {
+      status.textContent=fail||'Не удалось получить ответ ИИ.';
+      if (!input.value) input.value=q;
+      state.busy=false;dialog.querySelector('.tm-send').disabled=false;
+      input.focus();return;
+    }
     if (!reply) reply=offline(q);
     status.textContent=fail?fail+' Ответ из локального справочника.':'';
     append('assistant',reply.text,reply.translation);state.busy=false;dialog.querySelector('.tm-send').disabled=false;
