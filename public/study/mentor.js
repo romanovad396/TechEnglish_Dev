@@ -213,7 +213,9 @@
     q=q.trim().slice(0,2000);if (!q || state.busy) return;
     const request=++state.request; state.busy=true;
     const input=dialog.querySelector('textarea');input.value='';
-    append('user',q);dialog.querySelector('.tm-send').disabled=true;
+    const last=state.history[state.history.length-1];
+    if (last?.role!=='user'||last.text!==q) append('user',q);
+    dialog.querySelector('.tm-send').disabled=true;
     const status=dialog.querySelector('.tm-status');status.textContent='Подбираю объяснение…';
     let reply,fail=false;
     if (state.mode!=='local') {
