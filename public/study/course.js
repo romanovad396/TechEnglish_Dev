@@ -192,7 +192,7 @@ function exercises(l){
  task(l,'choice','Закончите диалог',dial[0],dial[1],shuffle(dial.slice(1)),'dialog'),
  task(l,'free','Переведите на английский',l.ru,en,null,'writing')];
  if(l.id%3===0)list.push(task(l,'dictation','Запишите фразу на слух','Прослушайте реплику разработчика.',second,null,'dialog'));
- if(l.id%3===1){const positive=l.id%2===0;const shown=positive?l.meaning:lessons[(l.id+3)%48].meaning;list.push(task(l,'choice','Верно ли утверждение?',l.word+' означает «'+shown+'».',positive?'True':'False',['True','False'],'reading'));}
+ if(l.id%3===1){const positive=Math.random()<.5;const shown=positive?l.meaning:shuffle(lessons.filter(x=>x.meaning!==l.meaning))[0].meaning;list.push(task(l,'choice','Верно ли утверждение?',l.word+' означает «'+shown+'».',positive?'True':'False',['True','False'],'reading'));}
  if(l.id%3===2)list.push(task(l,'free','Перефразируйте реплику','Сохраните смысл, изменив формулировку: '+en,en,null,'writing',{paraphrase:true}));
  list.push(task(l,'writing','Пишите как разработчик',write[0],write[1],null,'writing'));
  return list;
@@ -220,7 +220,8 @@ function browse(level=data.level){
 function present(){
  view='task';const r=run,t=r.items[r.i],l=t.l;const total=r.mode==='test'?20:r.items.length;selected=[];bank=[];
  if(t.type==='order')bank=shuffle(t.ref.split(' '));
- const prompt='<div class="ce-prompt">'+esc(t.prompt)+'</div>';
+ const intro=r.mode==='lesson'&&r.i===0?'<div class="ce-feedback"><b>Правило перед практикой</b><p>'+esc(l.hint)+'</p><p lang="en">'+esc(l.rule)+'</p><p lang="en">'+esc(clean(l.two))+'</p></div>':'';
+ const prompt=intro+'<div class="ce-prompt">'+esc(t.prompt)+'</div>';
  let input='';
  if(t.options)input='<div class="ce-options">'+t.options.map((o,i)=>btn('option-'+i,esc(o))).join('')+'</div>';
  else if(t.type==='order')input='<div class="ce-answerbank" aria-label="Ваше предложение"></div><div class="ce-bank"></div>'+btn('check','Проверить','ce-main');
@@ -247,7 +248,7 @@ async function check(option){
  if(['free','writing'].includes(t.type)&&!correct){modal.querySelector('.ce-result').textContent='Проверяю ответ…';try{const g=await window.TechMentor?.grade({prompt:t.title+'. '+t.prompt,answer:value,reference:t.ref,rule:t.l.hint,level:t.l.level});correct=g?.correct??null;explanation=g?.explanation||'Сравните смысл и грамматику с примером.';}catch{correct=null;explanation='Сравните свой вариант с образцом.';}}
  if(r!==run||!modal)return;r.busy=false;r.graded=true;
  if(t.paraphrase&&norm(value)===norm(t.ref)){correct=null;explanation='Вы повторили исходную реплику. Попробуйте выразить ту же мысль другими словами.';}
- if(t.source==='lex')explanation=t.l.word+' — '+t.l.meaning+'.';
+ if(t.source==='lex'||(t.source==='reading'&&t.options))explanation=t.l.word+' — '+t.l.meaning+'.';
  if(t.type==='choice'&&t.source==='dialog')explanation='Реплика должна отвечать на заданный вопрос и учитывать его время.';
  r.marks.push({correct,l:t.l.id});
  if(correct===false&&r.mode!=='test'){data.errors[t.l.id]=(data.errors[t.l.id]||0)+1;save();}
