@@ -287,25 +287,27 @@ function warmup(){
 }
 function drill(id){const l=lessons[id];view='rule';shell(l.title,l.level+' · мини-урок','<div class="ce-feedback"><b>Правило</b><p>'+esc(l.hint)+'</p><p lang="en">'+esc(l.rule)+'</p></div><div class="ce-prompt">'+esc(clean(l.one))+'</div>'+btn('quick-'+id,'Закрепить · 3 задания','ce-main'));}
 let filterLevel='',filterModule='',reviewCards=[],reviewAt=0;
+const dueWords=(today=day())=>Object.values(data.words).filter(w=>typeof w?.due==='string'&&w.due<=today).sort((a,b)=>a.due.localeCompare(b.due));
 function vocabulary(){
  view='vocab'; const vals=Object.values(data.words),visible=vals.filter(w=>(!filterLevel||w.level===filterLevel)&&(!filterModule||w.module===filterModule));
  const options=(vs,picked)=>vs.map(s=>'<option '+(picked===s?'selected':'')+'>'+esc(s)+'</option>').join('');
- shell('Мой словарь','Интервальное повторение','<p>Слова из пройденных уроков сохраняются здесь. Интервалы повторения — 1, 3, 7, 14 и 30 дней.</p><div class="ce-toolbar">'+btn('srs','Повторить слова','ce-main')+btn('collection','Добавить слова')+(vals.length?btn('export','Скачать CSV'):'')+'</div>'+(vals.length?'<div class="ce-filters"><label>Уровень<select name="ceLevel"><option value="">Все уровни</option>'+options(levels,filterLevel)+'</select></label><label>Тема<select name="ceModule"><option value="">Все темы</option>'+options([...new Set(vals.map(w=>w.module))],filterModule)+'</select></label></div>':'')+
+ shell('Мой словарь','Интервальное повторение','<p>Слова из пройденных уроков сохраняются здесь. Интервалы повторения — 1, 3, 7, 14 и 30 дней.</p><div class="ce-toolbar">'+btn('srs','Повторить слова · '+dueWords().length,'ce-main')+btn('collection','Добавить слова')+(vals.length?btn('export','Скачать CSV'):'')+'</div>'+(vals.length?'<div class="ce-filters"><label>Уровень<select name="ceLevel"><option value="">Все уровни</option>'+options(levels,filterLevel)+'</select></label><label>Тема<select name="ceModule"><option value="">Все темы</option>'+options([...new Set(vals.map(w=>w.module))],filterModule)+'</select></label></div>':'')+
  (visible.length?visible.map(w=>'<article class="ce-word"><small>'+esc(w.level)+' · '+esc(w.module)+'</small><h3>'+esc(w.word)+' <span>'+esc(w.meaning)+'</span></h3><p>'+esc(w.example)+'</p><small>Повторение · '+esc(w.due)+'</small></article>').join(''):'<p>'+ (vals.length?'По выбранным фильтрам слов пока нет.':'Выберите первые слова из курса или завершите урок.')+'</p>'));
 }
 function filterChange(e){if(e.target.name==='ceLevel')filterLevel=e.target.value;else if(e.target.name==='ceModule')filterModule=e.target.value;else return;vocabulary();}
 function collection(level=data.level){view='collection';shell('Слова курса','Личный словарь','<div class="ce-tabs">'+levels.map(l=>btn('words-'+l,l,l===level?'ce-selected':'')).join('')+'</div>'+lessons.filter(l=>l.level===level).map(l=>'<div class="ce-word"><h3>'+esc(l.word)+' <span>'+esc(l.meaning)+'</span></h3>'+btn('add-'+l.id,data.words[l.word]?'✓ В словаре':'Добавить','ce-secondary')+'</div>').join('')+btn('vocab','Мой словарь'));}
 function review(){
- reviewCards=Object.values(data.words).filter(w=>w.due<=day());reviewAt=0;
+ reviewCards=dueWords();reviewAt=0;
  if(!reviewCards.length){shell('Повторение слов','Личный словарь','<p>'+(Object.keys(data.words).length?'На сегодня повторение завершено. Ближайшая дата — '+Object.values(data.words).map(w=>w.due).sort()[0]+'.':'Добавьте слова из курса, чтобы начать повторение.')+'</p>'+btn('collection','Выбрать слова','ce-main'));return;}
  showCard();
 }
-function showCard(revealed=false){
+function showCard(revealed=false,previous=null){
+ const notice=previous?'<p role="status">'+esc(previous.word)+' · следующее повторение: '+esc(previous.due)+'.</p>':'';
  view='srs';const w=reviewCards[reviewAt];
- if(!w){shell('Слова повторены','Личный словарь','<p>Повторено карточек: '+reviewAt+'. Даты следующего повторения обновлены.</p>'+(window.ByteGame?.finale('done')||'')+btn('vocab','Мой словарь','ce-main'));return;}
- shell(w.word,'Карточка '+(reviewAt+1)+' / '+reviewCards.length,'<p>'+esc(w.level)+' · '+esc(w.module)+'</p><div class="ce-prompt">'+esc(w.example)+'</div>'+(revealed?'<p class="ce-summary">'+esc(w.meaning)+'</p>'+btn('remember','Помню','ce-main')+' '+btn('again','Повторить завтра'):btn('flip','Показать перевод','ce-main')));
+ if(!w){shell('Слова повторены','Личный словарь',notice+'<p>Повторено карточек: '+reviewAt+'. Даты следующего повторения обновлены.</p>'+(window.ByteGame?.finale('done')||'')+btn('vocab','Мой словарь','ce-main'));return;}
+ shell(w.word,'Карточка '+(reviewAt+1)+' / '+reviewCards.length,notice+'<p>'+esc(w.level)+' · '+esc(w.module)+'</p><div class="ce-prompt">'+esc(w.example)+'</div>'+(revealed?'<p class="ce-summary">'+esc(w.meaning)+'</p>'+btn('remember','Помню','ce-main')+' '+btn('again','Повторить завтра'):btn('flip','Показать перевод','ce-main')));
 }
-function rate(familiar){const w=reviewCards[reviewAt],interval=[1,3,7,14,30],d=new Date();d.setDate(d.getDate()+(familiar?interval[w.step]:1));w.step=familiar?Math.min(4,w.step+1):0;w.due=day(d);activity();save();reviewAt++;showCard();}
+function rate(familiar){const w=reviewCards[reviewAt],interval=[1,3,7,14,30],d=new Date();d.setDate(d.getDate()+(familiar?interval[w.step]:1));w.step=familiar?Math.min(4,w.step+1):0;w.due=day(d);activity();save();reviewAt++;showCard(false,w);}
 function exportCsv(){
  const cell=s=>'"'+String(s).replace(/"/g,'""')+'"',file='\ufeff'+[['Word','Translation','Example','Level','Topic','Due'],...Object.values(data.words).map(w=>[w.word,w.meaning,w.example,w.level,w.module,w.due])].map(v=>v.map(cell).join(',')).join('\r\n');
  const url=URL.createObjectURL(new Blob([file],{type:'text/csv;charset=utf-8'})),link=document.createElement('a');link.download='techenglish-words.csv';link.href=url;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
