@@ -283,7 +283,12 @@ function finish(){
  save();shell(r.mode==='test'?'Диагностика завершена':'Практика завершена','Результат', '<p class="ce-summary">'+esc(note)+'</p>'+(window.ByteGame?.finale(r.mode==='test'?(c<10?'start':'test'):c===r.items.length?'win':c+unclear===r.items.length?'done':c>=.8*r.items.length?'pass':'care',xp)||'')+actions);
 }
 function warmup(){
- const pool=shuffle(lessons.filter(l=>l.level===data.level)).slice(0,5);start(pool.map((l,i)=>i%2===0?choice(l):glossary(l)),'warm',pool[0]);
+ const current=lessons.filter(l=>l.level===(levels.includes(data.level)?data.level:'B1'));
+ const weak=shuffle(current).filter(l=>Number(data.errors?.[l.id])>0)
+  .sort((a,b)=>Number(data.errors[b.id])-Number(data.errors[a.id])).slice(0,3);
+ const ids=new Set(weak.map(l=>l.id));
+ const pool=[...weak,...shuffle(current.filter(l=>!ids.has(l.id))).slice(0,5-weak.length)];
+ start(pool.map((l,i)=>i<weak.length||i%2===0?choice(l):glossary(l)),'warm',pool[0]);
 }
 function drill(id){const l=lessons[id];view='rule';shell(l.title,l.level+' · мини-урок','<div class="ce-feedback"><b>Правило</b><p>'+esc(l.hint)+'</p><p lang="en">'+esc(l.rule)+'</p></div><div class="ce-prompt">'+esc(clean(l.one))+'</div>'+btn('quick-'+id,'Закрепить · 3 задания','ce-main'));}
 let filterLevel='',filterModule='',reviewCards=[],reviewAt=0;
