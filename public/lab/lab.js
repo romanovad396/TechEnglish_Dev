@@ -85,7 +85,7 @@
    controls='<p>Say your answer aloud. Check each point before you finish. Your microphone stays off.</p>'+action('clock','Start timer')+' <output id="wl-time">0 s</output>'+
    ['I answered the question.','I used a detail from the case.','I spoke in clear sentences.'].map(s=>'<label class="wl-tick"><input type="checkbox"> '+s+'</label>').join('')+action('check','I practised aloud','chosen');
   }else{
-   controls=(t.voice?action('play','Play')+action('slow','Play slowly')+action('text','Show transcript')+'<p id="wl-script" role="status"></p>':'')+
+   controls=(t.voice?action('play','Play')+action('slow','Play slowly')+window.Voice.button('wl-btn')+action('text','Show transcript')+'<p id="wl-script" role="status"></p>':'')+
     '<textarea id="wl-field" rows="'+(t.model?5:2)+'" lang="en" maxlength="2000" aria-label="Your answer" placeholder="Write in English…"></textarea>'+action('check',t.model?'Compare':'Check','chosen');
   }
   host.innerHTML=head('cases')+`<div class="wl-top">${link('level/'+levelOf(c.id),'Back to cases')}<small>${levelOf(c.id)} / ${i+1} OF 8 · ${steps[i]}</small></div>

@@ -1,0 +1,66 @@
+.voice-open{display:inline-flex;justify-content:center;align-items:center;gap:8px;vertical-align:middle}
+.voice-open svg{flex-shrink:0}
+#prefs .voice-open{margin-top:10px;min-height:44px;width:100%}
+.ear .voice-open,.byte-actions :is(.voice-open,[data-voice-toggle]){width:auto}
+.ear .ear-card .wl-top{gap:8px}
+.ear .ear-card .wl-top small{margin:0 auto 0 0}
+.ear .ear-card .wl-top .voice-open{margin-left:auto}
+#voice-picker{
+ --vp-bg:#131b30;--vp-ink:#f5f6ff;--vp-sub:#c1cbe4;--vp-border:#47577b;
+ --vp-key:#c8b8ff;--vp-hover:#2a3757;--vp-selected:#302c53;--vp-play:#26365b;
+ box-sizing:border-box;max-width:none;max-height:none;background:var(--vp-bg);color:var(--vp-ink);
+ border:1px solid var(--vp-border);border-radius:23px;padding:0;width:min(482px,94vw);
+ font:16px/1.4 system-ui,sans-serif;margin:auto;box-shadow:0 18px 80px #080e286b;overflow:hidden
+}
+.light #voice-picker{
+ --vp-bg:#fcfcff;--vp-ink:#192342;--vp-sub:#4c5671;--vp-border:#c3cce2;
+ --vp-key:#5740a0;--vp-hover:#e9edfa;--vp-selected:#f1edff;--vp-play:#eeeaff;
+ color-scheme:light
+}
+#voice-picker::backdrop{background:#060b20a8;backdrop-filter:blur(5px)}
+#voice-picker *{box-sizing:border-box}
+#voice-picker form{display:flex;flex-direction:column;max-height:90vh;max-height:92dvh;width:100%;padding:0;margin:0;border:0;background:transparent;color:inherit}
+#voice-picker .vp-head,#voice-picker .vp-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none;padding:14px 22px}
+#voice-picker .vp-head{padding-bottom:8px}
+#voice-picker h2{color:inherit;font-size:24px;letter-spacing:-.04em;margin:0;line-height:1.2}
+#voice-picker button{
+ display:inline-flex;align-items:center;justify-content:center;font:650 15px/1.2 system-ui,sans-serif;
+ margin:0;min-width:44px;min-height:44px;cursor:pointer;padding:0 14px;color:var(--vp-ink);
+ background:var(--vp-hover);border:1px solid transparent;border-radius:12px
+}
+#voice-picker :is(button,input):focus-visible{outline:3px solid var(--vp-key);outline-offset:2px}
+#voice-picker .vp-x{font:24px/1 system-ui,sans-serif;padding:0;border-radius:50%;background:transparent}
+#voice-picker .vp-x:hover{background:var(--vp-hover)}
+#voice-picker .vp-body{min-height:0;overflow:auto;overscroll-behavior:contain;padding:4px 22px 10px}
+#voice-picker fieldset{padding:0;margin:0;border:0;min-width:0}
+#voice-picker fieldset+fieldset{margin-top:18px}
+#voice-picker legend{display:block;padding:0;color:var(--vp-ink);font-weight:750;font-size:18px}
+#voice-picker p{padding:0;margin:2px 0 10px;font-size:14px;color:var(--vp-sub)}
+#voice-picker .vp-row{display:flex;align-items:center;min-height:54px;gap:6px;border:1px solid var(--vp-border);border-radius:14px;padding-right:5px;margin-top:6px}
+#voice-picker .vp-row:hover{border-color:var(--vp-key)}
+#voice-picker .vp-row:has(:checked){background:var(--vp-selected);border-color:var(--vp-key);box-shadow:inset 0 0 0 1px var(--vp-key)}
+#voice-picker label{min-width:0;display:flex;align-items:center;gap:10px;flex:1;margin:0;cursor:pointer;font-weight:600;color:inherit}
+#voice-picker .vp-row label{padding:7px 0 7px 13px;min-height:52px}
+#voice-picker .vp-name{font-weight:700;min-width:54px}
+#voice-picker .vp-desc{color:var(--vp-sub);font-size:14px;font-weight:450;line-height:1.3}
+#voice-picker input{appearance:auto;flex:0 0 18px;width:18px;height:18px;accent-color:#7153c0;margin:0;cursor:pointer;border:0;padding:0}
+#voice-picker button[data-sample]{border-radius:50%;padding:0;background:var(--vp-play);color:var(--vp-key)}
+#voice-picker button[aria-pressed=true]{background:var(--vp-key);color:var(--vp-bg)}
+#voice-picker button[aria-pressed=true] path,#voice-picker button[aria-pressed=false] rect{display:none}
+#voice-picker .vp-enable{font-size:15px;min-height:44px;padding:8px 2px;margin-top:6px}
+#voice-picker .vp-actions{border-top:1px solid var(--vp-border)}
+#voice-picker .vp-save{background:#b9ee89;color:#192810;flex:1}
+#voice-picker .vp-status{font-size:14px;color:var(--vp-sub)}
+@media(max-width:490px){
+ #voice-picker .vp-body{padding:3px 14px 6px}
+ #voice-picker .vp-head,#voice-picker .vp-actions{padding:10px 14px}
+ #voice-picker .vp-row label{display:grid;grid-template-columns:20px 1fr;gap:1px 8px;padding:6px 0 6px 10px}
+ #voice-picker .vp-row input{grid-row:1/3}
+ #voice-picker .vp-desc{font-size:13px}
+ #voice-picker fieldset+fieldset{margin-top:12px}
+ #voice-picker h2{font-size:21px}
+ .ear .ear-card .wl-top{gap:5px}
+ .ear .ear-card .wl-top .wl-btn{flex:1 1 auto;padding:7px 9px}
+ .ear .ear-card .wl-top small{order:4}
+ .ear .ear-card .wl-top .voice-open{margin-left:0}
+}

@@ -17,11 +17,11 @@ test('registration, optional surname and retained profile with isolated account 
  });
  async function send(body){
   let code=200;
-  return handler({method:'POST',headers:{host:'example.test',origin:'https://example.test',cookie:'te_session=test'},body},{
+  return handler({method:'POST',headers:{'content-type':'application/json',host:'example.test',origin:'https://example.test',cookie:'te_session=test'},body},{
    setHeader(){},status(n){code=n;return this},json(data){return {code,data}}
   });
  }
- const input={action:'register',email:'learner@example.test',password:'fake-test-only'};
+ const input={action:'register',email:'learner@example.test',password:'fake-test-only-phrase'};
  assert.equal((await send({...input,firstName:'  '})).code,400);
  assert.equal((await send({...input,firstName:'  Jo '})).code,200);
  assert.deepEqual(metadata,{te_first:'Jo',te_last:''});

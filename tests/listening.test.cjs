@@ -39,16 +39,53 @@ test('12 modules, each with two bilingual listening sets and distinct dialogue q
   }
  }
 });
-test('all lesson, case, listening and Byte clips are present',()=>{
- const keys=new Set();
- for(let i=0;i<24;i++)for(const t of win.Listening.tasks(i,false))keys.add(t.audio);
- for(let i=0;i<48;i++)keys.add('g'+i);
- for(let i=0;i<12;i++)keys.add('byte'+i);
- assert.equal(keys.size,180);
- for(const k of keys){
-  const file=fs.readFileSync(path.join(root,'audio',k+'.mp3'));
-  assert.ok(file.length>2000&&file.subarray(0,3).toString()==='ID3',k);
+test('all lesson, case, conversation and Byte recordings have independent voice packs',()=>{
+ const lessonKeys=new Set(['sample']);
+ for(let i=0;i<24;i++)for(const t of win.Listening.tasks(i,false))lessonKeys.add(t.audio);
+ for(let i=0;i<48;i++)lessonKeys.add('g'+i);
+ const byteKeys=Array.from({length:12},(_,i)=>'byte'+i);
+ assert.equal(lessonKeys.size,169);
+ const owners=new Map();
+ function check(packs,keys){
+  for(const name of packs){
+   const dir=path.join(root,'audio',name);
+   assert.deepEqual(fs.readdirSync(dir).sort(),Array.from(keys,k=>k+'.mp3').sort());
+   for(const key of keys){
+    const file=fs.readFileSync(path.join(dir,key+'.mp3'));
+    assert.ok(file.length>2000&&file.subarray(0,3).toString()==='ID3',name+'/'+key);
+    const hash=require('node:crypto').createHash('sha256').update(file).digest('hex');
+    // A case and a lesson can use the same sentence (e.g. s11 and g11).
+    if(owners.has(hash))assert.equal(owners.get(hash),name,'shared voice clip '+name+'/'+key);
+    owners.set(hash,name);
+   }
+  }
  }
+ check(['ivy','max','june'],lessonKeys);
+ check(['orbit','luna','nova'],byteKeys);
+ assert.equal(lessonKeys.size*3+byteKeys.length*3,543);
+});
+test('voice preferences are isolated, validated and never substitute a narrator for Byte',()=>{
+ const events={};
+ const doc={addEventListener(){},querySelectorAll(){return []}};
+ const w={addEventListener:(name,fn)=>{events[name]=fn}};
+ const getItem=()=>JSON.stringify({lesson:'max',byte:'luna',enabled:true});
+ let current;
+ class Audio{
+  constructor(){current=this}
+  play(){return Promise.resolve()}
+  pause(){this.paused=true}
+ }
+ const code=fs.readFileSync(path.join(root,'voice.js'),'utf8');
+ new Function('window','document','Audio','localStorage',code)(w,doc,Audio,{getItem});
+ const {play,say}=w.Voice;
+ play('s8','sentence');assert.equal(current.src,'/audio/max/s8.mp3');
+ const first=current;
+ say(4);assert.ok(first.paused);assert.equal(current.src,'/audio/luna/byte4.mp3');
+ w.studyStore={getItem:()=>JSON.stringify({lesson:'luna',byte:'june',enabled:false})};
+ play('d2','dialogue');assert.equal(current.src,'/audio/ivy/d2.mp3');
+ say(2);assert.equal(current.src,'/audio/ivy/d2.mp3');
+ say(0,null,true);assert.equal(current.src,'/audio/orbit/byte0.mp3');
+ events.pagehide();assert.ok(current.paused);
 });
 test('listening XP only credits improvements and survives a reload',()=>{
  assert.equal(win.Course.recordListening(0,5),25);

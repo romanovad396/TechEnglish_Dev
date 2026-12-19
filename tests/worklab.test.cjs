@@ -56,7 +56,8 @@ test('all public pages use English, keyboard-accessible navigation and the share
  for(const route of [...routes,'/account/','/study/']){
   const html=read(route+'index.html');
   for(const key of ['lang="en"','/sky.js','/sky.css','/nav.js','data-sky='])assert.ok(html.includes(key),route+key);
-  assert.ok(!/[а-яё]/i.test(html));
+  // Localised navigation labels live in data-ru, not in the default copy.
+  assert.doesNotMatch(html.replace(/ data-ru="[^"]*"/g,''),/[а-яё]/i,route);
  }
 });
 test('all lesson sets have ten activities and each course dialogue is unique',()=>{
