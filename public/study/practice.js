@@ -5,20 +5,20 @@
       title:'Read a cache guard',file:'cache.ts',lines:['const cached = cache.get(key);','if (cached !== undefined) {','  // Return the stored result.','  return cached;','}','return compute(key);'],
       question:'What does this function do when it finds a cached value?',
       choices:['It deletes the cached value.','It returns the stored result.','It computes the result again.'],correct:1,
-      note:'Return the stored result означает «вернуть сохранённый результат». Ветка с return завершает вызов до compute(key).',
+      note:'The return statement ends the call before compute(key) runs.',
       source:'Infotech · Unit 24, Program design and computer languages'
     },
     {
       title:'Write a pull request comment',file:'profile.ts',lines:['async function profile(id) {','  // ___ the response before reading it.','  const response = await fetch(url(id));','  return response.json();','}'],
-      question:'Вставьте глагол со значением «дождитесь». Используйте повелительную форму.',answers:['Await','Wait for'],
-      note:'Await the response и Wait for the response выражают инструкцию. После await дополнение следует сразу, после wait требуется for.',
+      question:'Complete the instruction with a verb or phrase meaning to stay until the result arrives.',answers:['Await','Wait for'],
+      note:'Use await with a direct object or wait for with an object.',
       source:'Round-Up 5 · Unit 14, Prepositions'
     },
     {
       title:'Explain a code change',file:'users.ts',lines:['// Before: fetch every profile separately.','// Now: fetch all profiles in one request.','const users = await fetchProfiles(ids);'],
-      question:'Как кратко описать результат этого изменения в pull request?',
+      question:'Which pull request summary explains the effect of the change?',
       choices:['The change has reduced the number of requests.','The change has reducing the number of requests.','The change has reduce the number of requests.'],correct:0,
-      note:'В Present Perfect после has нужна третья форма глагола. Reduce → reduced. Результат изменения актуален сейчас.',
+      note:'Use has with the past participle reduced to describe a result that matters now.',
       source:'Round-Up 5 · Unit 1, Present Forms'
     }
 
@@ -26,7 +26,7 @@
       title:'Describe a fallback value',file:'settings.js',lines:['const timeout = config.timeout ?? 5000;','// Keep zero; use the default only for null or undefined.'],
       question:'Which sentence correctly describes the fallback?',
       choices:['The default is used only when the value is null or undefined.','The default is used whenever the value is zero.','The default is always used.'],correct:0,
-      note:'Passive voice: is used — используется. The nullish coalescing operator (??) preserves 0 and uses the fallback only for null or undefined.',
+      note:'The operator ?? keeps zero and uses the fallback only for null or undefined.',
       source:'Original IT example · SDD Appendix B, Round-Up 5 Unit 6 (Passive Voice)'
     },
     {
@@ -40,54 +40,54 @@
       title:'Read an immutable update',file:'tasks.js',lines:['const updated = tasks.map(task =>','  task.id === id ? { ...task, done: true } : task',');'],
       question:'Which description is accurate?',
       choices:['Every task is marked as done.','A new array is created, and matching tasks are marked as done.','The original array is sorted.'],correct:1,
-      note:'A new array is created — создаётся новый массив. Matching tasks are marked — подходящие задачи отмечаются. map does not sort the original array.',
+      note:'The function maps each item into a new array. Only matching tasks change.',
       source:'Original IT example · SDD Appendix B, Round-Up 5 Unit 6 (Passive Voice)'
     }
   ];
   const docs=[
     {
       title:'Read a file as text',file:'pathlib.Path.read_text',excerpt:'Open the file in text mode, read it, and close the file.',
-      glossary:[['text mode','текстовый режим'],['close','закрывать']],
+      glossary:[['text mode','reading characters instead of raw bytes'],['close','release a file after using it']],
       question:'Who closes the file after read_text() finishes?',choices:['The caller must close it manually.','The operating system closes it only on shutdown.','The method closes it.'],correct:2,
-      note:'В описании три однородных действия метода — open, read и close. Вызывающему коду отдельно закрывать файл не требуется.',method:'read_text'
+      note:'The method opens, reads and closes the file. The caller does not need a separate close operation.',method:'read_text'
     },
     {
       title:'Read a directory listing',file:'pathlib.Path.iterdir',excerpt:"The children are yielded in arbitrary order, and the special entries '.' and '..' are not included.",
-      glossary:[['yield','выдавать по одному'],['arbitrary order','произвольный порядок'],['entry','элемент каталога']],
-      question:'Какое утверждение следует из описания?',choices:['Entries always appear in alphabetical order.','The order of entries is unspecified.','The listing includes the parent directory entry.'],correct:1,
-      note:'Arbitrary order означает, что метод не обещает конкретный порядок. Если нужна сортировка, её нужно выполнить отдельно.',method:'iterdir'
+      glossary:[['yield','produce one item at a time'],['arbitrary order','no particular sequence'],['entry','an item inside a directory']],
+      question:'Which statement follows from this description?',choices:['Entries always appear in alphabetical order.','The order of entries is unspecified.','The listing includes the parent directory entry.'],correct:1,
+      note:'Arbitrary order means the method makes no promises about the order. Sort the items separately if you need to.',method:'iterdir'
     },
     {
       title:'Replace a file suffix',file:'pathlib.PurePath.with_suffix',excerpt:'Return a new path with the file suffix changed.',
-      glossary:[['suffix','расширение файла'],['return a new path','вернуть новый путь']],
+      glossary:[['suffix','file extension'],['return a new path','produce a new path value']],
       question:'Given Path("report.csv").with_suffix(".json"), what does the method return?',choices:['A new path ending in report.json.','The contents of report.csv as JSON.','A renamed file saved to disk.'],correct:0,
-      note:'Return a new path описывает возвращаемое значение. Вызов строит путь report.json. Операции записи или переименования файла здесь нет.',method:'with_suffix'
+      note:'The call returns a path ending in report.json. It neither writes nor renames a file on disk.',method:'with_suffix'
     }
   ];
   const interview=[
     {
       title:'Introduce yourself',speaker:'Tell me about yourself and the kind of software you build.',words:['I work on…','My main focus is…','Recently, I…'],
-      question:'Представьтесь в 2–4 предложениях. Назовите роль, проект и одну конкретную задачу.',
+      question:'Introduce yourself in two to four sentences. Name your role, project and one task.',
       model:'I’m a backend developer working on a booking platform. My main focus is API reliability. Recently, I added retries to our notification service.',
-      rubric:'Проверьте, есть ли роль, конкретный контекст и пример вашего личного вклада.',source:'Infotech · Unit 26, Jobs in ICT'
+      rubric:'Mention your role and show what you personally contributed.',source:'Infotech · Unit 26, Jobs in ICT'
     },
     {
       title:'Describe a technical decision',speaker:'How did you choose between caching the results and speeding up the query?',words:['We considered…','The main trade-off was…','We chose… because…'],
-      question:'Сравните два подхода и объясните выбор своей команды в 2–4 предложениях.',
+      question:'Compare two approaches and explain your choice in two to four sentences.',
       model:'We considered caching the results, but stale data could confuse our users. We optimized the query instead because the dashboard needed fresh numbers.',
-      rubric:'Проверьте, названы ли оба варианта, одно ограничение и причина решения.',source:'Round-Up 5 · Unit 12, Comparisons'
+      rubric:'Include both options, a constraint and your reason for choosing one option.',source:'Round-Up 5 · Unit 12, Comparisons'
     },
     {
       title:'Reflect on an incident',speaker:'Tell me about a production issue. What would you do differently next time?',words:['When we noticed…','I found that…','Next time, I would…'],
-      question:'Опишите прошлый инцидент, ваше действие и одно улучшение на будущее.',
+      question:'Describe a past incident, your response and one improvement you would make.',
       model:'A deployment slowed down our search endpoint. I traced the delay to an unindexed column and rolled back the change. Next time, I would test the query on a larger dataset.',
-      rubric:'Для событий прошлого используйте Past Simple. Для гипотетического улучшения подойдёт would + глагол.',source:'Round-Up 5 · Units 2 & 7, Past Forms / Conditionals'
+      rubric:'Use the past simple for the incident and would with a base verb for a proposed improvement.',source:'Round-Up 5 · Units 2 & 7, Past Forms / Conditionals'
     }
   ];
   const modes = {
-    code:{title:'Code in English',icon:'</>',items:code,label:'Редактор кода'},
-    interview:{title:'Interview Room',icon:'◉',items:interview,label:'Собеседование'},
-    docs:{title:'Docs Reading',icon:'≡',items:docs,label:'Чтение документации'}
+    code:{title:'Code in English',icon:'</>',items:code,label:'Code editor'},
+    interview:{title:'Interview Room',icon:'◉',items:interview,label:'Interview'},
+    docs:{title:'Docs Reading',icon:'≡',items:docs,label:'Documentation'}
   };
   const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const norm=s=>s.toLowerCase().trim().replace(/[.!?]+$/,'').replace(/\s+/g,' ');
@@ -124,22 +124,22 @@
   }
   function content(item){
     if(mode==='code')return '<div class="px-code"><div class="px-file">⌘ &nbsp;'+esc(item.file)+'</div><pre>'+item.lines.map((line,i)=>'<span class="px-codeline"><span aria-hidden="true">'+(i+1)+'</span><code>'+highlight(line)+'</code></span>').join('')+'</pre></div>';
-    if(mode==='docs')return '<div class="px-passage"><code>'+esc(item.file)+'()</code><blockquote lang="en">'+esc(item.excerpt)+'</blockquote><a href="https://docs.python.org/3.12/library/pathlib.html#pathlib.'+(item.method==='with_suffix'?'PurePath':'Path')+'.'+item.method+'" target="_blank" rel="noopener noreferrer">Python 3.12 · pathlib</a></div><details class="px-gloss"><summary>Глоссарий фрагмента</summary><dl>'+item.glossary.map(([w,t])=>'<div><dt lang="en">'+esc(w)+'</dt><dd>'+esc(t)+'</dd></div>').join('')+'</dl></details>';
-    return '<div class="px-passage"><span class="px-label">INTERVIEWER</span><blockquote lang="en">'+esc(item.speaker)+'</blockquote></div><details class="px-gloss"><summary>Фразы для ответа</summary><p lang="en">'+item.words.map(esc).join(' &nbsp; · &nbsp; ')+'</p></details>';
+    if(mode==='docs')return '<div class="px-passage"><code>'+esc(item.file)+'()</code><blockquote lang="en">'+esc(item.excerpt)+'</blockquote><a href="https://docs.python.org/3.12/library/pathlib.html#pathlib.'+(item.method==='with_suffix'?'PurePath':'Path')+'.'+item.method+'" target="_blank" rel="noopener noreferrer">Python 3.12 · pathlib</a></div><details class="px-gloss"><summary>Key words</summary><dl>'+item.glossary.map(([w,t])=>'<div><dt lang="en">'+esc(w)+'</dt><dd>'+esc(t)+'</dd></div>').join('')+'</dl></details>';
+    return '<div class="px-passage"><span class="px-label">INTERVIEWER</span><blockquote lang="en">'+esc(item.speaker)+'</blockquote></div><details class="px-gloss"><summary>Useful phrases</summary><p lang="en">'+item.words.map(esc).join(' &nbsp; · &nbsp; ')+'</p></details>';
   }
   function render(focusTarget){
     const {items,title,icon,label}=modes[mode], done=itemIndex===items.length;
     const item=items[itemIndex], correct=results[itemIndex]?.correct;
-    const header='<div class="px-top"><span class="px-identity"><b>'+esc(icon)+'</b>'+esc(title)+'</span><button type="button" class="px-close" data-act="close" aria-label="Закрыть практику">×</button></div>';
+    const header='<div class="px-top"><span class="px-identity"><b>'+esc(icon)+'</b>'+esc(title)+'</span><button type="button" class="px-close" data-act="close" aria-label="Close practice">×</button></div>';
     let body='';
     if(done){
-      const feedback=mode==='interview'?'Вы подготовили три ответа. Откройте любой из них, чтобы сравнить с примером.':'Правильных ответов: '+results.filter(x=>x.correct).length+' из '+items.length+'.';
-      body='<div class="px-body"><div class="px-label">ПРАКТИКА ЗАВЕРШЕНА</div><h2 id="px-title">'+esc(title)+'</h2><p>'+esc(feedback)+'</p>'+(window.ByteGame?.finale(mode==='interview'?'done':results.every(x=>x.correct===true)?'win':'care')||'')+'<div class="px-recap">'+items.map((q,i)=>'<details class="px-gloss"><summary>'+esc(q.title)+'</summary><p>'+esc(results[i]?.answer)+'</p><p>'+esc(q.model||q.note)+'</p></details>').join('')+'</div><div class="px-foot"><button data-act="restart">Повторить</button><button class="px-primary" data-act="close">Готово</button></div></div>';
+      const feedback=mode==='interview'?'You have prepared three answers. Open any answer to compare it with an example.':'Correct answers · '+results.filter(x=>x.correct).length+' of '+items.length+'.';
+      body='<div class="px-body"><div class="px-label">PRACTICE COMPLETE</div><h2 id="px-title">'+esc(title)+'</h2><p>'+esc(feedback)+'</p>'+(window.ByteGame?.finale(mode==='interview'?'done':results.every(x=>x.correct===true)?'win':'care')||'')+'<div class="px-recap">'+items.map((q,i)=>'<details class="px-gloss"><summary>'+esc(q.title)+'</summary><p>'+esc(results[i]?.answer)+'</p><p>'+esc(q.model||q.note)+'</p></details>').join('')+'</div><div class="px-foot"><button data-act="restart">Try again</button><button class="px-primary" data-act="close">Close</button></div></div>';
     }else{
-      const source=mode==='docs'?'Python Software Foundation · CPython 3.12, pathlib · формат по мотивам Infotech, Unit 24':item.source;
-      const input=item.choices?'<div class="px-options" role="group" aria-label="Варианты ответа">'+item.choices.map((choice,i)=>'<button aria-pressed="'+(selected===i)+'" data-choice="'+i+'" class="'+(selected===i?'px-selected ':'')+(checked&&i===item.correct?'px-good':'')+'" '+(checked?'disabled':'')+'><span>'+String.fromCharCode(65+i)+'</span>'+esc(choice)+'</button>').join('')+'</div>':(mode==='interview'?'<textarea id="px-answer" aria-labelledby="px-question" rows="4" maxlength="3000" lang="en" placeholder="I…" '+(checked?'readonly':'')+'>'+esc(draft)+'</textarea>':'<input id="px-answer" type="text" aria-labelledby="px-question" maxlength="160" autocomplete="off" autocapitalize="off" placeholder="Введите ответ на английском" '+(checked?'readonly':'')+' value="'+esc(draft)+'">');
-      const feedback=!checked?'':'<div class="px-feedback" role="status"><strong>'+esc(mode==='interview'?'Пример ответа':correct?'Верно':'Разбор ответа')+'</strong><p>'+esc(mode==='interview'?item.model:item.note)+'</p>'+(mode==='interview'?'<p>'+esc(item.rubric)+'</p>':'<p class="px-reference">Ответ: '+esc(item.choices?item.choices[item.correct]:item.answers[0])+'</p>')+'</div>'+(window.ByteGame?.encouragement(mode==='interview'?'review':correct?'correct':'retry',itemIndex)||'');
-      body='<div class="px-meter"><span style="width:'+Math.round(itemIndex/items.length*100)+'%"></span></div><div class="px-body"><div class="px-label">'+esc(label)+' · '+(itemIndex+1)+' / '+items.length+'</div><h2 id="px-title">'+esc(item.title)+'</h2>'+content(item)+'<h3 id="px-question">'+esc(item.question)+'</h3>'+input+feedback+'<div class="px-foot"><button data-act="mentor">✧ Tech Mentor</button><button class="px-primary" data-act="'+(checked?'next':'check')+'" '+(!checked&&(item.choices?selected===null:!draft.trim())?'disabled':'')+'>'+esc(checked?(itemIndex===items.length-1?'Завершить':'Дальше'):(mode==='interview'?'Сравнить с примером':'Проверить'))+'</button></div><p class="px-source">'+esc(source)+'</p></div>';
+      const source=mode==='docs'?'Python Software Foundation · CPython 3.12, pathlib · inspired by Infotech, Unit 24':item.source;
+      const input=item.choices?'<div class="px-options" role="group" aria-label="Possible answers">'+item.choices.map((choice,i)=>'<button aria-pressed="'+(selected===i)+'" data-choice="'+i+'" class="'+(selected===i?'px-selected ':'')+(checked&&i===item.correct?'px-good':'')+'" '+(checked?'disabled':'')+'><span>'+String.fromCharCode(65+i)+'</span>'+esc(choice)+'</button>').join('')+'</div>':(mode==='interview'?'<textarea id="px-answer" aria-labelledby="px-question" rows="4" maxlength="3000" lang="en" placeholder="I…" '+(checked?'readonly':'')+'>'+esc(draft)+'</textarea>':'<input id="px-answer" type="text" aria-labelledby="px-question" maxlength="160" autocomplete="off" autocapitalize="off" placeholder="Write in English" '+(checked?'readonly':'')+' value="'+esc(draft)+'">');
+      const feedback=!checked?'':'<div class="px-feedback" role="status"><strong>'+esc(mode==='interview'?'Sample answer':correct?'Correct':'Review')+'</strong><p>'+esc(mode==='interview'?item.model:item.note)+'</p>'+(mode==='interview'?'<p>'+esc(item.rubric)+'</p>':'<p class="px-reference">Answer · '+esc(item.choices?item.choices[item.correct]:item.answers[0])+'</p>')+'</div>'+(window.ByteGame?.encouragement(mode==='interview'?'review':correct?'correct':'retry',itemIndex)||'');
+      body='<div class="px-meter"><span style="width:'+Math.round(itemIndex/items.length*100)+'%"></span></div><div class="px-body"><div class="px-label">'+esc(label)+' · '+(itemIndex+1)+' / '+items.length+'</div><h2 id="px-title">'+esc(item.title)+'</h2>'+content(item)+'<h3 id="px-question">'+esc(item.question)+'</h3>'+input+feedback+'<div class="px-foot"><button data-act="mentor">✧ Tech Mentor</button><button class="px-primary" data-act="'+(checked?'next':'check')+'" '+(!checked&&(item.choices?selected===null:!draft.trim())?'disabled':'')+'>'+esc(checked?(itemIndex===items.length-1?'Finish':'Next'):(mode==='interview'?'Compare':'Check'))+'</button></div><p class="px-source">'+esc(source)+'</p></div>';
     }
     panel.children[0].innerHTML=header+body;
     if(focusTarget){const target=panel.querySelector(focusTarget);if(target)target.focus({preventScroll:true});}

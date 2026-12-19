@@ -7,14 +7,25 @@ TechEnglish Dev — самостоятельный сайт для изучен�
 | Раздел | Что можно делать |
 | --- | --- |
 | Главная и каталог | Выбрать уровень A1–C2, посмотреть 12 модулей и темы 48 уроков. |
-| Демоуроки | Пройти четыре задания по теме рабочего места на A1 или по теме ревью на B2, получить подсказку и сразу проверить ответ. |
-| Справочник | Прочитать объяснение правила, разобрать английский пример и посмотреть перевод IT-термина. |
+| Демоуроки | Пройти восемь заданий по теме рабочего места на A1 или по теме ревью на B2, получить подсказку и сразу проверить ответ. |
+| Справочник | Прочитать объяснение правила, разобрать английский пример и прочитать английское определение IT-термина. |
 | Учебная панель | Пройти диагностику, выбрать урок, выполнить разминку, повторить ошибки и настроить дневную цель. |
 | Практика | Потренироваться в трёх режимах — Code in English, Docs Reading и Interview Room. |
 | Словарь | Сохранять термины из уроков, повторять карточки по расписанию и экспортировать слова в CSV. |
 | Tech Mentor | Задать вопрос о задании, получить разбор или пример. Встроенный справочник работает без ключа модели. Для облачных ответов запрос идёт через сервер сайта. |
 
-Публичная часть состоит из 23 HTML-страниц с постоянными адресами. Разметка содержит основной текст даже при выключенном JavaScript. Для интерактивной проверки ответов JavaScript должен быть включён. Полные сканы учебников в проект не входят.
+Публичная часть состоит из 24 HTML-страниц с постоянными адресами. Разметка содержит основной текст даже при выключенном JavaScript. Для интерактивной проверки ответов JavaScript должен быть включён. Полные сканы учебников в проект не входят.
+
+## English for developers
+
+The public course includes 12 modules at levels A1–C2. Each of the 48 lessons has 10 guided exercises and an independent 8-part case. That makes 72 activities per module and 864 across the course. This count excludes the demos, warm-ups, placement test and portfolio projects.
+
+- Open `/lab/` to try a case without signing in. A case covers reading, vocabulary, grammar, sentence order, listening, a workplace reply, writing and a spoken rehearsal. The last two are self-reviewed. The app never requests microphone access. If speech synthesis is unavailable, use the transcript.
+- Guest case progress stays in the browser. Signed-in progress is separate. Launch cases from the workspace to earn up to 30 XP per case, with 5 XP for each improvement in the best score. The existing course IDs and review intervals remain intact.
+- Open `/lab/#lab/cv` to write and print a résumé, or `/lab/#lab/project` to build and test a standalone vocabulary app. Download the HTML file and README before leaving. Portfolio drafts stay in memory and are excluded from the account data.
+- English is the default. Use EN / RU to change navigation labels only. The browser remembers the selection. Choose a level on the homepage, in profile settings or through the placement test. The level guides recommendations, case language, Byte and mentor prompts.
+- Email registration asks for a first name and an optional last name. Supabase signup metadata seeds the profile. Later edits use the existing account progress record. No schema migration is required.
+- Run `node --test tests/*.cjs` and the existing build. Test a complete case, refresh the page midway, retry and check that XP does not double. Verify print preview and play an exported deck offline.
 
 ## Структура репозитория
 
@@ -111,7 +122,7 @@ Byte — оригинальный анимированный персонаж, �
 
 ### Поддержка от Byte
 
-Byte показывает короткие английские реплики с русским переводом в обзоре, Developer Universe, уроках, практических режимах и чате наставника. Приветствие зависит от существующей истории учебной активности: первый визит, возвращение после перерыва, занятие сегодня или завершение всех релизов. Реплики меняются по дате и номеру задания, без внешних запросов. При ошибке Byte предлагает разобрать правило, при непроверенном свободном ответе — сравнить с образцом, а после занятия — отмечает усилие или подтверждённый результат. Кнопка «5 вопросов» запускает существующую разминку. Пропуски не вызывают обвинений, потери XP или новых штрафов; дополнительные занятия остаются добровольными. Новые данные о пользователе не собираются.
+Byte показывает короткие английские реплики в обзоре, Developer Universe, уроках, практических режимах и чате наставника. Приветствие зависит от существующей истории учебной активности: первый визит, возвращение после перерыва, занятие сегодня или завершение всех релизов. Реплики меняются по дате и номеру задания, без внешних запросов. При ошибке Byte предлагает разобрать правило, при непроверенном свободном ответе — сравнить с образцом, а после занятия — отмечает усилие или подтверждённый результат. Кнопка «5 questions» запускает существующую разминку. Пропуски не вызывают обвинений, потери XP или новых штрафов; дополнительные занятия остаются добровольными. Новые данные о пользователе не собираются.
 
 ## Вход через GitHub
 

@@ -32,11 +32,12 @@ async function start(){
  addEventListener('beforeunload',e=>{if(dirty||pending){e.preventDefault();e.returnValue='';}});
  document.querySelector('#logout').onclick=async()=>{
   await flush();
-  if(dirty&&!window.confirm('Последние изменения не сохранены. Выйти из аккаунта?'))return;
+  if(dirty&&!window.confirm('Your last changes are not saved. Sign out anyway?'))return;
   try{await request({action:'logout'});dirty=false;location.replace('/account/');}catch(error){message.textContent=error.message;}
  };
+ window.TENav.sync();
  for(const name of ['course','mentor','practice','byte-engine','byte','main']){
   await new Promise((resolve,reject)=>{const el=document.createElement('script');el.src='/study/'+name+'.js';el.onload=resolve;el.onerror=reject;document.body.append(el);});
  }
 }
-start().catch(error=>{if(error.status===401)location.replace('/account/');else message.textContent=error.message||'Не удалось открыть учебную панель.';});
+start().catch(error=>{if(error.status===401)location.replace('/account/'+(/^#lesson\/\d+$/.test(location.hash)?location.hash:''));else message.textContent=error.message||'Unable to open the workspace.';});
