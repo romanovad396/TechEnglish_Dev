@@ -84,6 +84,91 @@
       rubric:'Use the past simple for the incident and would with a base verb for a proposed improvement.',source:'Round-Up 5 · Units 2 & 7, Past Forms / Conditionals'
     }
   ];
+  // Append only. Existing users keep their saved answers and cursor.
+  code.push(
+    {
+      title:'Read an early return',file:'draft.ts',lines:['function save(title: string) {','  if (!title.trim()) return false;','  return store(title);','}'],
+      question:'What happens when the title contains only spaces?',
+      choices:['The function stores an empty title.','The function stops before calling store.','The function removes spaces and stores the result.'],correct:1,
+      note:'The guard returns false for a blank title. The call to store is skipped.'
+    },
+    {
+      title:'Make a precise comparison',file:'plans.js',lines:['const eligible = members.filter(m => m.days >= 30);'],
+      question:'Complete the comment with two words. Include members with ___ thirty days of activity. The boundary is included.',
+      answers:['at least','no fewer than','a minimum of'],note:'At least includes exactly thirty. More than would exclude that boundary.'
+    },
+    {
+      title:'Explain a failing test',file:'cart.test.js',lines:['const total = prices => prices.reduce((a, b) => a + b);','expect(total([])).toBe(0);'],
+      question:'Choose the most useful review comment for this test.',
+      choices:['The function already returns zero for an empty list.','Please remove this case because empty lists never matter.','Could we pass zero as the initial value so an empty list has a defined total?'],correct:2,
+      note:'An empty array has no first value for reduce to use. Suggest a concrete fix and explain which case it covers.'
+    },
+    {
+      title:'Read a data query',file:'recent.sql',lines:['SELECT team, COUNT(*) AS resolved','FROM issues','WHERE status = \'closed\'','GROUP BY team','HAVING COUNT(*) >= 5;'],
+      question:'Which sentence would you put above this dashboard?',
+      choices:['Teams with at least five closed issues, with their closed issue counts.','The five teams with the most open issues.','All teams, including those with no resolved issues.'],correct:0,
+      note:'The filter keeps closed issues, then the grouped count selects teams. There is no top-five limit.'
+    }
+  );
+  docs.push(
+    {
+      title:'Follow a cursor',file:'GET /tasks',excerpt:'Read next_cursor from each response. Pass it unchanged as cursor in the next request. Stop only when next_cursor is null. A page may contain no items.',
+      glossary:[['cursor','a marker for the next page'],['unchanged','without editing the value']],
+      question:'The result is empty but next_cursor is abc. What should the client do?',
+      choices:['Stop because the page is empty.','Fetch the next page with cursor=abc.','Restart from the first page.'],correct:1,
+      note:'Only a null cursor signals the end. The number of items on one page is independent of that signal.'
+    },
+    {
+      title:'Read a job receipt',file:'POST /reports',excerpt:'On acceptance the endpoint returns a job ID. Poll the status URL until the state becomes ready or failed. A download link appears only in the ready state.',
+      glossary:[['poll','check repeatedly'],['receipt','confirmation that a request was received']],
+      question:'What does receiving a job ID guarantee?',
+      choices:['The report is ready.','The report will eventually succeed.','The request has been accepted.'],correct:2,
+      note:'Acceptance is the first step. Generation can still fail before a link is available.'
+    },
+    {
+      title:'Respect a configuration override',file:'CONFIG.md',excerpt:'A command-line flag overrides the environment variable. The configuration file is consulted only if neither is present. The default output format is text.',
+      glossary:[['override','take precedence over another value'],['neither','not one and not the other']],
+      question:'The file says csv, the environment says json and there is no flag. What format will the tool use?',
+      answers:['json'],note:'Without a flag, the environment variable wins over the file and the default.'
+    },
+    {
+      title:'Reason about compatibility',file:'CHANGELOG.md',excerpt:'Version 3 adds optional labels. Readers must ignore unrecognised fields. Writers must include a unit for new measurements. Historical records may omit units.',
+      glossary:[['omit','leave out'],['historical','created before this version']],
+      question:'Which requirement should appear in the migration checklist?',
+      choices:['Reject older records with no unit.','Require units on new measurements and tolerate old records without them.','Require every writer to supply a label.'],correct:1,
+      note:'Must marks a requirement. May allows the exception for historical records. Optional labels remain optional.'
+    }
+  );
+  interview.push(
+    {
+      title:'Explain your first project',speaker:'You have no industry experience yet. What did you build during your studies?',
+      words:['For a class project…','I was responsible for…','I tested it by…'],
+      question:'Choose a real project. Explain the user need, your own contribution and how you tested it.',
+      model:'My classmates wanted to review terms on the bus. I built an offline card deck and checked that it worked with the network switched off.',
+      rubric:'A small, verifiable contribution is enough. Name the user, the change you made and one check.'
+    },
+    {
+      title:'Defend a résumé bullet',speaker:'Your résumé says you improved performance. How did you measure the improvement?',
+      words:['The baseline was…','I kept … constant.','One limitation was…'],
+      question:'Describe the comparison and one limitation. If you lack measurements, explain what you could test.',
+      model:'I removed a duplicate request and verified the request count in the browser. I did not measure page load time, so I would avoid claiming a speedup.',
+      rubric:'Separate a measured fact from an expected benefit. Do not invent numbers.'
+    },
+    {
+      title:'Disagree constructively',speaker:'Tell me about a review comment you initially disagreed with.',
+      words:['My concern was…','We compared…','I changed my mind when…'],
+      question:'Explain both positions, the evidence you used and the resulting decision.',
+      model:'I wanted one shared form. A teammate warned that two teams needed different validation rules. We compared the requirements and shared only the input controls.',
+      rubric:'Show how new evidence influenced the decision. Focus on behaviour rather than personalities.'
+    },
+    {
+      title:'Present a project in a minute',speaker:'Imagine I am a customer. Why should I try your application?',
+      words:['You can…','For example…','One limitation is…'],
+      question:'Give a short pitch. Describe a user, demonstrate a feature, name a limitation and invite a question.',
+      model:'If you review English before a meeting, this deck lets you practise without a connection. Reveal a card and rate it to see your score. Scores reset on reload. Which topics would you like to add?',
+      rubric:'Use plain language. Give the listener an action they could try immediately.'
+    }
+  );
   const modes = {
     code:{title:'Code in English',icon:'</>',items:code,label:'Code editor'},
     interview:{title:'Interview Room',icon:'◉',items:interview,label:'Interview'},
@@ -124,6 +209,7 @@
   }
   function content(item){
     if(mode==='code')return '<div class="px-code"><div class="px-file">⌘ &nbsp;'+esc(item.file)+'</div><pre>'+item.lines.map((line,i)=>'<span class="px-codeline"><span aria-hidden="true">'+(i+1)+'</span><code>'+highlight(line)+'</code></span>').join('')+'</pre></div>';
+    if(mode==='docs'&&!item.method)return '<div class="px-passage"><code>'+esc(item.file)+'</code><blockquote lang="en">'+esc(item.excerpt)+'</blockquote></div><details class="px-gloss"><summary>Key words</summary><dl>'+item.glossary.map(([w,t])=>'<div><dt>'+esc(w)+'</dt><dd>'+esc(t)+'</dd></div>').join('')+'</dl></details>';
     if(mode==='docs')return '<div class="px-passage"><code>'+esc(item.file)+'()</code><blockquote lang="en">'+esc(item.excerpt)+'</blockquote><a href="https://docs.python.org/3.12/library/pathlib.html#pathlib.'+(item.method==='with_suffix'?'PurePath':'Path')+'.'+item.method+'" target="_blank" rel="noopener noreferrer">Python 3.12 · pathlib</a></div><details class="px-gloss"><summary>Key words</summary><dl>'+item.glossary.map(([w,t])=>'<div><dt lang="en">'+esc(w)+'</dt><dd>'+esc(t)+'</dd></div>').join('')+'</dl></details>';
     return '<div class="px-passage"><span class="px-label">INTERVIEWER</span><blockquote lang="en">'+esc(item.speaker)+'</blockquote></div><details class="px-gloss"><summary>Useful phrases</summary><p lang="en">'+item.words.map(esc).join(' &nbsp; · &nbsp; ')+'</p></details>';
   }
@@ -133,10 +219,10 @@
     const header='<div class="px-top"><span class="px-identity"><b>'+esc(icon)+'</b>'+esc(title)+'</span><button type="button" class="px-close" data-act="close" aria-label="Close practice">×</button></div>';
     let body='';
     if(done){
-      const feedback=mode==='interview'?'You have prepared three answers. Open any answer to compare it with an example.':'Correct answers · '+results.filter(x=>x.correct).length+' of '+items.length+'.';
+      const feedback=mode==='interview'?'You have prepared your interview answers. Open any answer to compare it with an example.':'Correct answers · '+results.filter(x=>x.correct).length+' of '+items.length+'.';
       body='<div class="px-body"><div class="px-label">PRACTICE COMPLETE</div><h2 id="px-title">'+esc(title)+'</h2><p>'+esc(feedback)+'</p>'+(window.ByteGame?.finale(mode==='interview'?'done':results.every(x=>x.correct===true)?'win':'care')||'')+'<div class="px-recap">'+items.map((q,i)=>'<details class="px-gloss"><summary>'+esc(q.title)+'</summary><p>'+esc(results[i]?.answer)+'</p><p>'+esc(q.model||q.note)+'</p></details>').join('')+'</div><div class="px-foot"><button data-act="restart">Try again</button><button class="px-primary" data-act="close">Close</button></div></div>';
     }else{
-      const source=mode==='docs'?'Python Software Foundation · CPython 3.12, pathlib · inspired by Infotech, Unit 24':item.source;
+      const source=mode==='docs'&&item.method?'Python Software Foundation · CPython 3.12, pathlib · inspired by Infotech, Unit 24':item.source||'TechEnglish · Original practice scenario';
       const input=item.choices?'<div class="px-options" role="group" aria-label="Possible answers">'+item.choices.map((choice,i)=>'<button aria-pressed="'+(selected===i)+'" data-choice="'+i+'" class="'+(selected===i?'px-selected ':'')+(checked&&i===item.correct?'px-good':'')+'" '+(checked?'disabled':'')+'><span>'+String.fromCharCode(65+i)+'</span>'+esc(choice)+'</button>').join('')+'</div>':(mode==='interview'?'<textarea id="px-answer" aria-labelledby="px-question" rows="4" maxlength="3000" lang="en" placeholder="I…" '+(checked?'readonly':'')+'>'+esc(draft)+'</textarea>':'<input id="px-answer" type="text" aria-labelledby="px-question" maxlength="160" autocomplete="off" autocapitalize="off" placeholder="Write in English" '+(checked?'readonly':'')+' value="'+esc(draft)+'">');
       const feedback=!checked?'':'<div class="px-feedback" role="status"><strong>'+esc(mode==='interview'?'Sample answer':correct?'Correct':'Review')+'</strong><p>'+esc(mode==='interview'?item.model:item.note)+'</p>'+(mode==='interview'?'<p>'+esc(item.rubric)+'</p>':'<p class="px-reference">Answer · '+esc(item.choices?item.choices[item.correct]:item.answers[0])+'</p>')+'</div>'+(window.ByteGame?.encouragement(mode==='interview'?'review':correct?'correct':'retry',itemIndex)||'');
       body='<div class="px-meter"><span style="width:'+Math.round(itemIndex/items.length*100)+'%"></span></div><div class="px-body"><div class="px-label">'+esc(label)+' · '+(itemIndex+1)+' / '+items.length+'</div><h2 id="px-title">'+esc(item.title)+'</h2>'+content(item)+'<h3 id="px-question">'+esc(item.question)+'</h3>'+input+feedback+'<div class="px-foot"><button data-act="mentor">✧ Tech Mentor</button><button class="px-primary" data-act="'+(checked?'next':'check')+'" '+(!checked&&(item.choices?selected===null:!draft.trim())?'disabled':'')+'>'+esc(checked?(itemIndex===items.length-1?'Finish':'Next'):(mode==='interview'?'Compare':'Check'))+'</button></div><p class="px-source">'+esc(source)+'</p></div>';

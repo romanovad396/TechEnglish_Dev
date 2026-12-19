@@ -69,3 +69,20 @@ test('all lesson sets have ten activities and each course dialogue is unique',()
   assert.ok(tasks.every(t=>t.ref&&t.prompt&&(!t.options||t.options.includes(t.ref))));
  }
 });
+
+test('practice offers code, documentation and interview tasks with answer keys or rubrics',()=>{
+ const script=read('study/practice.js').replace('window.Practice=Object.freeze({open})','window.Practice=Object.freeze({open,modes})');
+ new Function('window',script)(window);
+ const {modes}=window.Practice;
+ for(const [mode,count] of Object.entries({code:10,docs:7,interview:7})){
+  const items=modes[mode].items;
+  assert.equal(items.length,count);
+  assert.equal(new Set(items.map(x=>x.title)).size,count);
+  for(const item of items){
+   assert.ok(item.question);
+   if(item.choices)assert.ok(item.choices[item.correct]);
+   else if(mode==='interview')assert.ok(item.rubric&&item.model);
+   else assert.ok(item.answers.length);
+  }
+ }
+});
