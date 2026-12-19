@@ -2,6 +2,7 @@
 (() => {
  const levels=['A1','A2','B1','B2','C1','C2'];
  const labels={
+  'Show':'Показать','Hide':'Скрыть','Send reset link':'Отправить ссылку','Save password':'Сохранить пароль',
   'Listening':'Аудирование','Enable voice':'Включить голос Byte','Mute Byte':'Выключить голос Byte',
   'Play slowly':'Медленно','Stop':'Стоп','Replay':'Ещё раз','Undo':'Отменить','Hear Byte':'Послушать Byte',
   'All sessions':'Все тренировки','Review mistakes':'Разобрать ошибки','Answer language':'Язык ответов',

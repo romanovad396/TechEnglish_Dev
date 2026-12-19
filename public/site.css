@@ -30,3 +30,18 @@ header nav{gap:18px;font-size:15px}
 
 a.step[href="/catalog/"]:after,a.step[href$="/"][data-nav].return-link:after{display:none}
 .return-link:before{content:'←'}
+
+.sign-in{max-width:32rem;padding:clamp(1rem,4vh,3rem) 0}
+.sign-in h1{font-size:clamp(2rem,6vw,3rem);margin:0 0 .65rem}
+.sign-in p{margin:.6rem 0}
+.sign-in .note,.sign-in small{font-size:.88rem;line-height:1.4;opacity:.86}
+.sign-in form{margin-top:1rem;border-radius:1.25rem}
+.sign-in .pw{display:flex;align-items:center;gap:.5rem}
+.sign-in .pw input{min-width:0;margin-bottom:.4rem}
+.sign-in .plain{background:transparent;color:inherit;text-decoration:underline;text-underline-offset:4px;font-size:.88rem;padding:.45rem .2rem;margin:0}
+.sign-in #github,.sign-in #guest{width:100%;margin:0 0 .65rem}
+.sign-in .actions{margin-top:.75rem}
+.sign-in .actions button{margin:0;flex:auto}
+.sign-in [hidden],.sign-in [role=status]:empty{display:none!important}
+.sign-in button:disabled{opacity:.65;cursor:wait}
+.sign-in :focus-visible{outline:3px solid #87aafa;outline-offset:3px}

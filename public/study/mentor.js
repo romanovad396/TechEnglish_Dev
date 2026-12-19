@@ -133,7 +133,7 @@
     button.textContent=loading?'Cancel download':state.mode==='model'?'Disable on-device AI':
       browserAvailability==='unavailable'?'On-device AI unavailable':browserAvailability==='available'?'Enable on-device AI':'Download model';
     dialog.querySelector('.tm-mode').textContent={model:'On-device AI',cloud:'Cloud AI',local:'Local guide'}[state.mode];
-    cloud.textContent=state.mode==='cloud'?'Disable cloud AI':'Cloud AI';
+    cloud.textContent=window.guestMode?'Sign in for cloud AI':state.mode==='cloud'?'Disable cloud AI':'Cloud AI';
     cloud.disabled=!!loading||state.busy;
     dialog.querySelector('.tm-send').disabled=!!loading||state.busy;
   }
@@ -298,7 +298,8 @@
 
     input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send(input.value);}};
     dialog.querySelector('.tm-model').onclick=activate;
-    dialog.querySelector('.tm-cloud').onclick=cloudOptions;
+    const cloudButton=dialog.querySelector('.tm-cloud');
+    cloudButton.onclick=window.guestMode?()=>location.assign('/account/'+location.hash):cloudOptions;
     updateMode();
     if(!dialog.open)dialog.showModal();
     if(matchMedia('(min-width: 700px)').matches)input.focus();else dialog.querySelector('.tm-close').focus();
@@ -307,4 +308,3 @@
   window.openMentor=open;
   window.TechMentor={grade,open};
 })();
-

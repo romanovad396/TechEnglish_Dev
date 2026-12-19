@@ -59,7 +59,7 @@
   host.innerHTML=head('cases')+`<section class="wl-welcome"><div><small>TECHENGLISH / ${l} · ${done} / 8</small>
     <h1>Case lab</h1><p>${easy?'Read a short message. Listen, write and speak. Byte will help you.':'Work through eight tasks per case. Read the brief, respond to a teammate and rehearse your answer aloud.'}</p>
     <div class="wl-actions">${levels.map(v=>link('level/'+v,v,v===l?'chosen':'')).join('')}</div></div>${art('wave')}</section>
-    <p class="wl-muted">${signed()?'Your progress is saved to your account.':'Guest progress stays in this browser. Sign in to save separate progress to your account.'}</p>
+    <p class="wl-muted">${signed()&&!window.guestMode?'Your progress is saved to your account.':'Guest progress stays in this browser. Sign in to save separate progress to your account.'}</p>
     <div class="wl-grid">${[id,id+4].map(n=>`<section class="wl-box"><small>MODULE ${1+n/4}</small><h2>${modules[n/4]}</h2>
      ${cases.slice(n,n+4).map(c=>{
       const s=progress[c.id];

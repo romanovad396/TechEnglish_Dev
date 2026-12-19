@@ -97,3 +97,9 @@ body:not(.light) .group{color:#a5aab2}
 .career-tools .byte-actions a{width:auto;display:inline-flex;justify-content:center}
 @media(max-width:760px){.career-tools .byte-actions a{flex:1 0 auto}}
 #side #logout[aria-label]{min-width:30px}
+
+#side[hidden],.shell[hidden]{display:none!important}
+#sync:not(:empty){position:fixed;z-index:99;bottom:1rem;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;padding:1rem;border:1px solid var(--line);border-radius:14px;background:var(--bg,#151720);color:var(--fg);box-shadow:0 8px 28px #0003}
+#sync a,#sync button{color:inherit;text-decoration:underline;background:transparent}
+.person:has(>a){grid-template-columns:minmax(0,1fr) auto}
+.guest-clear{border:1px solid var(--line);background:transparent;color:var(--sub);border-radius:9px;padding:7px 10px;margin-top:6px;font-size:13px}.guest-clear:hover{color:var(--fg);background:var(--hover)}

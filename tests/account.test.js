@@ -1,0 +1,62 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import handler from '../api/account.js';
+
+process.env.SUPABASE_URL='https://example.test';
+process.env.SUPABASE_ANON_KEY='placeholder';
+const email='student@example.test',password='a long test phrase';
+const tokens={access_token:'testAccess',refresh_token:'testRefresh',expires_in:1800};
+async function invoke(body,cookie='',responses=[],origin='https://school.test'){
+ const calls=[],headers={};
+ const res={statusCode:200,setHeader(k,v){headers[k]=v},status(code){this.statusCode=code;return this},json(value){this.payload=value}};
+ const realFetch=global.fetch;
+ try{
+  global.fetch=async(url,opts)=>{
+   calls.push({url,opts});const [data,status=200]=responses.shift()||[{},500];
+   return Response.json(data,{status});
+  };
+  await handler({method:'POST',headers:{cookie,origin,host:'school.test','content-type':'application/json'},body},res);
+  return {...res,calls,cookies:headers['Set-Cookie']};
+ }finally{global.fetch=realFetch;}
+}
+test('guest cannot read or save private data or use cloud quota',async()=>{
+ for(const action of ['session','save','mentor']){
+  const r=await invoke({action});assert.equal(r.statusCode,401);assert.equal(r.calls.length,0);
+ }
+});
+test('reject cross-origin and invalid requests before upstream calls',async()=>{
+ assert.equal((await invoke({action:'login'},'',[],'https://other.test')).statusCode,403);
+ const r=await invoke({action:'register',email,password:'short',firstName:'A'});
+ assert.equal(r.statusCode,400);assert.equal(r.calls.length,0);
+});
+test('existing passwords still work and tokens stay in secure cookies',async()=>{
+ const r=await invoke({action:'login',email,password:'oldPass1'},'',[[tokens]]);
+ assert.deepEqual(r.payload,{signedIn:true});
+ for(const c of r.cookies.slice(0,2))assert.match(c,/^__Host-te_.*HttpOnly; Secure; SameSite=Lax; Path=\//);
+});
+test('refresh and read only the current account',async()=>{
+ const r=await invoke({action:'session'},'__Host-te_refresh=example',[[tokens],[{id:'a',email}],[[]]]);
+ assert.equal(r.payload.accountId,'a');assert.equal(r.calls[1].opts.headers.Authorization,'Bearer testAccess');
+ assert.match(r.calls[2].url,/user_id=eq.a/);
+});
+test('no cross-account writes and no silent conflicts',async()=>{
+ const body={action:'save',data:{},accountId:'a',version:1};
+ const stale=await invoke(body,'__Host-te_session=example',[[{id:'b'}]]);
+ assert.equal(stale.statusCode,409);assert.equal(stale.calls.length,1);
+ const conflict=await invoke(body,'__Host-te_session=example',[[{id:'a'}],[[]]]);
+ assert.equal(conflict.statusCode,409);
+});
+test('recovery requires same-browser verifier and server exchange',async()=>{
+ const body={action:'reset',code:'sample',password};
+ assert.equal((await invoke(body)).statusCode,400);
+ const sent=await invoke({action:'recover',email},'',[[{}]]);
+ const secret=sent.cookies[0].split(';')[0];
+ const r=await invoke(body,secret,[[tokens],[{}],[{}]]);
+ assert.equal(r.payload.ok,true);assert.equal(r.calls[1].opts.method,'PUT');
+ assert.equal(r.calls[1].opts.headers.Authorization,'Bearer testAccess');
+ assert.equal((await invoke(body,secret,[[{},400]])).statusCode,400);
+});
+test('logout expires all cookies even when provider cannot revoke',async()=>{
+ const r=await invoke({action:'logout'},'__Host-te_session=example',[[{},503]]);
+ assert.equal(r.payload.revoked,false);assert(r.cookies.every(c=>c.includes('Max-Age=0')));
+});

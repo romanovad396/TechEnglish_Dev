@@ -1,17 +1,42 @@
 import { randomBytes, createHash } from 'node:crypto';
 const verifierCookie = value => '__Host-te_pkce='+value+'; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age='+(value?600:0);
-const cookie = token => 'te_session='+token+'; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age='+(token?3600:0);
+const secureCookie=(name,value,seconds)=>'__Host-te_'+name+'='+encodeURIComponent(value)+'; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age='+(value?seconds:0);
+const oldCookie='te_session=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0';
+const authCookies=({access_token='',refresh_token='',expires_in=3600}={})=>[
+ secureCookie('session',access_token,Math.min(Number(expires_in)||3600,86400)),
+ secureCookie('refresh',refresh_token,7*86400),oldCookie
+];
+const callback='https://techenglishdev.vercel.app/account/';
+const challenge=secret=>createHash('sha256').update(secret).digest('base64url');
+const validPassword=p=>typeof p==='string'&&Array.from(p).length>=15&&p.length<=128&&p.trim().length>0;
 export default async function handler(req,res){
   res.setHeader('Cache-Control','private, no-store');
   const fail=(n,message)=>res.status(n).json({message});
   if(req.method!=='POST')return fail(405,'POST required.');
-  if(!req.headers.origin || new URL(req.headers.origin).host!==req.headers.host)return fail(403,'Invalid origin.');
+  if(req.headers.origin!=='https://'+req.headers.host)return fail(403,'Invalid origin.');
+  if(!/^application\/json(?:;|$)/i.test(req.headers['content-type']||''))return fail(415,'JSON required.');
   const {action,email,password,prompt,data,version}=req.body||{};
-  if(action==='logout'){res.setHeader('Set-Cookie',cookie(''));return res.json({ok:true});}
   const base=process.env.SUPABASE_URL,apikey=process.env.SUPABASE_ANON_KEY;
+  const read=name=>{
+    const part=(req.headers.cookie||'').split(/; */).find(c=>c.startsWith(name+'='));
+    try{return part?decodeURIComponent(part.slice(name.length+1)):'';}catch{return '';}
+  };
+  let token=read('__Host-te_session')||read('te_session');
+  const refresh=read('__Host-te_refresh');
+  const request=(path,opts={})=>fetch(base+path,{...opts,redirect:'error',signal:AbortSignal.timeout(10000),headers:{apikey,'Content-Type':'application/json',...(token && ['save','session','mentor','logout'].includes(action) ? {Authorization:'Bearer '+token} : {}),...opts.headers}});
+  if(action==='logout'){
+    res.setHeader('Set-Cookie',[...authCookies(),verifierCookie(''),secureCookie('reset','',0)]);
+    let revoked=false;
+    try{
+      if(!token&&refresh){
+        const r=await request('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:JSON.stringify({refresh_token:refresh})});
+        if(r.ok)token=(await r.json()).access_token;
+      }
+      if(token)revoked=(await request('/auth/v1/logout?scope=local',{method:'POST'})).ok;
+    }catch{}
+    return res.json({ok:true,revoked});
+  }
   if(!base||!apikey)return fail(503,'Account service is unavailable.');
-  const token=(req.headers.cookie||'').match(/(?:^|; *)te_session=([^;]+)/)?.[1];
-  const request=(path,opts={})=>fetch(base+path,{...opts,signal:AbortSignal.timeout(10000),headers:{apikey,'Content-Type':'application/json',...(token && ['save','session','mentor'].includes(action) ? {Authorization:'Bearer '+token} : {}),...opts.headers}});
   try{
     if(action==='githubStatus'){
       const settings=await request('/auth/v1/settings');
@@ -21,11 +46,11 @@ export default async function handler(req,res){
       const verifier=randomBytes(48).toString('base64url');
       const url=new URL('/auth/v1/authorize',base);
       url.search=new URLSearchParams({
-        provider:'github',redirect_to:'https://techenglishdev.vercel.app/account/',
-        code_challenge:createHash('sha256').update(verifier).digest('base64url'),
+        provider:'github',redirect_to:callback,
+        code_challenge:challenge(verifier),
         code_challenge_method:'s256'
       });
-      res.setHeader('Set-Cookie',verifierCookie(verifier));
+      res.setHeader('Set-Cookie',[verifierCookie(verifier),secureCookie('reset','',0)]);
       return res.json({url:url.href});
     }
     if(action==='githubCallback'){
@@ -39,13 +64,41 @@ export default async function handler(req,res){
       if(!r.ok)return fail(400,retry);
       const auth=await r.json();
       if(!auth.access_token)return fail(400,retry);
-      res.setHeader('Set-Cookie',[verifierCookie(''),cookie(auth.access_token)]);
+      res.setHeader('Set-Cookie',[verifierCookie(''),...authCookies(auth)]);
       return res.json({signedIn:true});
+    }
+    if(['register','login','recover'].includes(action)&&
+      (typeof email!=='string'||email.length>254||!/^\S+@[^@\s]+\.[^@\s]+$/.test(email)))return fail(400,'Enter a valid email address.');
+    if(action==='recover'){
+      const secret=randomBytes(48).toString('base64url');
+      const r=await request('/auth/v1/recover?redirect_to='+encodeURIComponent(callback),{method:'POST',
+        body:JSON.stringify({email,code_challenge:challenge(secret),code_challenge_method:'s256'})});
+      if(r.status===429)return fail(429,'Too many requests. Try again later.');
+      if(r.status>=500)return fail(503,'Email service unavailable. Try again later.');
+      res.setHeader('Set-Cookie',[secureCookie('reset',secret,3600),verifierCookie('')]);
+      return res.json({ok:true});
+    }
+    if(action==='callbackType')return res.json({reset:Boolean(read('__Host-te_reset'))});
+    if(action==='reset'){
+      const secret=read('__Host-te_reset'),code=req.body.code;
+      if(!validPassword(password))return fail(400,'Use a password with 15 to 128 characters.');
+      const retry='Request a new reset link and open it in this browser.';
+      if(!secret||typeof code!=='string'||!code||code.length>512)return fail(400,retry);
+      const r=await request('/auth/v1/token?grant_type=pkce',{method:'POST',body:JSON.stringify({auth_code:code,code_verifier:secret})});
+      if(!r.ok)return fail(400,retry);
+      const auth=await r.json();
+      if(!auth.access_token)return fail(400,retry);
+      const changed=await request('/auth/v1/user',{method:'PUT',headers:{Authorization:'Bearer '+auth.access_token},body:JSON.stringify({password})});
+      if(!changed.ok)return fail(400,'Password unchanged. Request another link and choose a different password.');
+      res.setHeader('Set-Cookie',[secureCookie('reset','',0),...authCookies()]);
+      await request('/auth/v1/logout?scope=global',{method:'POST',headers:{Authorization:'Bearer '+auth.access_token}}).catch(()=>{});
+      return res.json({ok:true});
     }
     if(action==='login'||action==='register'){
       if(typeof email!=='string'||email.length>254||typeof password!=='string'||password.length>128||!password)return fail(400,'Check your email and password.');
       const credentials={email,password};
       if(action==='register'){
+        if(!validPassword(password))return fail(400,'Use a password with 15 to 128 characters.');
         const {firstName,lastName=''}=req.body;
         if(typeof firstName!=='string'||!firstName.trim()||firstName.length>50||typeof lastName!=='string'||lastName.length>50)
           return fail(400,'Enter a first name. Use up to 50 characters per name.');
@@ -59,13 +112,27 @@ export default async function handler(req,res){
         return fail(400,'Check your sign-in details and confirm your email address.');
       }
       const auth=await r.json();
-      if(auth.access_token)res.setHeader('Set-Cookie',cookie(auth.access_token));
+      if(auth.access_token)res.setHeader('Set-Cookie',authCookies(auth));
       return res.json({signedIn:Boolean(auth.access_token)});
     }
-    if(!token)return fail(401,'Please sign in to TechEnglish.');
-    const identity=await request('/auth/v1/user');
-    if(!identity.ok)return fail(401,'Please sign in to TechEnglish.');
+    if(!['save','session','mentor'].includes(action))return fail(400,'Unknown action.');
+    let identity=token?await request('/auth/v1/user'):null;
+    if(refresh&&(!identity||[401,403].includes(identity.status))){
+      token='';
+      const r=await request('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:JSON.stringify({refresh_token:refresh})});
+      if(r.status===429||r.status>=500)return fail(503,'Unable to renew session. Try again shortly.');
+      if(!r.ok)return fail(401,'Please sign in again.');
+      const auth=await r.json();
+      if(!auth.access_token||!auth.refresh_token)return fail(401,'Please sign in again.');
+      token=auth.access_token;
+      res.setHeader('Set-Cookie',authCookies(auth));
+      identity=await request('/auth/v1/user');
+    }
+    if(!identity||[401,403].includes(identity.status))return fail(401,'Please sign in to TechEnglish.');
+    if(!identity.ok)return fail(503,'Account service unavailable. Try again shortly.');
     const {id,email:userEmail,user_metadata:meta}=await identity.json();
+    if(!id)return fail(401,'Please sign in again.');
+    if(action!=='session'&&req.body.accountId!==id)return fail(409,'Account changed. Reload the workspace.');
     const endpoint='/rest/v1/study_progress?user_id=eq.'+encodeURIComponent(id);
     if(action==='session'){
       const r=await request(endpoint+'&select=data,version');if(!r.ok)return fail(503,'Progress storage is unavailable.');
@@ -74,7 +141,7 @@ export default async function handler(req,res){
       if(!stored['te-profile']&&typeof meta?.te_first==='string'){
         stored['te-profile']=JSON.stringify({first:meta.te_first.slice(0,50),last:typeof meta.te_last==='string'?meta.te_last.slice(0,50):''});
       }
-      return res.json({email:userEmail,data:stored,version:row?.version||0});
+      return res.json({accountId:id,email:userEmail,data:stored,version:row?.version||0});
     }
     if(action==='save'){
       if(!Number.isSafeInteger(version)||version<0||!data||Array.isArray(data)||typeof data!=='object'||JSON.stringify(data).length>200000)return fail(400,'Invalid progress data.');
@@ -143,4 +210,3 @@ export default async function handler(req,res){
     return fail(400,'Unknown action.');
   }catch{return fail(503,'Service temporarily unavailable.');}
 }
-
