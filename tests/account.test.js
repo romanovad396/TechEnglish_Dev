@@ -60,3 +60,13 @@ test('logout expires all cookies even when provider cannot revoke',async()=>{
  const r=await invoke({action:'logout'},'__Host-te_session=example',[[{},503]]);
  assert.equal(r.payload.revoked,false);assert(r.cookies.every(c=>c.includes('Max-Age=0')));
 });
+test('public signup options depend on provider configuration and verified email delivery',async()=>{
+ const settings={external:{email:true,github:true},disable_signup:false};
+ delete process.env.AUTH_EMAIL_READY;
+ const initial=await invoke({action:'githubStatus'},'',[[settings]]);
+ assert.deepEqual(initial.payload,{enabled:true,emailReady:false,allowSignup:true});
+ process.env.AUTH_EMAIL_READY='true';
+ const enabled=await invoke({action:'githubStatus'},'',[[settings]]);
+ assert.equal(enabled.payload.emailReady,true);
+ delete process.env.AUTH_EMAIL_READY;
+});

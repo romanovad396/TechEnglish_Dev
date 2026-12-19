@@ -40,7 +40,10 @@ export default async function handler(req,res){
   try{
     if(action==='githubStatus'){
       const settings=await request('/auth/v1/settings');
-      return res.json({enabled:settings.ok && (await settings.json()).external?.github===true});
+      const config=settings.ok?await settings.json():{};
+      return res.json({enabled:config.external?.github===true,
+        emailReady:config.external?.email===true&&process.env.AUTH_EMAIL_READY==='true',
+        allowSignup:config.disable_signup!==true});
     }
     if(action==='github'){
       const verifier=randomBytes(48).toString('base64url');
@@ -74,7 +77,7 @@ export default async function handler(req,res){
       const r=await request('/auth/v1/recover?redirect_to='+encodeURIComponent(callback),{method:'POST',
         body:JSON.stringify({email,code_challenge:challenge(secret),code_challenge_method:'s256'})});
       if(r.status===429)return fail(429,'Too many requests. Try again later.');
-      if(r.status>=500)return fail(503,'Email service unavailable. Try again later.');
+      if(!r.ok&&r.status!==404)return fail(503,'Email service unavailable. Try again later.');
       res.setHeader('Set-Cookie',[secureCookie('reset',secret,3600),verifierCookie('')]);
       return res.json({ok:true});
     }

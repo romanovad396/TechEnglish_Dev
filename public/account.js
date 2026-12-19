@@ -5,7 +5,7 @@ const {password,email,firstName,lastName}=form.elements;
 const lesson=location.hash.match(/^#lesson\/(?:[0-9]|[1-3][0-9]|4[0-7])$/)?.[0]||'';
 const home='/study/'+lesson;
 $('#guest').href='/study/?guest=1'+lesson;
-let code='',mode='login',working=false,github=false;
+let code='',mode='login',working=false,github=false,emailReady=false,allowSignup=false;
 function busy(value){
  working=value;
  for(const b of form.querySelectorAll('button'))b.disabled=value;
@@ -21,7 +21,9 @@ function show(next){
  firstName.required=register;
  $('#passwordRow').hidden=password.disabled=recover;
  $('#emailRow').hidden=email.disabled=reset;
- $('#forgot').hidden=mode!=='login';
+ $('#forgot').hidden=mode!=='login'||!emailReady;
+ switcher.hidden=mode==='login'&&(!emailReady||!allowSignup);
+ $('#mailNotice').hidden=mode!=='login'||emailReady||!github||!allowSignup;
  $('#oauth').hidden=!github||recover||reset;
  $('#hint').hidden=!(register||reset);
  password.autocomplete=mode==='login'?'current-password':'new-password';
@@ -101,5 +103,11 @@ show('login');
 init();
 request({action:'githubStatus'}).then(result=>{
  github=result.enabled;
+ emailReady=result.emailReady;allowSignup=result.allowSignup;
+ if(mode==='login'){
+  $('#forgot').hidden=!emailReady;
+  switcher.hidden=!emailReady||!allowSignup;
+  $('#mailNotice').hidden=emailReady||!github||!allowSignup;
+ }
  $('#oauth').hidden=!github||!['login','register'].includes(mode);
 }).catch(()=>{});
