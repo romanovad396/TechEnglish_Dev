@@ -70,3 +70,7 @@
 @keyframes bt-hug{32%,68%{transform:translate(26px,-3px) rotate(53deg)}}
 @keyframes bt-pop{from{opacity:0;transform:scale(.25)}48%{opacity:1;transform:scale(1.14)}}
 @keyframes bt-tap{to{transform:translateY(-4px) rotate(10deg)}}
+
+.bt-speaking .bt-mouth{transform-box:fill-box;transform-origin:center;animation:bt-say .31s ease-in-out infinite;fill:currentColor;color:#c8ffca}
+@keyframes bt-say{0%,100%{transform:scale(.9,.6)}30%{transform:scale(1.08,1.75)}55%{transform:scale(.8,.9)}80%{transform:scale(.7,1.5)}}
+@media(prefers-reduced-motion:reduce){.bt-speaking .bt-mouth{animation:none}}

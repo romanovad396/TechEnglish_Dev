@@ -2,6 +2,10 @@
 (() => {
  const levels=['A1','A2','B1','B2','C1','C2'];
  const labels={
+  'Listening':'Аудирование','Enable voice':'Включить голос Byte','Mute Byte':'Выключить голос Byte',
+  'Play slowly':'Медленно','Stop':'Стоп','Replay':'Ещё раз','Undo':'Отменить','Hear Byte':'Послушать Byte',
+  'All sessions':'Все тренировки','Review mistakes':'Разобрать ошибки','Answer language':'Язык ответов',
+  'Next session':'Дальше',
   'WORKSPACE':'РАЗДЕЛЫ','PROFILE':'ПРОФИЛЬ','MENTOR':'ПОМОЩНИК','Menu':'Меню','Sign out':'Выйти',
   'Developer Universe':'Мир разработчика','Tech Mentor':'ИИ-помощник','Edit profile and avatar':'Редактировать профиль',
   'Meetings':'Встречи','All skills':'Все навыки','Interviews':'Собеседования','Documentation':'Документация',

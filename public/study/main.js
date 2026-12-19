@@ -1,4 +1,4 @@
-const paths={dashboard:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',path:'M3 5l6-2 6 3 6-2v15l-6 2-6-3-6 2z M9 3v15 M15 6v15',terminal:'M3 5h18v15H3z M7 10l3 3-3 3 M13 16h4',book:'M12 6C9 3 5 4 2 5v14c3-1 7-2 10 1 3-3 7-2 10-1V5c-3-1-7-2-10 1z M12 6v14',folder:'M3 6h7l2 3h9v11H3z',spark:'M12 3l2.2 6.7L21 12l-6.8 2.3L12 21l-2.3-6.7L3 12l6.7-2.3z',settings:'M10 3h4l1 3 3-1 2 3-2 3 2 2-1 4-4 1-1 3h-4l-1-3-3-1-2-3 2-3-1-3 3-2 2 1z M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0',chev:'M9 5l7 7-7 7',sun:'M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M12 2v2 M12 20v2 M2 12h2 M20 12h2 M5 5l2 2 M17 17l2 2 M19 5l-2 2 M7 17l-2 2',menu:'M3 5h18 M3 12h18 M3 19h18',time:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0 M12 6v6l4 2',play:'M7 4l13 8-13 8z',calendar:'M3 6h18v15H3z M7 3v5 M17 3v5 M3 11h18',bot:'M5 7h14v2h2v9h-2v2H5v-2H3V9h2z M12 7V3h3 M8 12v2 M16 12v2 M9 17h6',chat:'M3 4h18v13H9l-5 4v-4H3z',layers:'M12 3l10 5-10 5L2 8z M3 12l9 5 9-5 M3 16l9 5 9-5'};
+const paths={headset:'M3 16v-4a9 9 0 0 1 18 0v4M3 14h4v7H5a2 2 0 0 1-2-2zM21 14h-4v7h2a2 2 0 0 0 2-2z',dashboard:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',path:'M3 5l6-2 6 3 6-2v15l-6 2-6-3-6 2z M9 3v15 M15 6v15',terminal:'M3 5h18v15H3z M7 10l3 3-3 3 M13 16h4',book:'M12 6C9 3 5 4 2 5v14c3-1 7-2 10 1 3-3 7-2 10-1V5c-3-1-7-2-10 1z M12 6v14',folder:'M3 6h7l2 3h9v11H3z',spark:'M12 3l2.2 6.7L21 12l-6.8 2.3L12 21l-2.3-6.7L3 12l6.7-2.3z',settings:'M10 3h4l1 3 3-1 2 3-2 3 2 2-1 4-4 1-1 3h-4l-1-3-3-1-2-3 2-3-1-3 3-2 2 1z M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0',chev:'M9 5l7 7-7 7',sun:'M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M12 2v2 M12 20v2 M2 12h2 M20 12h2 M5 5l2 2 M17 17l2 2 M19 5l-2 2 M7 17l-2 2',menu:'M3 5h18 M3 12h18 M3 19h18',time:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0 M12 6v6l4 2',play:'M7 4l13 8-13 8z',calendar:'M3 6h18v15H3z M7 3v5 M17 3v5 M3 11h18',bot:'M5 7h14v2h2v9h-2v2H5v-2H3V9h2z M12 7V3h3 M8 12v2 M16 12v2 M9 17h6',chat:'M3 4h18v13H9l-5 4v-4H3z',layers:'M12 3l10 5-10 5L2 8z M3 12l9 5 9-5 M3 16l9 5 9-5'};
 const icon=k=>'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[k]+'"/></svg>';
 document.querySelectorAll('[data-i]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.i)));
 const $=s=>document.querySelector(s), labels={lab:'Case lab',overview:'Overview',practice:'Practice',materials:'Library',universe:'Developer Universe'};
@@ -25,7 +25,7 @@ try{
  if(typeof stored?.first==='string'&&typeof stored?.last==='string')profile=stored;
 }catch{}
 function portfolioLinks(){
- return '<section class="card activity career-tools"><div class="over">CASE LAB / 48 CASES</div><h2>English at work</h2><p>Try a case. Write a résumé. Build a flashcard app.</p><div class="byte-actions"><a class="limebtn" data-nav href="#lab">Cases</a><a class="softbtn" data-nav href="#lab/cv">Résumé</a><a class="softbtn" data-nav href="#lab/project">My project</a></div></section>';
+ return '<section class="card activity career-tools"><div class="over">CASE LAB / 48 CASES</div><h2>English at work</h2><p>Try a case. Write a résumé. Build a flashcard app.</p><div class="byte-actions"><a class="limebtn" data-nav href="#lab">Cases</a><a class="softbtn" data-nav href="#lab/listen">Listening</a><a class="softbtn" data-nav href="#lab/cv">Résumé</a><a class="softbtn" data-nav href="#lab/project">My project</a></div></section>';
 }
 function overview(){
  const next=Course.journey().next;
@@ -46,10 +46,11 @@ function render(event){
   return;
  }
  window.WorkLab.unmount();
- $('#crumb').textContent=labels[page];
+ const listening=page==='lab'&&id==='listen';
+ $('#crumb').textContent=listening?'Listening':labels[page];
  $('main').innerHTML=page==='overview'?overview():page==='practice'?practiceHub():page==='universe'?(window.ByteGame?.page()||materials()):page==='lab'?'<div id="worklab" class="wl"></div>':materials();
  if(page==='lab')window.WorkLab.mount($('#worklab'));
- document.querySelectorAll('nav [data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
+ document.querySelectorAll('nav [data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===(listening?'lab/listen':page)));
  if(route==='lesson'&&/^(?:[0-9]|[1-3][0-9]|4[0-7])$/.test(id)){
   history.replaceState(null,'','#overview');Course.open(window.TENav.levels[Math.floor(+id/8)],+id%8);
  }

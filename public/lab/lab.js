@@ -28,7 +28,7 @@
   ][i];
  }
  const pref='te-cases-v1';
- let host,progress,active,buffer={},speech,timer;
+ let host,progress,active,buffer={},timer;
  const signed=()=>!!window.studyStore;
  function load(){
   try{const data=JSON.parse((window.studyStore||localStorage).getItem(pref));if(data&&typeof data==='object'&&!Array.isArray(data))return data}catch{}
@@ -46,11 +46,11 @@
  const levelOf=id=>levels[Math.floor(id/8)];
  const number=marks=>[...marks].filter(x=>x==='1').length;
  function stop(){
-  if(speech){speech.onerror=null;window.speechSynthesis?.cancel();speech=null}
+  window.Voice?.stop();
   clearInterval(timer);
  }
  function head(tab){
-  return '<div class="wl-tabs">'+[['cases','Cases'],['cv','Résumé'],['project','My project']].map(([id,name])=>link(id,name,id===tab?'chosen':'')).join('')+'</div><div class="wl-status" role="status"></div>';
+  return '<div class="wl-tabs">'+[['cases','Cases'],['listen','Listening'],['cv','Résumé'],['project','My project']].map(([id,name])=>link(id,name,id===tab?'chosen':'')).join('')+'</div><div class="wl-status" role="status"></div>';
  }
  function list(l){
   const id=levels.indexOf(l)*8;
@@ -85,7 +85,7 @@
    controls='<p>Say your answer aloud. Check each point before you finish. Your microphone stays off.</p>'+action('clock','Start timer')+' <output id="wl-time">0 s</output>'+
    ['I answered the question.','I used a detail from the case.','I spoke in clear sentences.'].map(s=>'<label class="wl-tick"><input type="checkbox"> '+s+'</label>').join('')+action('check','I practised aloud','chosen');
   }else{
-   controls=(t.voice?action('play','Play')+action('text','Show transcript')+'<p id="wl-script" role="status"></p>':'')+
+   controls=(t.voice?action('play','Play')+action('slow','Play slowly')+action('text','Show transcript')+'<p id="wl-script" role="status"></p>':'')+
     '<textarea id="wl-field" rows="'+(t.model?5:2)+'" lang="en" maxlength="2000" aria-label="Your answer" placeholder="Write in English…"></textarea>'+action('check',t.model?'Compare':'Check','chosen');
   }
   host.innerHTML=head('cases')+`<div class="wl-top">${link('level/'+levelOf(c.id),'Back to cases')}<small>${levelOf(c.id)} / ${i+1} OF 8 · ${steps[i]}</small></div>
@@ -101,12 +101,8 @@
    ['Separate the facts from assumptions.','Look for the closest definition.','Read the whole sentence before you decide.','Check the position of the subject and verb.','Listen for small words and verb endings.','Notice what each reply promises.','Write for the person who will read this.','Try it once, then say it more clearly.'])[i];
  }
  function feedback(text){host.querySelector('#wl-feedback').textContent=text}
- function play(){
-  const t=active.t;
-  if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)return transcript();
-  stop();speech=new SpeechSynthesisUtterance(t.key);speech.lang='en-GB';speech.rate=active.c.id<16?.78:.94;
-  speech.onerror=()=>{if(active?.t===t&&!active.graded)transcript()};
-  try{window.speechSynthesis.speak(speech)}catch{transcript()}
+ function play(rate=1){
+  window.Voice.play('s'+active.c.id,active.t.key,{rate,error:transcript});
  }
  function transcript(){
   stop();host.querySelector('#wl-script').textContent='Reading mode · '+active.t.key;
@@ -142,13 +138,14 @@
   });
   const coachBox=host.querySelector('.wl-coach');
   coachBox.innerHTML=art(pose)+'<p>'+esc(title)+'</p>';
+  if(!manual)window.Voice.say(right?1+marks.length%3:7,coachBox);
   if(matchMedia('(max-width:850px)').matches)box.before(coachBox);
   box.innerHTML='<div class="wl-review">'+content+'</div>'+action('next',a.marks.length===8?'Finish':'Next','chosen');
   box.querySelector('button').focus();
  }
  function next(){
   if(!active?.graded)return;
-  const {c,marks}=active,s=progress[c.id]||{};
+  stop();const {c,marks}=active,s=progress[c.id]||{};
   if(marks.length<8){progress[c.id]={...s,marks};save();render();return}
   const score=number(marks);
   progress[c.id]={marks:'',done:true,best:Math.max(s.best||0,score)};
@@ -170,6 +167,7 @@
   if(b.dataset.piece!==undefined){a.order.push(+b.dataset.piece);b.disabled=true;host.querySelector('#wl-order').textContent=a.order.map(i=>a.bank[i]).join(' ');return}
   switch(b.dataset.work){
    case 'play':return play();
+   case 'slow':return play(.75);
    case 'text':return transcript();
    case 'reset':return render();
    case 'clock':{
@@ -187,6 +185,10 @@
   unmount();host=root;host.addEventListener('click',click);progress=load();
   const [,route,arg]=location.hash.split('/');
   const l=window.Course?.stats().level||level();
+  if(route==='listen'){
+   host.innerHTML=head('listen')+'<div class="ear"></div>';
+   window.Listening.mount(host.lastElementChild,l,modules,esc);return;
+  }
   if(['project','cv'].includes(route)){
    host.innerHTML=head(route)+'<div class="wl-studio"></div>';
    window.Portfolio.mount(host.lastElementChild,route,l);return;

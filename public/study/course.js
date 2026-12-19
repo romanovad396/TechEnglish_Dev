@@ -249,6 +249,14 @@ function exercises(l){
  list.push(task(l,'writing','Your turn',brief,model,null,'writing'));
  return list;
 }
+function recordListening(id,score){
+ if(!Number.isInteger(id)||id<0||id>=24||!Number.isInteger(score)||score<0||score>6)return 0;
+ const best=data.listeningScores??={};
+ const bonus=Math.max(0,score-(best[id]||0))*5;
+ best[id]=Math.max(best[id]||0,score);
+ data.xp+=bonus;activity();save();
+ return bonus;
+}
 function recordCase(id,score){
  const c=window.WorkCases?.[id];
  if(!c||!Number.isInteger(score)||score<0||score>6)return 0;
@@ -266,6 +274,7 @@ function recordCase(id,score){
 let modal, view, run, bank, selected=[], returnedFocus;
 const btn=(name,label,style='')=>'<button type="button" class="ce-btn '+style+'" data-ce="'+name+'">'+label+'</button>';
 function shell(title,sub,html){
+ window.Voice?.stop();
  if(!modal){returnedFocus=document.activeElement;modal=document.createElement('dialog');modal.className='ce-dialog';modal.setAttribute('aria-labelledby','ce-title');document.body.appendChild(modal);modal.addEventListener('close',()=>{modal.remove();modal=null;run=null;returnedFocus?.focus?.()});modal.addEventListener('click',click);modal.addEventListener('submit',e=>{e.preventDefault();check()});modal.addEventListener('change',filterChange);modal.showModal();}
  modal.innerHTML='<div class="ce-top"><span class="ce-kicker">'+esc(sub)+'</span>'+btn('close','×','ce-close')+'</div><h2 id="ce-title" tabindex="-1">'+esc(title)+'</h2>'+html;
  modal.querySelector('.ce-close').setAttribute('aria-label','Close');
@@ -290,7 +299,7 @@ function present(){
  let input='';
  if(t.options)input='<div class="ce-options">'+t.options.map((o,i)=>btn('option-'+i,esc(o))).join('')+'</div>';
  else if(t.type==='order')input='<div class="ce-answerbank" aria-label="Your sentence"></div><div class="ce-bank"></div>'+btn('check','Check','ce-main');
- else input='<form>'+ (t.type==='dictation'?btn('listen','Play','ce-secondary'):'')+'<label class="ce-inputlabel">Your answer<textarea name="response" rows="2" maxlength="2000" required placeholder="'+(t.type==='input'?'Type your answer…':'Write a sentence…')+'"></textarea></label><button class="ce-btn ce-main" type="submit">Check</button></form>';
+ else input='<form>'+ (t.type==='dictation'?btn('listen','Play','ce-secondary')+btn('slow','Play slowly','ce-secondary'):'')+'<label class="ce-inputlabel">Your answer<textarea name="response" rows="2" maxlength="2000" required placeholder="'+(t.type==='input'?'Type your answer…':'Write a sentence…')+'"></textarea></label><button class="ce-btn ce-main" type="submit">Check</button></form>';
  shell(r.mode==='test'?'Placement test':r.mode==='warm'?'Daily warm-up':r.mode==='drill'?'Review':l.title,l.level+' / '+(r.mode==='test'?'Placement test':l.module),'<div class="ce-track"><span style="width:'+((r.i+1)/total*100)+'%"></span></div><div class="ce-line"><span>Task '+(r.i+1)+' of '+total+'</span><span>'+esc(t.title)+'</span></div>'+prompt+'<div class="ce-interaction">'+input+'</div><div class="ce-result" aria-live="polite"></div><div class="ce-footer">'+(r.mode==='test'?'':btn('mentor','✧ Tech Mentor','ce-link'))+'<a href="/reference/#topic-'+l.id+'" target="_blank" rel="noopener">Rule and example</a></div>');
  if(t.type==='order')drawBank();
  if(r.mode!=='test'&&window.ByteGame){
@@ -304,15 +313,16 @@ function drawBank(){
  modal.querySelector('.ce-bank').innerHTML=fill(bank.map((_,i)=>i).filter(i=>!selected.includes(i)),'pick-');
  modal.querySelector('[data-ce="check"]').disabled=!selected.length;
 }
-function play(t){
- if(!window.speechSynthesis){modal.querySelector('.ce-result').textContent='Audio unavailable. Read this sentence instead. '+t.ref;return;}
- const u=new SpeechSynthesisUtterance(t.ref);u.lang='en-US';u.rate=.88;u.onerror=()=>{if(modal&&run?.items[run.i]===t)modal.querySelector('.ce-result').textContent='Audio unavailable. Read this sentence instead. '+t.ref;};window.speechSynthesis.cancel();window.speechSynthesis.speak(u);
+function play(t,rate=1){
+ window.Voice.play('g'+t.l.id,t.ref,{rate,error:()=>{
+  if(modal&&run?.items[run.i]===t)modal.querySelector('.ce-result').textContent='Audio unavailable. Read this sentence instead. '+t.ref;
+ }});
 }
 async function check(option){
  const r=run;if(!r||r.busy||r.graded)return;const t=r.items[r.i],holder=modal.querySelector('.ce-interaction');
  const value=option!==undefined?t.options[option]:t.type==='order'?selected.map(i=>bank[i]).join(' '):holder.querySelector('textarea')?.value.trim();
  if(!value)return;
- r.busy=true;r.answer=value;holder.querySelectorAll('button,textarea').forEach(b=>b.disabled=true);
+ window.Voice?.stop();r.busy=true;r.answer=value;holder.querySelectorAll('button,textarea').forEach(b=>b.disabled=true);
  let correct=[t.ref,...(t.allow||[])].some(opt=>norm(value)===norm(opt)),explanation=t.l.hint;
  if(['free','writing'].includes(t.type)&&!correct){modal.querySelector('.ce-result').textContent='Checking…';try{const g=await window.TechMentor?.grade({prompt:t.title+'. '+t.prompt,answer:value,reference:t.ref,rule:t.l.hint,level:t.l.level});correct=g?.correct??null;explanation=g?.explanation||'Compare the meaning and grammar with the example.';}catch{correct=null;explanation='Compare your answer with the example.';}}
  if(r!==run||!modal)return;r.busy=false;r.graded=true;
@@ -325,6 +335,7 @@ async function check(option){
  if(option!==undefined)holder.querySelector('[data-ce="option-'+option+'"]').classList.add(correct?'ce-good':'ce-wrong');
  const remaining=r.i+1<(r.mode==='test'?20:r.items.length);
  modal.querySelector('.ce-result').innerHTML='<div class="ce-feedback '+(correct===false?'ce-error':'')+'"><b>'+(correct===null?'Compare with the example':correct?'Correct':'Review your answer')+'</b><p>'+esc(explanation)+'</p><small>Example</small><div lang="en">'+esc(t.ref)+'</div>' + '</div>'+(window.ByteGame?.encouragement(correct===null?'review':correct?'correct':'retry',r.i,r.chain)||'')+btn('next',remaining?'Next':'View results','ce-main');
+ if(correct!==null)window.Voice?.say(correct?1+r.i%2:7,modal.querySelector('.ce-result'));
  modal.querySelector('[data-ce="next"]').focus();
 }
 function next(){
@@ -351,6 +362,7 @@ function finish(){
  if(r.mode==='lesson')actions+=btn('case-'+r.l.id,'Try the case','ce-secondary')+' ';actions+=btn('catalog','Back to lessons','ce-main');
  }
  save();shell(r.mode==='test'?'Placement complete':'Practice complete','Results', '<p class="ce-summary">'+esc(note)+'</p>'+(window.ByteGame?.finale(r.mode==='test'?(c<10?'start':'test'):c===r.items.length?'win':c+unclear===r.items.length?'done':c>=.8*r.items.length?'pass':'care',xp)||'')+actions);
+ window.Voice?.say(c===r.items.length?8:9,modal);
 }
 function warmup(){
  const pool=shuffle(lessons.filter(l=>l.level===data.level)).slice(0,5);start(pool.map((l,i)=>i%2===0?choice(l):glossary(l)),'warm',pool[0]);
@@ -392,11 +404,11 @@ function click(e){
  if(action==='drill')return drill(+param);
  if(action==='quick'){const l=lessons[+param];return start([choice(l),choice(l,true),exercises(l)[3]],'drill',l);}
  if(action==='mentor'){const t=run?.items[run.i];return window.openMentor?.(t?{prompt:t.title+'. '+t.prompt,answer:run.answer||modal.querySelector('textarea')?.value||'',reference:t.ref,rule:t.l.hint,level:t.l.level,topic:t.l.title}:'');}
- if(action==='option')return check(Number(param));if(action==='check')return check();if(action==='next')return next();if(action==='listen')return play(run.items[run.i]);
+ if(action==='option')return check(Number(param));if(action==='check')return check();if(action==='next')return next();if(action==='listen'||action==='slow')return play(run.items[run.i],action==='slow'?.75:1);
  if(action==='pick'||action==='remove'){const i=+param;if(action==='pick'&&!selected.includes(i))selected.push(i);if(action==='remove')selected=selected.filter(v=>v!==i);return drawBank();}
  if(action==='vocab')return vocabulary();if(action==='collection')return collection();if(action==='words')return collection(param);
  if(action==='add'){addWord(lessons[+param]);b.textContent='✓ Added';return;}
  if(action==='srs')return review();if(action==='flip')return showCard(true);if(action==='remember')return rate(true);if(action==='again')return rate(false);if(action==='export')return exportCsv();
 }
-window.Course={recordCase,open,placement,vocabulary,review,browse,stats,warmup,drill,journey,nextJourneyLesson,recordGameActivity,setGoal(minutes,focus,level){if(levels.includes(level)){data.level=level;window.TENav?.setLevel(level)}if([5,10,20].includes(Number(minutes)))data.goal=Number(minutes);if(goals.includes(focus))data.focus=focus;save();},titles:()=>levels.map((level,i)=>({level,title:modules[i][0],topic:modules[i].join(' · '),count:8}))};
+window.Course={recordListening,recordCase,open,placement,vocabulary,review,browse,stats,warmup,drill,journey,nextJourneyLesson,recordGameActivity,setGoal(minutes,focus,level){if(levels.includes(level)){data.level=level;window.TENav?.setLevel(level)}if([5,10,20].includes(Number(minutes)))data.goal=Number(minutes);if(goals.includes(focus))data.focus=focus;save();},titles:()=>levels.map((level,i)=>({level,title:modules[i][0],topic:modules[i].join(' · '),count:8}))};
 })();

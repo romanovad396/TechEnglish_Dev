@@ -3,7 +3,7 @@
 #te-nav[aria-pressed=true]{box-shadow:inset 0 -3px #8c70d4}
 #te-nav:hover{border-color:#9373ed}
 @media(max-width:480px){.header-right{gap:6px}.header-right .live,.header-right i{display:none}.crumb{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#te-nav{padding:6px 8px}}
-#te-nav span{opacity:.63}
+#te-nav span{opacity:.82}
 #te-nav[aria-pressed=false] span:first-child,#te-nav[aria-pressed=true] span:last-child{opacity:1;border-bottom:2px solid currentColor}
 #te-nav[aria-pressed=true]{box-shadow:none}
 @media(max-width:640px){

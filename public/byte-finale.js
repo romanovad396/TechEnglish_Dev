@@ -36,7 +36,7 @@
      <path d="M46 53q4-13 25-13h22" stroke="white" stroke-opacity=".23" fill="none" stroke-width="3" stroke-linecap="round"/>
      <g class="bt-gaze">${eye(63)}${eye(105)}
      ${care?'<path d="M52 54l13-6m38 0 13 6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>':''}
-     <path d="${joy?'M75 75Q84 92 93 75Z':think?'M80 78h8':care?'M78 79q6-5 12 0':'M77 76q7 8 14 0'}" stroke="${glow}" fill="${joy?glow:'none'}" stroke-width="3" stroke-linecap="round"/>
+     <path class="bt-mouth" d="${joy?'M75 75Q84 92 93 75Z':think?'M80 78h8':care?'M78 79q6-5 12 0':'M77 76q7 8 14 0'}" stroke="${glow}" fill="${joy?glow:'none'}" stroke-width="3" stroke-linecap="round"/>
      <path d="M49 76h6m58 0h6" stroke="#ff9fb7" stroke-width="4" stroke-linecap="round"/></g>
     </g>
     ${arm('left',24)}${arm('right',124)}

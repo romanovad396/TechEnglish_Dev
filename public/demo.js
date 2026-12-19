@@ -1,4 +1,5 @@
 const tasks=[...document.querySelectorAll('article[data-answer]')];
+tasks[0]?.insertAdjacentHTML('beforebegin',window.Voice.toggle());
 document.addEventListener('click',event=>{
  const button=event.target.closest('article button');if(!button)return;
  const task=button.closest('article'),ok=button.textContent===task.dataset.answer;
@@ -12,5 +13,6 @@ document.addEventListener('click',event=>{
  if(done===tasks.length&&!document.querySelector('.bf')){
   result.insertAdjacentHTML('afterend',window.byteFinale({mood:'demo',english:true}));
   result.scrollIntoView({block:'nearest'});
- }
+  window.Voice.say(8,document.querySelector('.bf'));
+ }else window.Voice.say(ok?1+done%2:7,message);
 });
