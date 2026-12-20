@@ -77,3 +77,13 @@ test('grading safely returns unverified when the cloud is rate limited',async()=
  await ui.window.TechMentor.grade({answer:'Another',reference:'Original'});
  assert.equal(ui.calls.length,1);
 });
+
+test('provider authentication failure is described without exposing upstream details',async()=>{
+ const ui=setup(()=>{throw Object.assign(new Error('secret-provider-detail'),{status:503,code:'mentor_provider_auth',retryAfter:60});});
+ ui.$('.tm-cloud').onclick();
+ await ui.send('Explain Present Perfect.');
+ assert.equal(ui.$('.tm-mode').textContent,'Справочник');
+ assert.match(ui.$('.tm-status').textContent,/Ошибка доступа к облачному ИИ/);
+ assert.doesNotMatch(ui.$('.tm-status').textContent,/secret-provider-detail/);
+ assert.equal(ui.calls.length,1);
+});

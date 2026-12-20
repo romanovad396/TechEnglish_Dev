@@ -125,10 +125,10 @@ test('upstream free AI limit is distinct from user quota and is not retried',asy
  assert.equal(response.payload.retryAfter,120);assert.equal(response.calls.length,3);
  assert.doesNotMatch(JSON.stringify(response.payload),/provider-specific details/);
  const request=JSON.parse(response.calls[2].opts.body);
- assert.equal(request.model,'@cf/google/gemma-4-26b-a4b-it');
+ assert.equal(request.model,undefined);assert.equal(request.response_format,undefined);
  assert.equal(request.chat_template_kwargs.enable_thinking,false);
  assert.equal(request.max_completion_tokens,700);assert.equal(request.store,false);
- assert.equal(response.calls[2].url,'https://api.cloudflare.com/client/v4/accounts/'+('a'.repeat(32))+'/ai/v1/chat/completions');
+ assert.equal(response.calls[2].url,'https://api.cloudflare.com/client/v4/accounts/'+('a'.repeat(32))+'/ai/run/@cf/google/gemma-4-26b-a4b-it');
  assert.equal(response.calls[2].opts.headers.Authorization,'Bearer test-key');
 }));
 test('user limit stops before contacting an AI provider',async()=>mentorEnv(async()=>{
@@ -138,7 +138,7 @@ test('user limit stops before contacting an AI provider',async()=>mentorEnv(asyn
 test('consented reserve can answer when the free primary returns 429',async()=>mentorEnv(async()=>{
  const response=await invoke({...mentorBody,allowGroq:true},mentorCookie,[[{id:'a'}],[true],[{},429],[{choices:[{message:{content:'Use have plus a past participle.'}}]}]]);
  assert.equal(response.payload.provider,'Groq');assert.match(response.calls[3].url,/api\.groq\.com/);
- assert.equal(JSON.parse(response.calls[2].opts.body).model,'@cf/google/gemma-4-26b-a4b-it');
+ assert.match(response.calls[2].url,/\/ai\/run\/@cf\/google\/gemma-4-26b-a4b-it$/);
  assert.equal(JSON.parse(response.calls[3].opts.body).model,'openai/gpt-oss-20b');
 },true));
 test('no Groq call without explicit cloud reserve consent',async()=>mentorEnv(async()=>{
@@ -149,9 +149,9 @@ test('no Groq call without explicit cloud reserve consent',async()=>mentorEnv(as
 
 test('Cloudflare handles a bilingual structured mentor answer',async()=>mentorEnv(async()=>{
  const reply=JSON.stringify({text:'I have fixed the bug.',translation:'Я исправил ошибку.'});
- const response=await invoke({...mentorBody,prompt:'Return only JSON with two string fields: text and translation. Explain Present Perfect.'},mentorCookie,[[{id:'a'}],[true],[{choices:[{message:{content:reply},finish_reason:'stop'}]}]]);
+ const response=await invoke({...mentorBody,prompt:'Return only JSON with two string fields: text and translation. Explain Present Perfect.'},mentorCookie,[[{id:'a'}],[true],[{success:true,result:{choices:[{message:{content:reply},finish_reason:'stop'}]}}]]);
  assert.equal(response.statusCode,200);assert.equal(response.payload.provider,'Cloudflare · Gemma 4');assert.equal(response.payload.text,reply);
- const body=JSON.parse(response.calls[2].opts.body);assert.deepEqual(body.response_format,{type:'json_object'});
+ const body=JSON.parse(response.calls[2].opts.body);assert.equal(body.response_format,undefined);
  assert(!JSON.stringify(body).includes('retired-key'));assert(!JSON.stringify(body).includes('accountId'));
 }));
 test('Cloudflare grading accepts only structured boolean output',async()=>mentorEnv(async()=>{
@@ -181,4 +181,35 @@ test('missing Cloudflare configuration never uses the retired OpenRouter key',as
 test('provider failure is not retried with the same Cloudflare key',async()=>mentorEnv(async()=>{
  const response=await invoke(mentorBody,mentorCookie,[[{id:'a'}],[true],[{},502]]);
  assert.equal(response.statusCode,503);assert.equal(response.calls.length,3);
+}));
+
+test('native Workers AI response envelope supports response text',async()=>mentorEnv(async()=>{
+ const response=await invoke(mentorBody,mentorCookie,[[{id:'a'}],[true],[{success:true,result:{response:'Use have and a past participle.'}}]]);
+ assert.equal(response.statusCode,200);assert.equal(response.payload.text,'Use have and a past participle.');
+}));
+test('native Workers AI response envelope supports structured answers',async()=>mentorEnv(async()=>{
+ const body={...mentorBody,prompt:'Return only JSON with two string fields: text and translation. Explain grammar.'};
+ const answer={text:'I have fixed it.',translation:'Я исправил это.'};
+ const response=await invoke(body,mentorCookie,[[{id:'a'}],[true],[{success:true,result:{response:answer}}]]);
+ assert.equal(response.statusCode,200);assert.deepEqual(JSON.parse(response.payload.text),answer);
+}));
+test('provider failure categories are safe and logs contain no provider message or credentials',async()=>mentorEnv(async()=>{
+ const logs=[],original=console.warn;
+ try{
+  console.warn=(...args)=>logs.push(args);
+  for(const [status,code,expected,success] of [[403,10000,'mentor_provider_auth',false],[403,5035,'mentor_provider_plan',false],[400,5000,'mentor_provider_request',false],[200,5000,'mentor_unavailable',false]]){
+   const r=await invoke(mentorBody,mentorCookie,[[{id:'a'}],[true],[{success,errors:[{code,message:'secret-provider-detail'}],result:{response:'not valid'}},status]]);
+   assert.equal(r.statusCode,503);assert.equal(r.payload.code,expected);
+   assert.doesNotMatch(JSON.stringify(r.payload),/secret-provider-detail|test-key/);
+  }
+  assert.equal(logs.length,4);assert.match(JSON.stringify(logs),/providerCode/);
+  assert.doesNotMatch(JSON.stringify(logs),/secret-provider-detail|test-key|Explain the present perfect|example.test/);
+ }finally{console.warn=original;}
+}));
+test('invalid structured response and unavailable quota have distinct codes',async()=>mentorEnv(async()=>{
+ const body={...mentorBody,prompt:'Return only JSON with boolean correct and string explanation. Judge grammar.'};
+ const invalid=await invoke(body,mentorCookie,[[{id:'a'}],[true],[{success:true,result:{response:{correct:'yes',explanation:'Yes.'}}}]]);
+ assert.equal(invalid.payload.code,'mentor_provider_response');
+ const quota=await invoke(body,mentorCookie,[[{id:'a'}],[{},503]]);
+ assert.equal(quota.payload.code,'mentor_quota_unavailable');assert.equal(quota.calls.length,2);
 }));

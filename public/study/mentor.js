@@ -117,7 +117,7 @@
     'Could not answer. Your question is saved in the input.':'Не удалось ответить. Вопрос сохранён в поле ввода.'
   };
   function setStatus(en='',ru=statusTranslations[en]||en){if(dialog)label(dialog.querySelector('.tm-status'),en,ru);}
-  let retryCloudAt=0,cloudLimited=false;
+  let retryCloudAt=0,cloudLimited=false,cloudErrorCode='';
   function cloudFailure(err){
     return !err?.status||err.status===429||err.status>=500;
   }
@@ -126,6 +126,7 @@
     const seconds=Number.isFinite(advertised)&&advertised>0?Math.min(86400,Math.ceil(advertised)):err?.status===429?60:30;
     retryCloudAt=Math.max(retryCloudAt,Date.now()+seconds*1000);
     cloudLimited=err?.status===429||err?.code==='mentor_provider_quota';
+    cloudErrorCode=err?.code||'';
     state.mode='local';state.exercise=null;
     updateMode();
   }
@@ -133,8 +134,18 @@
     const remaining=Math.max(1,Math.ceil((retryCloudAt-Date.now())/1000));
     const amount=remaining>60?Math.ceil(remaining/60)+' min':remaining+' s';
     const amountRu=remaining>60?Math.ceil(remaining/60)+' мин.':remaining+' сек.';
-    const en=cloudLimited?'The free cloud AI request limit has been reached.':'Cloud AI is temporarily unavailable.';
-    const ru=cloudLimited?'Достигнут лимит запросов бесплатного облачного ИИ.':'Облачный ИИ временно недоступен.';
+    const reasons={
+      mentor_provider_auth:['Cloud AI authorization needs administrator attention.','Ошибка доступа к облачному ИИ. Администратору нужно проверить настройки.'],
+      mentor_provider_plan:['This model is unavailable on the current plan.','Модель недоступна на текущем тарифе.'],
+      mentor_provider_request:['The AI service rejected the request.','Облачный ИИ отклонил запрос.'],
+      mentor_provider_timeout:['The AI service took too long to respond.','Облачный ИИ не успел ответить.'],
+      mentor_provider_response:['The AI returned an incomplete answer.','Облачный ИИ вернул неполный или некорректный ответ.'],
+      mentor_unconfigured:['Cloud AI has not been configured.','Облачный ИИ не настроен.'],
+      mentor_quota_unavailable:['Cloud AI usage check is unavailable.','Не удалось проверить лимит облачного ИИ.'],
+      mentor_provider_quota:['The free daily AI quota has been used up.','Исчерпан суточный лимит бесплатного облачного ИИ.'],
+      mentor_user_rate_limit:['Your request limit has been reached.','Достигнут твой временный лимит запросов.']
+    };
+    const [en,ru]=reasons[cloudErrorCode]||(cloudLimited?['The free cloud AI request limit has been reached.','Достигнут лимит запросов бесплатного облачного ИИ.']:['Cloud AI is temporarily unavailable.','Облачный ИИ временно недоступен.']);
     setStatus(en+' The local guide is available. You can try cloud AI again after '+amount+'.',
       ru+' Справочник работает. Повторить попытку можно через '+amountRu);
   }
