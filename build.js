@@ -16,10 +16,20 @@ if(production){
   const sdk=fs.readFileSync(new URL(import.meta.resolve('@vercel/analytics')), 'utf8');
   fs.writeFileSync('public/analytics.js',sdk+'\n'+fs.readFileSync('analytics-init.js','utf8'));
 }
+const verification=[['google-site-verification','GOOGLE_SITE_VERIFICATION'],['yandex-verification','YANDEX_VERIFICATION'],['msvalidate.01','BING_SITE_VERIFICATION']]
+ .map(([name,key])=>{
+   const value=process.env[key]?.trim();
+   if(!value||!production)return '';
+   if(!/^[A-Za-z0-9_=-]+$/.test(value))throw Error('Invalid verification code in '+key);
+   return '<meta name="'+name+'" content="'+value+'">';
+ }).join('');
+const alternates=[['en','/'],['ru','/ru/'],['x-default','/']].map(([lang,path])=>
+ '<link rel="alternate" hreflang="'+lang+'" href="'+origin+path+'">').join('');
+const website='<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@type':'WebSite',name:'TechEnglish Dev',alternateName:'TechEnglish.dev',url:origin+'/'})+'</script>';
 for(const path of paths){
  const file='public'+path+'index.html';
- const html=fs.readFileSync(file,'utf8').replaceAll(tag,'').replace(/<link rel="canonical"[^>]*>/g,'');
- fs.writeFileSync(file,html.replace('</head>',(production?tag:'')+'<link rel="canonical" href="'+origin+path+'"></head>'));
+ const html=fs.readFileSync(file,'utf8').replace(/<!-- seo:start -->[\s\S]*?<!-- seo:end -->/g,'').replaceAll(tag,'').replace(/<link rel="canonical"[^>]*>/g,'');
+ fs.writeFileSync(file,html.replace('</head>','<!-- seo:start -->'+(production?tag:'')+(path==='/'?website+verification:'')+(['/', '/ru/'].includes(path)?alternates:'')+'<!-- seo:end -->'+'<link rel="canonical" href="'+origin+path+'"></head>'));
 }
 fs.writeFileSync('public/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+paths.map(path=>'<url><loc>'+origin+path+'</loc></url>').join('')+'</urlset>');
-fs.writeFileSync('public/robots.txt','User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /study/\nDisallow: /account/\nSitemap: '+origin+'/sitemap.xml\n');
+fs.writeFileSync('public/robots.txt','User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /study/\nAllow: /study/art/\nDisallow: /account/\nSitemap: '+origin+'/sitemap.xml\n');
