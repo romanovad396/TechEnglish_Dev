@@ -12,8 +12,8 @@ async function invoke(body,cookie='',responses=[],origin='https://school.test'){
  const realFetch=global.fetch;
  try{
   global.fetch=async(url,opts)=>{
-   calls.push({url,opts});const [data,status=200]=responses.shift()||[{},500];
-   return Response.json(data,{status});
+   calls.push({url,opts});const [data,status=200,headers={}]=responses.shift()||[{},500];
+   return Response.json(data,{status,headers});
   };
   await handler({method:'POST',headers:{cookie,origin,host:'school.test','content-type':'application/json'},body},res);
   return {...res,calls,cookies:headers['Set-Cookie']};
@@ -102,3 +102,40 @@ test('successful signup waits for confirmation without setting a session',async(
  const duplicate=await invoke({action:'register',email,password,firstName:'A'},'',[[{error_code:'user_already_exists'},422]]);
  assert.deepEqual(duplicate.payload,r.payload);
 });
+
+const mentorBody={action:'mentor',prompt:'Explain the present perfect.',accountId:'a'};
+const mentorCookie='__Host-te_session=example';
+async function mentorEnv(fn,withBackup=false){
+ const before=[process.env.MENTOR_API_KEY,process.env.GROQ_API_KEY];
+ process.env.MENTOR_API_KEY='test-key';
+ if(withBackup)process.env.GROQ_API_KEY='backup-key';
+ else delete process.env.GROQ_API_KEY;
+ try{return await fn();}finally{
+  for(const [i,name] of ['MENTOR_API_KEY','GROQ_API_KEY'].entries()){
+   if(before[i]===undefined)delete process.env[name];else process.env[name]=before[i];
+  }
+ }
+}
+test('upstream free AI limit is distinct from user quota and is not retried',async()=>mentorEnv(async()=>{
+ const response=await invoke(mentorBody,mentorCookie,[[{id:'a'}],[true],[{error:{message:'provider-specific details'}},429,{'Retry-After':'120'}]]);
+ assert.equal(response.statusCode,429);assert.equal(response.payload.code,'mentor_provider_rate_limit');
+ assert.equal(response.payload.retryAfter,120);assert.equal(response.calls.length,3);
+ assert.doesNotMatch(JSON.stringify(response.payload),/provider-specific details/);
+ const request=JSON.parse(response.calls[2].opts.body);
+ assert.equal(request.model,'openrouter/free');assert.equal(request.provider.data_collection,'deny');
+}));
+test('user limit stops before contacting an AI provider',async()=>mentorEnv(async()=>{
+ const response=await invoke(mentorBody,mentorCookie,[[{id:'a'}],[false]]);
+ assert.equal(response.statusCode,429);assert.equal(response.payload.code,'mentor_user_rate_limit');assert.equal(response.calls.length,2);
+}));
+test('consented reserve can answer when the free primary returns 429',async()=>mentorEnv(async()=>{
+ const response=await invoke({...mentorBody,allowGroq:true},mentorCookie,[[{id:'a'}],[true],[{},429],[{choices:[{message:{content:'Use have plus a past participle.'}}]}]]);
+ assert.equal(response.payload.provider,'Groq');assert.match(response.calls[3].url,/api\.groq\.com/);
+ assert.equal(JSON.parse(response.calls[2].opts.body).model,'openrouter/free');
+ assert.equal(JSON.parse(response.calls[3].opts.body).model,'openai/gpt-oss-20b');
+},true));
+test('no Groq call without explicit cloud reserve consent',async()=>mentorEnv(async()=>{
+ const response=await invoke({...mentorBody,allowGroq:false},mentorCookie,[[{id:'a'}],[true],[{},429]]);
+ assert.equal(response.payload.code,'mentor_provider_rate_limit');assert.equal(response.calls.length,3);
+ assert.equal(response.payload.retryAfter,60);
+},true));
