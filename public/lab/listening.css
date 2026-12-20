@@ -1,0 +1,60 @@
+.ear .wl-btn[hidden]{display:none}
+.ear .ear-card{max-width:760px;margin:auto;scroll-margin:12px}
+.ear .ear-card:focus,.ear h2:focus{outline:none}
+.ear .wl-btn.ear-open{width:100%;margin-top:10px;justify-content:space-between;font-size:17px;padding:16px}
+.ear-open span:last-child{font-size:24px;color:var(--violet)}
+.ear .ear-open small{margin:3px 0 0;font-size:13px}
+.ear .ear-lang{padding:8px 4px 20px}
+.ear .ear-lang p,.ear .ear-lang .wl-actions{margin:0}
+.ear .ear-note{margin:16px 0}
+.ear-player{display:flex;align-items:center;gap:clamp(10px,3vw,24px);margin:18px 0 8px;border-radius:18px;padding:14px 22px 14px 12px;background:linear-gradient(120deg,#9380f830,transparent),var(--chip)}
+.ear-art{width:24%;max-width:148px}
+.ear-art svg{display:block;width:100%}
+.ear-deck{flex:1;min-width:0}
+.ear-wave{height:55px;display:flex;align-items:center;justify-content:space-between;gap:2px}
+.ear-wave i{display:block;flex:1;max-width:6px;border-radius:5px;background:var(--violet);opacity:.56}
+.ear-wave .lit{background:var(--key);opacity:1}
+.light .ear-wave .lit{background:#397a18}
+.ear .ear-deck .wl-actions{margin:10px 0 0}
+.ear-deck .wl-btn{flex:1;white-space:nowrap}
+.ear .ear-deck .chosen:before{content:"";margin-right:9px;border:7px solid transparent;border-right:0;border-left:11px solid currentColor}
+.ear .ear-deck [data-playing]:before{border:0;background:currentColor;width:12px;height:12px;border-radius:2px}
+.ear .ear-help{margin:0 0 10px}
+.ear .ear-help .wl-btn{background:none;color:var(--violet);border-color:transparent;padding:6px 0}
+.ear .ear-help .wl-btn:hover{border-color:transparent}
+.ear-script,.ear-order{white-space:pre-line;border-radius:12px;background:var(--chip);margin:0 0 14px;min-height:54px;padding:14px 16px}
+.ear-script{border-left:4px solid var(--violet)}
+.ear .ear-bank :disabled{opacity:.38}
+.ear .ear-result>.wl-btn{width:100%;margin-top:12px}
+.ear .wl-coach{margin:12px 0 0;padding:5px 0}
+.ear :disabled.correct{opacity:1}
+.ear .ear-bank{gap:6px}
+.ear .ear-bank .wl-btn{padding:6px 12px}
+.ear .ear-card progress{margin:10px 0}
+.ear [data-voice-toggle]{width:auto}
+.ear .ear-lang{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:14px 22px;margin:0 0 16px}
+.ear .ear-help .wl-btn:focus-visible{outline:3px solid var(--violet)}
+@media(max-width:540px){.wl-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.wl-tabs a.wl-btn{font-size:14px;padding:8px}}
+@media(max-width:680px){
+ .ear .ear-intro{display:block}
+ .ear .ear-intro .byte-robot{width:86px;top:6px;right:10px}
+ .ear-intro h1{margin-bottom:28px}
+ .ear .ear-intro .wl-actions,.ear .ear-bank{gap:5px}
+ .ear .wl-btn{padding:8px 10px;font-size:14px}
+ .ear .ear-card{padding:14px}
+ .ear .ear-card .wl-top small{order:3;width:100%;margin:0}
+ .ear .ear-card h2{font-size:20px}
+ .ear-player{padding:9px 10px;gap:6px}
+ .ear-art{width:22%}
+ .ear-wave{height:34px;gap:1px}
+ .ear .ear-deck .wl-actions{gap:5px;margin-top:4px}
+ .ear .ear-deck .wl-btn{padding:5px 7px;flex:auto;font-size:14px}
+ .ear .ear-deck .wl-btn:before{display:none}
+ .ear .ear-help{gap:0}
+ .ear .wl-choices{gap:7px}
+ .ear .wl-choices .wl-btn{font-size:15px}
+ .ear .ear-lang{padding:14px 16px}
+ .ear .ear-lang .wl-actions{margin:0}
+ .ear .ear-intro .wl-actions:last-child{margin-bottom:0}
+}
+@media(max-width:365px){.ear .ear-deck .wl-btn{white-space:normal}.ear-art{width:18%}}

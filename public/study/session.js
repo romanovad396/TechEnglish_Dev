@@ -1,12 +1,41 @@
 import {request} from '/request.js';
-window.accountRequest=request;
-const message=document.querySelector('#sync');
-document.querySelector('#side').hidden=true;
-document.querySelector('.shell').hidden=true;
-async function start(){
- const account=await request({action:'session'});
- document.querySelector('#side').hidden=false;
- document.querySelector('.shell').hidden=false;
+const message=document.querySelector('#sync'),side=document.querySelector('#side'),shell=document.querySelector('.shell');
+side.hidden=shell.hidden=true;
+const lesson=/^#lesson\/\d+$/.test(location.hash)?location.hash:'';
+const guestKey='te-free-v1';
+const authChannel=typeof BroadcastChannel==='function'?new BroadcastChannel('te-account'):null;
+const logout=document.querySelector('#logout');
+function guest(){
+ window.guestMode=true;
+ document.querySelector('#email').textContent='Guest';
+ const caption=document.querySelector('.profile-copy small');
+ caption.textContent='This browser only';
+ caption.dataset.ru='В этом браузере';
+ const link=document.createElement('a');
+ link.href='/account/'+lesson;link.textContent='Sign in';link.dataset.nav='';
+ link.style.cssText='color:var(--fg);font-weight:600;text-decoration:underline;text-underline-offset:3px';
+ logout.replaceWith(link);
+ const clear=document.createElement('button');
+ clear.className='guest-clear';clear.type='button';clear.textContent='Clear guest progress';clear.dataset.nav='';clear.dataset.ru='Очистить прогресс гостя';
+ clear.onclick=()=>{
+  if(!confirm('Delete all guest progress in this browser?'))return;
+  try{cleared=true;localStorage.removeItem(guestKey);location.reload();}catch{message.textContent='Browser storage unavailable.';}
+ };
+ document.querySelector('#profile-email').after(clear);
+ let cleared=false;
+ const data=Object.create(null);
+ try{Object.assign(data,JSON.parse(localStorage.getItem(guestKey)||'{}'));}
+ catch{message.textContent='Temporary guest session. Progress may be lost when you leave.';}
+ window.studyStore={getItem:key=>data[key]??null,setItem(key,value){
+  if(cleared)return;
+  data[key]=String(value);
+  try{localStorage.setItem(guestKey,JSON.stringify(data));}
+  catch{message.textContent='Progress cannot be saved in this browser.';}
+ }};
+}
+function signedIn(account){
+ const call=(body,signal)=>request({...body,accountId:account.accountId},signal);
+ window.accountRequest=call;
  document.querySelector('#email').textContent=account.email;
  let revision=account.version,dirty=false,pending=null,blocked=false,delay;
  const data=account.data;
@@ -16,10 +45,16 @@ async function start(){
    while(dirty&&!blocked){
     dirty=false;
     try{
-     const saved=await request({action:'save',version:revision,data});
+     const saved=await call({action:'save',version:revision,data});
      revision=saved.version;message.textContent='';
-    }catch(error){dirty=true;blocked=error.status===409;
-     message.textContent=error.message;break;}
+    }catch(error){
+     dirty=true;blocked=error.status===409;
+     message.textContent=error.message+' ';
+     const retry=document.createElement('button');
+     retry.textContent=blocked?'Reload':error.status===401?'Sign in':'Retry';
+     retry.onclick=()=>blocked?location.reload():error.status===401?window.open('/account/','_blank','noopener'):flush();
+     message.append(retry);break;
+    }
    }
   })();
   try{await pending;}finally{pending=null;}
@@ -30,13 +65,38 @@ async function start(){
  addEventListener('online',flush);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();});
  addEventListener('beforeunload',e=>{if(dirty||pending){e.preventDefault();e.returnValue='';}});
- document.querySelector('#logout').onclick=async()=>{
-  await flush();
-  if(dirty&&!window.confirm('Последние изменения не сохранены. Выйти из аккаунта?'))return;
-  try{await request({action:'logout'});dirty=false;location.replace('/account/');}catch(error){message.textContent=error.message;}
+ if(authChannel)authChannel.onmessage=e=>{
+  if(e.data==='logout'){dirty=false;blocked=true;clearTimeout(delay);document.body.replaceChildren();location.replace('/account/');}
+  else if(e.data==='login'&&dirty)flush();
  };
+ logout.onclick=async()=>{
+  await flush();
+  if(dirty&&!window.confirm('Your last changes are not saved. Sign out anyway?'))return;
+  try{
+   await request({action:'logout'});dirty=false;blocked=true;
+   authChannel?.postMessage('logout');location.replace('/account/');
+  }catch(error){message.textContent=error.message;}
+ };
+}
+async function start(){
+ let account;
+ if(!new URLSearchParams(location.search).has('guest')){
+  try{account=await request({action:'session'});}
+  catch(error){
+   if(error.status!==401){
+    message.textContent='Cannot load your account. ';
+    const retry=document.createElement('a'),free=document.createElement('a');
+    retry.href=location.href;retry.textContent='Retry';free.href='/study/?guest=1'+lesson;free.textContent='Study as a guest';
+    message.append(retry,' · ',free);return;
+   }
+  }
+ }
+ if(account)signedIn(account);else guest();
+ side.hidden=shell.hidden=false;
+ window.TENav.sync();
  for(const name of ['course','mentor','practice','byte-engine','byte','main']){
   await new Promise((resolve,reject)=>{const el=document.createElement('script');el.src='/study/'+name+'.js';el.onload=resolve;el.onerror=reject;document.body.append(el);});
  }
 }
-start().catch(error=>{if(error.status===401)location.replace('/account/');else message.textContent=error.message||'Не удалось открыть учебную панель.';});
+addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
+start().catch(()=>{message.textContent='Unable to open the workspace. Please reload.';});

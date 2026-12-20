@@ -1,9 +1,18 @@
+const tasks=[...document.querySelectorAll('article[data-answer]')];
+tasks[0]?.insertAdjacentHTML('beforebegin',window.Voice.toggle());
 document.addEventListener('click',event=>{
  const button=event.target.closest('article button');if(!button)return;
  const task=button.closest('article'),ok=button.textContent===task.dataset.answer;
- task.querySelector('[role=status]').textContent=ok?'Верно. '+task.querySelector('p').textContent.replace('_____',button.textContent):'Попробуйте ещё раз. Подсказка объясняет правило.';
+ const message=task.querySelector('[role=status]');
+ message.innerHTML=window.ByteArt(1,ok?'happy':'care');
+ message.append(ok?'Correct! '+task.querySelector('p').textContent.replace('_____',button.textContent):'Try again. Open the hint to see the rule.');
  if(ok){task.dataset.done='1';task.querySelectorAll('button').forEach(b=>b.disabled=true);}
- const done=document.querySelectorAll('[data-done]').length;
- document.querySelector('#result').textContent=done===4?'Урок пройден. Решены все четыре задания.':'Решено '+done+' из 4';
- if(done===4&&!document.querySelector('.bf'))document.querySelector('#result').insertAdjacentHTML('afterend',window.byteFinale?.({mood:'demo'})||'');
+ const done=tasks.filter(t=>t.dataset.done).length;
+ const result=document.querySelector('#result');
+ result.textContent=done+' / '+tasks.length;
+ if(done===tasks.length&&!document.querySelector('.bf')){
+  result.insertAdjacentHTML('afterend',window.byteFinale({mood:'demo',english:true}));
+  result.scrollIntoView({block:'nearest'});
+  window.Voice.say(8,document.querySelector('.bf'));
+ }else window.Voice.say(ok?1+done%2:7,message);
 });

@@ -1,0 +1,47 @@
+.wl{--ink:#f3f6ff;--muted:#b7c4df;--surface:#10182cec;--chip:#202d4a;--border:#829bda48;--key:#bdf48f;--violet:#c6b7ff;color:var(--ink);font:16px/1.55 system-ui,sans-serif;max-width:1110px;margin:auto;overflow-wrap:anywhere}
+.light .wl{--ink:#162747;--muted:#47577a;--surface:#ffffffef;--chip:#eef2ff;--border:#bfcbe1;--violet:#5d47a0}
+.wl :is(p,h1,h2,h3){margin:0 0 12px}
+.wl h1{font-size:clamp(31px,4vw,52px);line-height:1.12;letter-spacing:-.04em}
+.wl h2{font-size:clamp(20px,2.2vw,26px);letter-spacing:-.03em;line-height:1.32}
+.wl a.wl-btn,.wl .wl-btn,.wl a.wl-row{background:var(--chip);color:var(--ink);border:1px solid var(--border);padding:10px 16px;min-height:44px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;font:600 15px/1.45 system-ui,sans-serif;text-decoration:none;cursor:pointer;max-width:100%;margin:0;text-align:left}
+.wl :is(button.wl-btn,a.wl-btn,a.wl-row):hover:not(:disabled){border-color:var(--violet)}
+.wl .wl-btn.chosen,.wl .wl-btn.correct{background:var(--key);color:#192716;border-color:transparent}
+.wl .wl-btn.miss{border:2px solid #de6f75}
+.wl :disabled{cursor:default;opacity:.75}
+.wl-tabs,.wl-actions,.wl-top{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.wl-tabs{margin-bottom:22px}
+.wl-top{justify-content:space-between}
+.wl-actions{margin:14px 0}
+.wl-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+.wl-welcome,.wl-box{padding:clamp(18px,2.8vw,32px);border-radius:22px;background:var(--surface);border:1px solid var(--border);min-width:0;box-shadow:0 14px 40px #0914370c}
+.wl-welcome{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px;gap:15px;background:radial-gradient(ellipse at right,#8678ff2e,transparent 65%),var(--surface)}
+.wl-welcome .byte-robot{width:26%;flex-shrink:0}
+.wl-coach{display:flex;align-items:center;gap:14px;margin-top:20px;border-top:1px solid var(--border);padding-top:14px}
+.wl-coach .byte-robot{width:100px;flex:0 0 100px}
+.wl-coach p{margin:0;font-weight:600;color:var(--violet)}
+.wl small{display:block;color:var(--violet);font:600 13px/1.5 ui-monospace,monospace;margin-bottom:8px}
+.wl .wl-muted,.wl-checks p{color:var(--muted);font-size:14px}
+.wl a.wl-row{width:100%;display:flex;justify-content:space-between;gap:14px;margin-top:10px;padding:17px}
+.wl-row span{white-space:nowrap;color:var(--violet)}
+.wl progress{width:100%;height:9px;accent-color:#90d074;margin:16px 0}
+.wl-choices{display:grid;gap:10px}
+.wl-choices .wl-btn{justify-content:flex-start}
+.wl-control>.wl-btn{margin:5px 6px 8px 0}
+.wl textarea,.wl input:not([type=checkbox]){min-width:0;display:block;width:100%;background:var(--chip);color:var(--ink);padding:12px;font:400 16px/1.5 system-ui;border:1px solid var(--border);border-radius:10px;resize:vertical;margin:6px 0 15px}
+.wl :is(textarea,input)::placeholder{color:var(--muted);opacity:.9}
+.wl input[type=checkbox]{display:inline;width:18px;height:18px;margin:0;accent-color:#785ac7;vertical-align:middle}
+.wl-tick,.wl-field{display:block;margin:12px 0}
+.wl-field{font-weight:650}
+.wl :focus-visible{outline:3px solid var(--violet);outline-offset:2px}
+.wl-review,#wl-order{background:var(--chip);border-left:3px solid var(--violet);padding:14px;border-radius:8px;margin:18px 0;min-height:50px}
+.wl-review p{margin:5px 0}
+.wl-preview iframe{border:0;width:100%;height:380px;border-radius:16px}
+#resume-print{background:#fff;color:#172548;padding:24px;font:15px/1.5 system-ui;border-radius:10px;white-space:pre-line}
+#resume-print h3{border-bottom:1px solid #c1c9dc;font-size:17px;margin:15px 0 4px}
+@media(max-width:850px){.wl-grid{grid-template-columns:1fr}.wl-coach .byte-robot{width:68px;flex-basis:68px}.wl-welcome{position:relative;display:block}.wl-welcome .byte-robot{position:absolute;right:12px;top:5px;width:74px}.wl-welcome h1{max-width:calc(100% - 50px)}.wl-run .wl-box{padding:16px}.wl-coach{margin:8px 0 0;padding-top:4px}.wl-tabs{gap:5px}.wl-tabs .wl-btn{font-size:14px;padding:9px}}
+@media print{
+ body:has(#resume-print) *:not(:has(#resume-print),#resume-print,#resume-print *){display:none!important}
+ body:has(#resume-print),body :has(#resume-print){display:block!important;background:white!important;padding:0!important;margin:0!important;width:auto!important;max-width:none!important;box-shadow:none!important;border:none!important}
+ #resume-print{padding:0}#resume-print h3{break-after:avoid}
+}
+.wl #wl-question:focus{outline:none}

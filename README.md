@@ -1,20 +1,33 @@
 # TechEnglish Dev
 
-TechEnglish Dev — самостоятельный сайт для изучения английского через рабочие ситуации разработчика. Ученик читает документацию, разбирает комментарии к коду, описывает ошибки и тренируется рассказывать о своей работе. Открытые материалы и два демоурока доступны без регистрации. Для личного прогресса используется собственный вход по электронной почте.
+TechEnglish Dev — самостоятельный сайт для изучения английского через рабочие ситуации разработчика. Ученик читает документацию, разбирает комментарии к коду, описывает ошибки и тренируется рассказывать о своей работе. Все 48 уроков доступны бесплатно без регистрации. Вход по электронной почте или через GitHub нужен для синхронизации между устройствами и облачного Tech Mentor.
 
 ## Что входит в проект
 
 | Раздел | Что можно делать |
 | --- | --- |
 | Главная и каталог | Выбрать уровень A1–C2, посмотреть 12 модулей и темы 48 уроков. |
-| Демоуроки | Пройти четыре задания по теме рабочего места на A1 или по теме ревью на B2, получить подсказку и сразу проверить ответ. |
-| Справочник | Прочитать объяснение правила, разобрать английский пример и посмотреть перевод IT-термина. |
+| Демоуроки | Пройти восемь заданий по теме рабочего места на A1 или по теме ревью на B2, получить подсказку и сразу проверить ответ. |
+| Справочник | Прочитать объяснение правила, разобрать английский пример и прочитать английское определение IT-термина. |
 | Учебная панель | Пройти диагностику, выбрать урок, выполнить разминку, повторить ошибки и настроить дневную цель. |
 | Практика | Потренироваться в трёх режимах — Code in English, Docs Reading и Interview Room. |
 | Словарь | Сохранять термины из уроков, повторять карточки по расписанию и экспортировать слова в CSV. |
 | Tech Mentor | Задать вопрос о задании, получить разбор или пример. Встроенный справочник работает без ключа модели. Для облачных ответов запрос идёт через сервер сайта. |
 
-Публичная часть состоит из 23 HTML-страниц с постоянными адресами. Разметка содержит основной текст даже при выключенном JavaScript. Для интерактивной проверки ответов JavaScript должен быть включён. Полные сканы учебников в проект не входят.
+Публичная часть состоит из 25 HTML-страниц с постоянными адресами. Разметка содержит основной текст даже при выключенном JavaScript. Для интерактивной проверки ответов JavaScript должен быть включён. Полные сканы учебников в проект не входят.
+
+## English for developers
+
+The public course includes 12 modules at levels A1–C2. Each of the 48 lessons has 10 guided exercises and an independent 8-part case. That makes 72 activities per module and 864 across the course. This count excludes the demos, warm-ups, placement test and portfolio projects.
+
+- Open `/lab/` to try a case without signing in. A case covers reading, vocabulary, grammar, sentence order, listening, a workplace reply, writing and a spoken rehearsal. The last two are self-reviewed. The app never requests microphone access. If the recording and the browser reader are unavailable, use the transcript.
+- Open `/lab/#lab/listen` for 24 additional listening sessions. Use **Voices** to preview the same line with each speaker, select a narrator and a separate Byte voice, then save. Enable spoken feedback to hear Byte during practice. Guests save voice preferences in the browser. Signed-in learners save them with their workspace progress under `te-voices-v1`.
+- Audio files are pre-rendered with Kokoro and loaded on demand. Under `public/audio/`, each narrator (ivy, max, june) has a preview, 48 words, 48 case sentences, 48 guided sentences and 24 conversations. The selected narrator speaks first. Orbit, Luna and Nova are exclusive to Byte and have 12 lines each. Update all relevant recordings when editing the associated English text. Run `node --test tests/listening.test.cjs` to check coverage.
+- Guest case progress stays in the browser. Signed-in progress is separate. Launch cases from the workspace to earn up to 30 XP per case, with 5 XP for each improvement in the best score. The existing course IDs and review intervals remain intact.
+- Open `/lab/#lab/cv` to write and print a résumé, or `/lab/#lab/project` to build and test a standalone vocabulary app. Download the HTML file and README before leaving. Portfolio drafts stay in memory and are excluded from the account data.
+- English is the default. Use EN / RU to change navigation labels only. The browser remembers the selection. Choose a level on the homepage, in profile settings or through the placement test. The level guides recommendations, case language, Byte and mentor prompts.
+- Email registration asks for a first name and an optional last name. Supabase signup metadata seeds the profile. Later edits use the existing account progress record. No schema migration is required.
+- Run `node --test tests/*.cjs` and the existing build. Test a complete case, refresh the page midway, retry and check that XP does not double. Verify print preview and play an exported deck offline.
 
 ## Структура репозитория
 
@@ -40,6 +53,17 @@ python3 -m http.server 8000 --directory public
 
 В Windows также можно использовать `py -m http.server 8000 --directory public`. Откройте http://localhost:8000/. Прямые пути для проверки — `/catalog/`, `/reference/`, `/demo/a1/` и `/demo/b2/`. Статический сервер подходит для демоуроков. Кабинет обращается к серверной функции, для которой понадобится окружение Vercel.
 
+## Бесплатный доступ и вход
+
+- Откройте `/study/` или прямую ссылку `/study/#lesson/47`. При отсутствии сессии запускается гостевой режим. Для принудительного гостевого режима есть `/study/?guest=1`.
+- Гостевые данные сохраняются в localStorage под ключом `te-free-v1`. На общем устройстве другие люди с тем же профилем браузера смогут их увидеть. Удалить их можно в настройках профиля. При входе эти данные не импортируются в аккаунт.
+- Авторизованный режим хранит прогресс в Supabase с проверкой пользователя и версии записи. Если сервер не отвечает, выберите повторную попытку или отдельный гостевой режим. При смене аккаунта в другой вкладке перезагрузите панель.
+- Новые пароли содержат 15–128 символов. Установите тот же минимум на стороне Supabase. Пароли существующих пользователей при входе не меняются.
+- Сессия использует защищённые HttpOnly cookies с флагами Secure и SameSite=Lax. При истечении access token сервер обновляет сессию, если есть действительный refresh token. Cookie обновления хранится до семи дней после выдачи. Выход очищает cookies и запрашивает отзыв текущей сессии у Supabase. Выданный JWT может оставаться действительным до истечения срока.
+- Для восстановления через Forgot password откройте последнюю ссылку в том же браузере в течение часа. При смене пароля приложение запрашивает выход со всех устройств. Для восстановления и OAuth разрешите точный URL `https://techenglishdev.vercel.app/account/` в Supabase Redirect URLs. При смене домена обновите также callback в `api/account.js`.
+- До публичного запуска почтовой регистрации настройте собственный SMTP, подтверждение адреса и лимиты в Supabase. Проверьте доставку на внешний адрес, повторный вход и восстановление. Не публикуйте секреты в репозитории.
+- Запустите `node --test tests/account.test.js` для проверки обработчика с имитацией ответов Supabase. Отдельно проверьте реальную почту и GitHub в тестовом аккаунте.
+
 ## Аккаунты и база данных
 
 1. Создайте проект Supabase и включите вход по email в настройках Authentication.
@@ -49,6 +73,7 @@ python3 -m http.server 8000 --directory public
 
 | Переменная | Где используется |
 | --- | --- |
+| `AUTH_EMAIL_READY` | После проверки SMTP и доставки писем установите `true` в Production и опубликуйте заново. До этого интерфейс предлагает GitHub для создания аккаунта и сохраняет вход по почте для действующих пользователей. |
 | `SUPABASE_URL` | Адрес проекта Supabase для регистрации, входа и сохранения данных. |
 | `SUPABASE_ANON_KEY` | Ключ Supabase типа anon JWT. Сервер передаёт токен вошедшего пользователя при работе с его данными. |
 | `MENTOR_API_KEY` | Серверный ключ OpenRouter. |
@@ -111,7 +136,7 @@ Byte — оригинальный анимированный персонаж, �
 
 ### Поддержка от Byte
 
-Byte показывает короткие английские реплики с русским переводом в обзоре, Developer Universe, уроках, практических режимах и чате наставника. Приветствие зависит от существующей истории учебной активности: первый визит, возвращение после перерыва, занятие сегодня или завершение всех релизов. Реплики меняются по дате и номеру задания, без внешних запросов. При ошибке Byte предлагает разобрать правило, при непроверенном свободном ответе — сравнить с образцом, а после занятия — отмечает усилие или подтверждённый результат. Кнопка «5 вопросов» запускает существующую разминку. Пропуски не вызывают обвинений, потери XP или новых штрафов; дополнительные занятия остаются добровольными. Новые данные о пользователе не собираются.
+Byte показывает короткие английские реплики в обзоре, Developer Universe, уроках, практических режимах и чате наставника. Приветствие зависит от существующей истории учебной активности: первый визит, возвращение после перерыва, занятие сегодня или завершение всех релизов. Реплики меняются по дате и номеру задания, без внешних запросов. При ошибке Byte предлагает разобрать правило, при непроверенном свободном ответе — сравнить с образцом, а после занятия — отмечает усилие или подтверждённый результат. Кнопка «5 questions» запускает существующую разминку. Пропуски не вызывают обвинений, потери XP или новых штрафов; дополнительные занятия остаются добровольными. Новые данные о пользователе не собираются.
 
 ## Вход через GitHub
 
