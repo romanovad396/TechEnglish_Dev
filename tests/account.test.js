@@ -70,3 +70,35 @@ test('public signup options depend on provider configuration and verified email 
  assert.equal(enabled.payload.emailReady,true);
  delete process.env.AUTH_EMAIL_READY;
 });
+
+test('signup reports SMTP outages without leaking provider details',async()=>{
+ const r=await invoke({action:'register',email,password,firstName:'A'},'',[[{error_code:'unexpected_failure',msg:'525 Unauthorized IP address'},500]]);
+ assert.equal(r.statusCode,503);assert.equal(r.payload.code,'email_delivery');
+ assert.doesNotMatch(JSON.stringify(r.payload),/525|Unauthorized IP/);
+ assert.match(r.calls[0].url,/signup\?redirect_to=/);
+ assert.equal(r.cookies,undefined);
+});
+test('login handles incorrect credentials and unconfirmed email differently',async()=>{
+ for(const code of ['invalid_credentials','email_not_confirmed']){
+  const r=await invoke({action:'login',email,password},'',[[{error_code:code},400]]);
+  assert.equal(r.statusCode,400);assert.equal(r.payload.code,code);assert.equal(r.cookies,undefined);
+ }
+});
+test('resend accepts only a valid email and reports success generically',async()=>{
+ const invalid=await invoke({action:'resend',email:'bad'});assert.equal(invalid.statusCode,400);assert.equal(invalid.calls.length,0);
+ const sent=await invoke({action:'resend',email},'',[[{}]]);
+ assert.equal(sent.payload.ok,true);assert.match(sent.calls[0].url,/resend\?redirect_to=/);
+ assert.deepEqual(JSON.parse(sent.calls[0].opts.body),{type:'signup',email});
+ const missing=await invoke({action:'resend',email},'',[[{error_code:'user_not_found'},404]]);
+ assert.deepEqual(missing.payload,sent.payload);
+ const limited=await invoke({action:'resend',email},'',[[{error_code:'over_email_send_rate_limit'},429]]);
+ assert.equal(limited.statusCode,429);
+ const failed=await invoke({action:'resend',email},'',[[{msg:'SMTP failure'},500]]);
+ assert.equal(failed.statusCode,503);assert.equal(failed.payload.code,'email_delivery');
+});
+test('successful signup waits for confirmation without setting a session',async()=>{
+ const r=await invoke({action:'register',email,password,firstName:'A'},'',[[{id:'pending'}]]);
+ assert.deepEqual(r.payload,{signedIn:false});assert.equal(r.cookies,undefined);
+ const duplicate=await invoke({action:'register',email,password,firstName:'A'},'',[[{error_code:'user_already_exists'},422]]);
+ assert.deepEqual(duplicate.payload,r.payload);
+});

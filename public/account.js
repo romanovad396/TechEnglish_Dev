@@ -6,6 +6,48 @@ const lesson=location.hash.match(/^#lesson\/(?:[0-9]|[1-3][0-9]|4[0-7])$/)?.[0]|
 const home='/study/'+lesson;
 $('#guest').href='/study/?guest=1'+lesson;
 let code='',mode='login',working=false,github=false,emailReady=false,allowSignup=false;
+const messages={
+ "Enter your first name.": "Введи имя.",
+ "Choose a longer passphrase with at least 15 characters.": "Выбери пароль длиной не менее 15 символов.",
+ "Please wait…": "Подожди…",
+ "If an account exists, open the reset link in this browser within an hour.": "Если аккаунт существует, открой ссылку для сброса пароля в этом браузере в течение часа.",
+ "Password saved. Sign in with your new password.": "Пароль сохранён. Войди с новым паролем.",
+ "Check your inbox to confirm your email, then sign in.": "Проверь входящие и папку «Спам», подтверди почту и затем войди. Если письмо не пришло, запроси его повторно.",
+ "If confirmation is pending, check your inbox and spam folder.": "Если почта ещё не подтверждена, проверь входящие и папку «Спам».",
+ "Finishing GitHub sign-in…": "Завершаем вход через GitHub…",
+ "Sign-in did not finish. Please try again.": "Не удалось завершить вход. Попробуй ещё раз.",
+ "Confirmation link opened. Please sign in.": "Ссылка подтверждения открыта. Попробуй войти в аккаунт.",
+ "Confirmation email could not be sent. Please try again later.": "Сервис не смог отправить письмо подтверждения. Попробуй зарегистрироваться позже.",
+ "Check your email and password.": "Проверь email и пароль. Если ещё нет аккаунта, зарегистрируйся.",
+ "Check your sign-in details and confirm your email address.": "Проверь данные для входа и подтверди адрес электронной почты.",
+ "Confirm your email address before signing in.": "Подтверди адрес электронной почты перед входом. Если письма нет, запроси его повторно.",
+ "Enter a valid email address.": "Введи корректный адрес электронной почты.",
+ "Use a password with 15 to 128 characters.": "Используй пароль длиной от 15 до 128 символов.",
+ "Enter a first name. Use up to 50 characters per name.": "Введи имя. Максимум 50 символов для имени и фамилии.",
+ "Choose a stronger password.": "Выбери более надёжный пароль.",
+ "Email registration is temporarily unavailable.": "Регистрация по почте временно недоступна.",
+ "Unable to create an account. Check your details and try again.": "Не удалось создать аккаунт. Проверь данные и попробуй ещё раз.",
+ "Unable to send confirmation email. Try again later.": "Не удалось отправить письмо подтверждения. Попробуй позже.",
+ "Too many requests. Try again later.": "Слишком много запросов. Попробуй позже.",
+ "Account service is unavailable.": "Сервис авторизации временно недоступен.",
+ "Service temporarily unavailable.": "Сервис временно недоступен. Попробуй позже.",
+ "Connection interrupted. Please try again.": "Соединение прервано. Попробуй ещё раз.",
+ "Email service unavailable. Try again later.": "Почтовый сервис временно недоступен. Попробуй позже.",
+ "Email delivery to this address is unavailable. Contact the site administrator.": "Не удалось отправить письмо на этот адрес. Обратись к администратору сайта.",
+ "GitHub sign-in failed. Try again in this browser.": "Не удалось войти через GitHub. Попробуй ещё раз в этом браузере.",
+ "Request a new reset link and open it in this browser.": "Запроси новую ссылку для сброса пароля и открой её в этом браузере.",
+ "Password unchanged. Request another link and choose a different password.": "Пароль не изменён. Запроси новую ссылку и выбери другой пароль.",
+ "Progress storage is unavailable.": "Хранилище прогресса временно недоступно.",
+ "Unable to renew session. Try again shortly.": "Не удалось обновить сессию. Попробуй чуть позже.",
+ "Account service unavailable. Try again shortly.": "Сервис авторизации временно недоступен. Попробуй позже.",
+ "Please sign in again.": "Войди ещё раз.",
+ "Please sign in to TechEnglish.": "Войди в TechEnglish."
+};
+function setStatus(message=''){
+ status.dataset.ru=(Object.hasOwn(messages,message)?messages[message]:'')||'Сервис временно недоступен. Попробуй позже.';
+ status.textContent=Object.hasOwn(messages,message)||!message?message:'Service temporarily unavailable.';
+ window.TENav.sync(status);
+}
 function busy(value){
  working=value;
  for(const b of form.querySelectorAll('button'))b.disabled=value;
@@ -13,23 +55,24 @@ function busy(value){
 }
 function show(next){
  mode=next;
- const register=mode==='register',recover=mode==='recover',reset=mode==='reset';
- submit.textContent={login:'Sign in',register:'Create account',recover:'Send reset link',reset:'Save password'}[mode];
+ const register=mode==='register',recover=mode==='recover',resend=mode==='resend',reset=mode==='reset';
+ submit.textContent={login:'Sign in',register:'Create account',recover:'Send reset link',resend:'Resend confirmation',reset:'Save password'}[mode];
  switcher.textContent=mode==='login'?'Create account':'Sign in';
  $('#registration').hidden=!register;
  firstName.disabled=lastName.disabled=!register;
  firstName.required=register;
- $('#passwordRow').hidden=password.disabled=recover;
+ $('#passwordRow').hidden=password.disabled=recover||resend;
  $('#emailRow').hidden=email.disabled=reset;
  $('#forgot').hidden=mode!=='login'||!emailReady;
+ $('#resend').hidden=mode!=='login'||!emailReady;
  switcher.hidden=mode==='login'&&(!emailReady||!allowSignup);
  $('#mailNotice').hidden=mode!=='login'||emailReady||!github||!allowSignup;
- $('#oauth').hidden=!github||recover||reset;
+ $('#oauth').hidden=!github||recover||resend||reset;
  $('#hint').hidden=!(register||reset);
  password.autocomplete=mode==='login'?'current-password':'new-password';
  password.value='';password.type='password';
  $('#reveal').textContent='Show';
- status.textContent='';
+ setStatus();
  window.TENav.sync(form);
 }
 function enter(){
@@ -40,6 +83,7 @@ function enter(){
 }
 switcher.onclick=()=>{show(mode==='login'?'register':'login');(mode==='register'?firstName:email).focus();};
 $('#forgot').onclick=()=>{show('recover');email.focus();};
+$('#resend').onclick=()=>{show('resend');email.focus();};
 $('#reveal').onclick=()=>{
  const reveal=password.type==='password';
  password.type=reveal?'text':'password';$('#reveal').textContent=reveal?'Hide':'Show';
@@ -51,41 +95,43 @@ $('#github').onclick=async()=>{
   const reply=await request({action:'github'});
   try{sessionStorage.setItem('te-return',lesson);}catch{}
   location.assign(reply.url);
- }catch(e){status.textContent=e.message;busy(false);}
+ }catch(e){setStatus(e.message);busy(false);}
 };
 form.onsubmit=async e=>{
  e.preventDefault();
  if(working)return;
  const action=mode;
- if(action==='register'&&!firstName.value.trim()){status.textContent='Enter your first name.';firstName.focus();return;}
+ if(action==='register'&&!firstName.value.trim()){setStatus('Enter your first name.');firstName.focus();return;}
  if(['register','reset'].includes(action)&&(Array.from(password.value).length<15||!password.value.trim())){
-  status.textContent='Choose a longer passphrase with at least 15 characters.';password.focus();return;
+  setStatus('Choose a longer passphrase with at least 15 characters.');password.focus();return;
  }
  const payload={action};
  if(!email.disabled)payload.email=email.value.trim();
  if(!password.disabled)payload.password=password.value;
  if(action==='register')Object.assign(payload,{firstName:firstName.value.trim(),lastName:lastName.value.trim()});
  if(action==='reset')payload.code=code;
- busy(true);status.textContent='Please wait…';
+ busy(true);setStatus('Please wait…');
  try{
   const reply=await request(payload);
   if(reply.signedIn)return enter();
   show('login');
-  status.textContent=action==='recover'?'If an account exists, open the reset link in this browser within an hour.':
-   action==='reset'?'Password saved. Sign in with your new password.':'Check your inbox to confirm your email, then sign in.';
- }catch(error){status.textContent=error.message;}
+  setStatus(action==='recover'?'If an account exists, open the reset link in this browser within an hour.':
+   action==='reset'?'Password saved. Sign in with your new password.':action==='resend'?'If confirmation is pending, check your inbox and spam folder.':'Check your inbox to confirm your email, then sign in.');
+ }catch(error){setStatus(error.message);}
  finally{busy(false);}
 };
 async function init(){
  const params=new URLSearchParams(location.search);
  code=params.get('code');
- const error=params.has('error')||new URLSearchParams(location.hash.slice(1)).has('error');
+ const fragment=new URLSearchParams(location.hash.slice(1));
+ const error=params.has('error')||fragment.has('error');
+ const confirmed=fragment.get('type')==='signup'&&fragment.has('access_token');
  if(code||error||location.hash.includes('access_token='))history.replaceState(null,'','/account/');
  busy(true);
  try{
   if(code&&!error){
    if((await request({action:'callbackType'})).reset){show('reset');password.focus();return;}
-   status.textContent='Finishing GitHub sign-in…';
+   setStatus('Finishing GitHub sign-in…');
    const reply=await request({action:'githubCallback',code});
    if(reply.signedIn){
     let target='';
@@ -94,9 +140,10 @@ async function init(){
     return enter();
    }
   }
-  if(error)status.textContent='Sign-in did not finish. Please try again.';
+  if(error)setStatus('Sign-in did not finish. Please try again.');
+  else if(confirmed)setStatus('Confirmation link opened. Please sign in.');
   await request({action:'session'});return location.replace(home);
- }catch(e){if(e.status!==401)status.textContent=e.message;}
+ }catch(e){if(e.status!==401)setStatus(e.message);}
  finally{busy(false);}
 }
 show('login');
@@ -106,6 +153,7 @@ request({action:'githubStatus'}).then(result=>{
  emailReady=result.emailReady;allowSignup=result.allowSignup;
  if(mode==='login'){
   $('#forgot').hidden=!emailReady;
+  $('#resend').hidden=!emailReady;
   switcher.hidden=!emailReady||!allowSignup;
   $('#mailNotice').hidden=emailReady||!github||!allowSignup;
  }

@@ -11,7 +11,7 @@ const challenge=secret=>createHash('sha256').update(secret).digest('base64url');
 const validPassword=p=>typeof p==='string'&&Array.from(p).length>=15&&p.length<=128&&p.trim().length>0;
 export default async function handler(req,res){
   res.setHeader('Cache-Control','private, no-store');
-  const fail=(n,message)=>res.status(n).json({message});
+  const fail=(n,message,code)=>res.status(n).json(code?{message,code}:{message});
   if(req.method!=='POST')return fail(405,'POST required.');
   if(req.headers.origin!=='https://'+req.headers.host)return fail(403,'Invalid origin.');
   if(!/^application\/json(?:;|$)/i.test(req.headers['content-type']||''))return fail(415,'JSON required.');
@@ -70,8 +70,37 @@ export default async function handler(req,res){
       res.setHeader('Set-Cookie',[verifierCookie(''),...authCookies(auth)]);
       return res.json({signedIn:true});
     }
-    if(['register','login','recover'].includes(action)&&
+    if(['register','login','recover','resend'].includes(action)&&
       (typeof email!=='string'||email.length>254||!/^\S+@[^@\s]+\.[^@\s]+$/.test(email)))return fail(400,'Enter a valid email address.');
+    // Do not return provider diagnostics or reveal whether an email is registered.
+    const authFailure=async(r,kind)=>{
+      const payload=await r.json().catch(()=>({}));
+      const code=payload.error_code||payload.code;
+      if(r.status===429||['over_email_send_rate_limit','over_request_rate_limit'].includes(code))
+        return fail(429,'Too many requests. Try again later.','rate_limited');
+      if(code==='email_address_not_authorized'||(kind!=='login'&&r.status>=500))
+        return fail(503,'Confirmation email could not be sent. Please try again later.','email_delivery');
+      if(r.status>=500)return fail(503,'Account service is unavailable.','unavailable');
+      if(code==='email_not_confirmed'&&kind==='login')
+        return fail(400,'Confirm your email address before signing in.','email_not_confirmed');
+      if(code==='weak_password')return fail(400,'Choose a stronger password.','weak_password');
+      if(['signup_disabled','email_provider_disabled'].includes(code))
+        return fail(503,'Email registration is temporarily unavailable.','signup_unavailable');
+      if(kind==='register'&&['user_already_exists','email_exists'].includes(code))
+        return res.json({signedIn:false});
+      if(kind==='resend'&&['user_not_found','email_exists','user_already_exists'].includes(code))
+        return res.json({ok:true});
+      if(code==='email_address_invalid')
+        return fail(400,'Enter a valid email address.','invalid_email');
+      return fail(400,kind==='login'?'Check your email and password.':kind==='resend'?'Unable to send confirmation email. Try again later.':'Unable to create an account. Check your details and try again.',
+        kind==='login'?'invalid_credentials':kind==='resend'?'email_delivery':'registration_failed');
+    };
+    if(action==='resend'){
+      const r=await request('/auth/v1/resend?redirect_to='+encodeURIComponent(callback),{method:'POST',body:JSON.stringify({type:'signup',email})});
+      if(r.status===404)return res.json({ok:true});
+      if(!r.ok)return authFailure(r,'resend');
+      return res.json({ok:true});
+    }
     if(action==='recover'){
       const secret=randomBytes(48).toString('base64url');
       const r=await request('/auth/v1/recover?redirect_to='+encodeURIComponent(callback),{method:'POST',
@@ -107,13 +136,8 @@ export default async function handler(req,res){
           return fail(400,'Enter a first name. Use up to 50 characters per name.');
         credentials.data={te_first:firstName.trim(),te_last:lastName.trim()};
       }
-      const r=await request(action==='login'?'/auth/v1/token?grant_type=password':'/auth/v1/signup',{method:'POST',body:JSON.stringify(credentials)});
-      if(!r.ok){
-        const {error_code,code}=await r.json().catch(()=>({}));
-        if(error_code==='email_address_not_authorized'||code==='email_address_not_authorized')return fail(503,'Email delivery to this address is unavailable. Contact the site administrator.');
-        if(r.status===429)return fail(429,'Too many requests. Try again later.');
-        return fail(400,'Check your sign-in details and confirm your email address.');
-      }
+      const r=await request(action==='login'?'/auth/v1/token?grant_type=password':'/auth/v1/signup?redirect_to='+encodeURIComponent(callback),{method:'POST',body:JSON.stringify(credentials)});
+      if(!r.ok)return authFailure(r,action);
       const auth=await r.json();
       if(auth.access_token)res.setHeader('Set-Cookie',authCookies(auth));
       return res.json({signedIn:Boolean(auth.access_token)});
