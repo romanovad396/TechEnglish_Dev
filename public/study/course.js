@@ -277,7 +277,7 @@ const btn=(name,label,style='')=>'<button type="button" class="ce-btn '+style+'"
 function shell(title,sub,html){
  window.Voice?.stop();
  if(!modal){returnedFocus=document.activeElement;modal=document.createElement('dialog');modal.className='ce-dialog';modal.setAttribute('aria-labelledby','ce-title');document.body.appendChild(modal);modal.addEventListener('close',()=>{modal.remove();modal=null;run=null;returnedFocus?.focus?.()});modal.addEventListener('click',click);modal.addEventListener('submit',e=>{e.preventDefault();check()});modal.addEventListener('change',filterChange);modal.showModal();}
- modal.innerHTML='<div class="ce-top"><span class="ce-kicker">'+esc(sub)+'</span>'+btn('close','×','ce-close')+'</div><h2 id="ce-title" tabindex="-1">'+esc(title)+'</h2>'+html;
+ modal.innerHTML='<div class="ce-top"><span class="ce-kicker">'+esc(sub)+'</span>'+(window.Voice?.quick()||'')+btn('close','×','ce-close')+'</div><h2 id="ce-title" tabindex="-1">'+esc(title)+'</h2>'+html;
  modal.querySelector('.ce-close').setAttribute('aria-label','Close');
  modal.scrollTop=0;modal.querySelector('h2').focus({preventScroll:true});
 }

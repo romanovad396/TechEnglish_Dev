@@ -107,3 +107,32 @@ test('sound check pairs each written word with its own clip and offers the four 
   if(t.audio.startsWith('w'))assert.equal(win.WorkCases[Number(t.audio.slice(1))].term,t.script);
  }
 });
+
+test('exercise mute stops Byte, persists and leaves the narrator playing',()=>{
+ const events={},action={},button={dataset:{},querySelector:()=>action,classList:{contains:k=>k==='byte-sound'}};
+ const doc={addEventListener:(k,fn)=>events[k]=fn,querySelectorAll:()=>[button]};
+ const w={addEventListener(){}};
+ let saved='{"enabled":true}',clip;
+ class Audio{
+  constructor(){clip=this}
+  play(){return Promise.resolve()}
+  pause(){this.paused=true}
+ }
+ const loadVoice=new Function('window','document','Audio','localStorage',fs.readFileSync(path.join(root,'voice.js'),'utf8'));
+ const reload=()=>loadVoice(w,doc,Audio,{getItem:()=>saved,setItem:(_,v)=>saved=v});
+ const toggle=()=>events.click({target:{closest:s=>s==='[data-voice-toggle]'?button:null}});
+ reload();
+ w.Voice.say(2);
+ toggle();
+ assert.ok(clip.paused);
+ assert.equal(action.textContent,'Unmute Byte');
+ reload();
+ assert.match(w.Voice.quick(),/Unmute Byte/);
+ w.Voice.play('w12','sprint');
+ const narrator=clip;
+ toggle();
+ toggle();
+ w.Voice.say(1);
+ assert.equal(clip,narrator);
+ assert.ok(!narrator.paused);
+});

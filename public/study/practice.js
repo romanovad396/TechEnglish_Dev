@@ -216,7 +216,7 @@
   function render(focusTarget){
     const {items,title,icon,label}=modes[mode], done=itemIndex===items.length;
     const item=items[itemIndex], correct=results[itemIndex]?.correct;
-    const header='<div class="px-top"><span class="px-identity"><b>'+esc(icon)+'</b>'+esc(title)+'</span><button type="button" class="px-close" data-act="close" aria-label="Close practice">×</button></div>';
+    const header='<div class="px-top"><span class="px-identity"><b>'+esc(icon)+'</b>'+esc(title)+'</span>'+(window.Voice?.quick()||'')+'<button type="button" class="px-close" data-act="close" aria-label="Close practice">×</button></div>';
     let body='';
     if(done){
       const feedback=mode==='interview'?'You have prepared your interview answers. Open any answer to compare it with an example.':'Correct answers · '+results.filter(x=>x.correct).length+' of '+items.length+'.';

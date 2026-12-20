@@ -77,7 +77,7 @@ function shuffleOptions(q){
  return order;
 }
 function shell(title,body,mood='ready'){
- dialog.innerHTML='<header class="byte-dialog-head">'+robot(model().rank,mood)+'<div><span class="byte-kicker">'+(run.mode==='bug'?'BUG HUNT':'BOSS BATTLE')+' / '+esc(run.level)+'</span><h2 id="byte-dialog-title" tabindex="-1">'+esc(title)+'</h2></div><button type="button" class="byte-close" data-byte="close" aria-label="Close mission">×</button></header>'+body;
+ dialog.innerHTML='<header class="byte-dialog-head">'+robot(model().rank,mood)+'<div><span class="byte-kicker">'+(run.mode==='bug'?'BUG HUNT':'BOSS BATTLE')+' / '+esc(run.level)+'</span><h2 id="byte-dialog-title" tabindex="-1">'+esc(title)+'</h2></div><button type="button" class="byte-close" data-byte="close" aria-label="Close mission">×</button></header>'+(window.Voice?.quick()||'')+body;
  if(run.result)dialog.querySelector('.byte-dialog-head .byte-robot').style.display='none';
  if(run.result)dialog.querySelector('.byte-dialog-head').style.gridTemplateColumns='minmax(0,1fr) 36px';
  dialog.querySelector('h2').focus();

@@ -1,5 +1,5 @@
 const tasks=[...document.querySelectorAll('article[data-answer]')];
-tasks[0]?.insertAdjacentHTML('beforebegin',window.Voice.toggle());
+tasks[0]?.insertAdjacentHTML('beforebegin','<div class="demo-voice-bar">'+window.Voice.button()+window.Voice.quick()+'</div>');
 document.addEventListener('click',event=>{
  const button=event.target.closest('article button');if(!button)return;
  const task=button.closest('article'),ok=button.textContent===task.dataset.answer;

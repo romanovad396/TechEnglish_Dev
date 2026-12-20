@@ -38,7 +38,13 @@
   let saved=true;
   try{(storeRef||localStorage).setItem(prefKey,JSON.stringify(settings))}catch{saved=false}
   document.querySelectorAll('[data-voice-toggle]').forEach(b=>{
-   b.textContent=label();b.setAttribute('aria-pressed',String(settings.enabled));
+   const action=b.querySelector('.voice-action');
+   if(action){
+    action.textContent=quickLabel();
+    b.dataset.speaking=String(settings.enabled);
+   }else{
+    b.textContent=label();b.setAttribute('aria-pressed',String(settings.enabled));
+   }
   });
   return saved;
  }
@@ -53,7 +59,7 @@
  function playClip(pack,key,text,{rate=1,start,progress,done,error}={},allowReader=false){
   stop();
   const audio=new Audio();
-  const item=current={audio,done};
+  const item=current={audio,done,byte:key.startsWith('byte')};
   const guard=f=>(...args)=>{if(current===item)f?.(...args)};
   const fail=guard(()=>{stop();error?.()});
   const fallback=guard(()=>{
@@ -90,6 +96,12 @@
    error:()=>{const msg=root?.querySelector('[data-byte-line]');if(msg)msg.textContent=lines[i]+' · Audio unavailable.'}
   });
  }
+ // Task controls stay outside the answer form so grading never disables them.
+ const quickLabel=()=>read().enabled?'Mute Byte':'Unmute Byte';
+ const quick=()=>`<button type="button" data-voice-toggle class="byte-sound" data-speaking="${read().enabled}">
+  <svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+   <path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="sound-on" d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/><path class="sound-off" d="m16 9 6 6m0-6-6 6"/>
+  </svg><span data-nav class="voice-action">${quickLabel()}</span></button>`;
  const label=()=>read().enabled?'Mute Byte':'Enable voice';
  const button=(style='softbtn wl-btn')=>`<button type="button" data-voice-open aria-haspopup="dialog" class="${style} voice-open"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M2 8v4m4-8v12m4-15v18m4-14v10m4-7v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span data-nav>Voices</span></button>`;
  const toggle=()=>button()+'<button type="button" data-nav data-voice-toggle aria-pressed="'+read().enabled+'" class="softbtn wl-btn">'+label()+'</button>';
@@ -161,8 +173,10 @@
   const b=e.target.closest('[data-voice-toggle]');
   if(!b)return;
   const prefs=read();
-  stop();update({...prefs,enabled:!prefs.enabled});
-  if(read().enabled){
+  if(current?.byte)stop();
+  update({...prefs,enabled:!prefs.enabled});
+  // Never interrupt a narrator, or start a greeting inside an exercise.
+  if(read().enabled&&!current&&!b.classList.contains('byte-sound')){
    const card=b.closest('.ear-card');
    say(card?(card.querySelector('.ear-order')?10:11):0,b.closest('section,dialog,.byte-hero')||document);
   }
@@ -170,5 +184,5 @@
  window.addEventListener('pagehide',stop);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
  document.addEventListener('close',stop,true);
- window.Voice={play,stop,say,lines,toggle,button,open};
+ window.Voice={play,stop,say,lines,toggle,button,open,quick};
 })();

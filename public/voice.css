@@ -64,3 +64,41 @@
  .ear .ear-card .wl-top small{order:4}
  .ear .ear-card .wl-top .voice-open{margin-left:0}
 }
+
+/* Keep Byte controls in reach while the next button or feedback has focus. */
+button.byte-sound{
+ display:inline-flex;align-items:center;justify-content:center;gap:7px;
+ min-height:44px;max-width:100%;margin:0;padding:7px 12px;
+ background:#26223d;color:#e4dcff;border:1px solid #72619d;border-radius:12px;
+ font:650 14px/1.25 system-ui,sans-serif;text-align:center;cursor:pointer
+}
+.light button.byte-sound{background:#f0ebff;color:#3d2d72;border-color:#9d8cc8}
+button.byte-sound svg{flex:none}
+.byte-sound[data-speaking=false] .sound-on,.byte-sound[data-speaking=true] .sound-off{display:none}
+button.byte-sound:hover{border-color:currentColor}
+button.byte-sound:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.ce-dialog .ce-top,.px-dialog .px-top,.wl .case-bar,.demo-voice-bar{
+ position:sticky;top:0;z-index:3;gap:8px;flex-wrap:wrap
+}
+.ce-dialog .ce-top{background:var(--panel);padding:5px 0;top:-1px;box-shadow:0 -36px var(--panel)}
+.ce-dialog .ce-kicker,.px-dialog .px-identity{flex:1;min-width:8ch;overflow-wrap:anywhere}
+.ce-dialog .ce-close,.px-dialog .px-close{flex:none}
+.ce-dialog,.px-dialog{scroll-padding-top:84px}
+.px-dialog .px-top{background:var(--px-bg)}
+.byte-dialog>button.byte-sound{display:flex;position:sticky;top:0;z-index:2;margin:10px 0 10px auto}
+.wl .case-bar,.demo-voice-bar{background:#141c30f7;border-radius:15px;padding:8px;margin-bottom:12px}
+.light .case-bar,.light .demo-voice-bar{background:#f9fafffa}
+.wl-run,body[data-sky=demo] article{scroll-margin-top:80px}
+.demo-voice-bar{display:flex;align-items:center;justify-content:space-between}
+.demo-voice-bar button{margin:0;min-height:44px;font-size:14px}
+@media(max-width:520px){
+ button.byte-sound{font-size:13px;padding:6px 9px}
+ .ce-dialog .ce-top,.px-dialog .px-top{display:grid;grid-template-columns:minmax(0,1fr) auto}
+ .ce-dialog .ce-top .byte-sound,.px-dialog .px-top .byte-sound{grid-column:1/-1;grid-row:2;justify-self:start}
+ .ce-dialog,.px-dialog{scroll-padding-top:112px}
+ .wl .case-bar{padding:5px;gap:5px}
+ .wl .case-bar>*{flex:1;min-width:0}
+ .wl .case-bar a.wl-btn{font-size:13px;text-align:center;padding:6px}
+ .demo-voice-bar .voice-open{padding:7px}
+ .demo-voice-bar .byte-sound{flex:1}
+}
