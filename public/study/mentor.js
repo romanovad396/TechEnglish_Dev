@@ -184,7 +184,7 @@
     if(state.busy||loading)return;
     if(state.mode!=='cloud'){
       if(Date.now()<retryCloudAt){cloudNotice();return;}
-      if(!window.confirm(russian()?'Включить облачный ИИ до перезагрузки? Вопросы, контекст урока и ответы для проверки отправляются через OpenRouter и при необходимости Groq. Не вводи личные данные, пароли и закрытый код.':'Enable cloud AI until reload? Questions, lesson context and answers for grading will be sent through OpenRouter and may go to Groq if needed. Do not enter personal data, passwords or private code.'))return;
+      if(!window.confirm(russian()?'Включить облачный ИИ до перезагрузки? Вопросы, контекст урока и ответы для проверки отправляются в Cloudflare (Gemma 4) и при необходимости Groq. Не вводи личные данные, пароли и закрытый код.':'Enable cloud AI until reload? Questions, lesson context and answers for grading will be sent to Cloudflare (Gemma 4) and may go to Groq if needed. Do not enter personal data, passwords or private code.'))return;
       stopModel();state.exercise=null;cloudStart=state.history.length;
     }
     state.mode=state.mode==='cloud'?'local':'cloud';updateMode();
@@ -192,7 +192,7 @@
   }
   async function infer(text,signal,info={}){
     if(state.mode==='cloud'){
-      const reply=await window.accountRequest({action:'mentor',prompt:text,allowGroq:true},signal);
+      const reply=await window.accountRequest({action:'mentor',prompt:text,allowCloudflare:true,allowGroq:true},signal);
       info.provider=reply.provider;return reply.text;
     }
     let prompt=text;
@@ -312,7 +312,7 @@
           if(!raw?.trim())throw Error('empty');
           reply={text:raw};
         }else{
-          const raw=await infer('Return only JSON with two string fields: text (your answer in English) and translation (an accurate Russian translation of the entire answer). Use one short original IT example.\nLesson context:\n'+guide+state.context.slice(0,1600)+'\nConversation:\n'+history.slice(-9600),signal,info);
+          const raw=await infer('Return only JSON with two string fields: text (your answer in English) and translation (an accurate Russian translation of the entire answer). Use one short original IT example.\nLesson context:\n'+guide+state.context.slice(0,1200)+'\nConversation:\n'+history.slice(-4000),signal,info);
           const parsed=JSON.parse(raw.match(/\{[\s\S]*\}/)?.[0]||'');
           if(typeof parsed.text!=='string'||!parsed.text.trim())throw Error('empty');
           reply={text:parsed.text,translation:parsed.translation};

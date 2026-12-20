@@ -43,7 +43,7 @@ function setup(handler){
 test('free provider 429 falls back to the bilingual guide and waits before another request',async()=>{
  const ui=setup(n=>{
   if(n===1)throw Object.assign(new Error('Rate limited'),{status:429,code:'mentor_provider_rate_limit',retryAfter:90});
-  return {provider:'OpenRouter',text:JSON.stringify({text:'Use an before a vowel sound.',translation:'Используй an перед гласным звуком.'})};
+  return {provider:'Cloudflare · Gemma 4',text:JSON.stringify({text:'Use an before a vowel sound.',translation:'Используй an перед гласным звуком.'})};
  });
  ui.$('.tm-cloud').onclick();
  assert.equal(ui.$('.tm-mode').textContent,'Облачный ИИ');
@@ -62,8 +62,9 @@ test('free provider 429 falls back to the bilingual guide and waits before anoth
  ui.$('.tm-cloud').onclick();
  await ui.send('Explain articles with API.');
  assert.equal(ui.calls.length,2);
+ assert.equal(ui.calls[1].allowCloudflare,true);
  assert.doesNotMatch(ui.calls[1].prompt,/I fixed the login bug yesterday/);
- assert.match(ui.answers()[1].textContent,/OpenRouter/);
+ assert.match(ui.answers()[1].textContent,/Cloudflare · Gemma 4/);
  assert.match(ui.answers()[1].textContent,/Use an before a vowel sound/);
 });
 test('grading safely returns unverified when the cloud is rate limited',async()=>{

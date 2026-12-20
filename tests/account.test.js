@@ -103,15 +103,18 @@ test('successful signup waits for confirmation without setting a session',async(
  assert.deepEqual(duplicate.payload,r.payload);
 });
 
-const mentorBody={action:'mentor',prompt:'Explain the present perfect.',accountId:'a'};
+const mentorBody={action:'mentor',prompt:'Explain the present perfect.',accountId:'a',allowCloudflare:true};
 const mentorCookie='__Host-te_session=example';
+const envNames=['CLOUDFLARE_ACCOUNT_ID','CLOUDFLARE_API_TOKEN','MENTOR_API_KEY','GROQ_API_KEY'];
 async function mentorEnv(fn,withBackup=false){
- const before=[process.env.MENTOR_API_KEY,process.env.GROQ_API_KEY];
- process.env.MENTOR_API_KEY='test-key';
+ const before=envNames.map(name=>process.env[name]);
+ process.env.CLOUDFLARE_ACCOUNT_ID='a'.repeat(32);
+ process.env.CLOUDFLARE_API_TOKEN='test-key';
+ process.env.MENTOR_API_KEY='retired-key';
  if(withBackup)process.env.GROQ_API_KEY='backup-key';
  else delete process.env.GROQ_API_KEY;
  try{return await fn();}finally{
-  for(const [i,name] of ['MENTOR_API_KEY','GROQ_API_KEY'].entries()){
+  for(const [i,name] of envNames.entries()){
    if(before[i]===undefined)delete process.env[name];else process.env[name]=before[i];
   }
  }
@@ -122,7 +125,11 @@ test('upstream free AI limit is distinct from user quota and is not retried',asy
  assert.equal(response.payload.retryAfter,120);assert.equal(response.calls.length,3);
  assert.doesNotMatch(JSON.stringify(response.payload),/provider-specific details/);
  const request=JSON.parse(response.calls[2].opts.body);
- assert.equal(request.model,'openrouter/free');assert.equal(request.provider.data_collection,'deny');
+ assert.equal(request.model,'@cf/google/gemma-4-26b-a4b-it');
+ assert.equal(request.chat_template_kwargs.enable_thinking,false);
+ assert.equal(request.max_completion_tokens,700);assert.equal(request.store,false);
+ assert.equal(response.calls[2].url,'https://api.cloudflare.com/client/v4/accounts/'+('a'.repeat(32))+'/ai/v1/chat/completions');
+ assert.equal(response.calls[2].opts.headers.Authorization,'Bearer test-key');
 }));
 test('user limit stops before contacting an AI provider',async()=>mentorEnv(async()=>{
  const response=await invoke(mentorBody,mentorCookie,[[{id:'a'}],[false]]);
@@ -131,7 +138,7 @@ test('user limit stops before contacting an AI provider',async()=>mentorEnv(asyn
 test('consented reserve can answer when the free primary returns 429',async()=>mentorEnv(async()=>{
  const response=await invoke({...mentorBody,allowGroq:true},mentorCookie,[[{id:'a'}],[true],[{},429],[{choices:[{message:{content:'Use have plus a past participle.'}}]}]]);
  assert.equal(response.payload.provider,'Groq');assert.match(response.calls[3].url,/api\.groq\.com/);
- assert.equal(JSON.parse(response.calls[2].opts.body).model,'openrouter/free');
+ assert.equal(JSON.parse(response.calls[2].opts.body).model,'@cf/google/gemma-4-26b-a4b-it');
  assert.equal(JSON.parse(response.calls[3].opts.body).model,'openai/gpt-oss-20b');
 },true));
 test('no Groq call without explicit cloud reserve consent',async()=>mentorEnv(async()=>{
@@ -139,3 +146,39 @@ test('no Groq call without explicit cloud reserve consent',async()=>mentorEnv(as
  assert.equal(response.payload.code,'mentor_provider_rate_limit');assert.equal(response.calls.length,3);
  assert.equal(response.payload.retryAfter,60);
 },true));
+
+test('Cloudflare handles a bilingual structured mentor answer',async()=>mentorEnv(async()=>{
+ const reply=JSON.stringify({text:'I have fixed the bug.',translation:'Я исправил ошибку.'});
+ const response=await invoke({...mentorBody,prompt:'Return only JSON with two string fields: text and translation. Explain Present Perfect.'},mentorCookie,[[{id:'a'}],[true],[{choices:[{message:{content:reply},finish_reason:'stop'}]}]]);
+ assert.equal(response.statusCode,200);assert.equal(response.payload.provider,'Cloudflare · Gemma 4');assert.equal(response.payload.text,reply);
+ const body=JSON.parse(response.calls[2].opts.body);assert.deepEqual(body.response_format,{type:'json_object'});
+ assert(!JSON.stringify(body).includes('retired-key'));assert(!JSON.stringify(body).includes('accountId'));
+}));
+test('Cloudflare grading accepts only structured boolean output',async()=>mentorEnv(async()=>{
+ const body={...mentorBody,prompt:'Return only JSON with boolean correct and string explanation. Judge grammar.'};
+ const valid=await invoke(body,mentorCookie,[[{id:'a'}],[true],[{choices:[{message:{content:'{"correct":true,"explanation":"Correct grammar."}'}}]}]]);
+ assert.equal(valid.statusCode,200);assert.equal(JSON.parse(valid.calls[2].opts.body).max_completion_tokens,300);
+ const invalid=await invoke(body,mentorCookie,[[{id:'a'}],[true],[{choices:[{message:{content:'{"correct":"yes","explanation":"Correct."}'}}]}]]);
+ assert.equal(invalid.statusCode,503);assert.equal(invalid.calls.length,3);
+}));
+test('Cloudflare daily allowance failure waits until the next UTC day',async()=>mentorEnv(async()=>{
+ const response=await invoke(mentorBody,mentorCookie,[[{id:'a'}],[true],[{errors:[{code:3036,message:'daily allocation exhausted'}]},429]]);
+ const reset=new Date();reset.setUTCHours(24,0,0,0);
+ assert.equal(response.statusCode,429);assert.equal(response.payload.code,'mentor_provider_quota');
+ assert(Math.abs(response.payload.retryAfter-Math.ceil((reset.getTime()-Date.now())/1000))<=2);
+ assert.equal(response.calls.length,3);
+}));
+test('legacy clients cannot send student data to Cloudflare without fresh consent',async()=>mentorEnv(async()=>{
+ const {allowCloudflare,...legacy}=mentorBody;
+ const response=await invoke(legacy,mentorCookie,[[{id:'a'}]]);
+ assert.equal(response.statusCode,503);assert.equal(response.payload.code,'mentor_unconfigured');assert.equal(response.calls.length,1);
+}));
+test('missing Cloudflare configuration never uses the retired OpenRouter key',async()=>mentorEnv(async()=>{
+ delete process.env.CLOUDFLARE_API_TOKEN;
+ const response=await invoke(mentorBody,mentorCookie,[[{id:'a'}]]);
+ assert.equal(response.statusCode,503);assert.equal(response.payload.code,'mentor_unconfigured');assert.equal(response.calls.length,1);
+}));
+test('provider failure is not retried with the same Cloudflare key',async()=>mentorEnv(async()=>{
+ const response=await invoke(mentorBody,mentorCookie,[[{id:'a'}],[true],[{},502]]);
+ assert.equal(response.statusCode,503);assert.equal(response.calls.length,3);
+}));
