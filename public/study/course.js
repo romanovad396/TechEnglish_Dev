@@ -365,7 +365,12 @@ function finish(){
  window.Voice?.say(c===r.items.length?8:9,modal);
 }
 function warmup(){
- const pool=shuffle(lessons.filter(l=>l.level===data.level)).slice(0,5);start(pool.map((l,i)=>i%2===0?choice(l):glossary(l)),'warm',pool[0]);
+ const current=lessons.filter(l=>l.level===(levels.includes(data.level)?data.level:'B1'));
+ const weak=shuffle(current).filter(l=>Number(data.errors?.[l.id])>0)
+  .sort((a,b)=>Number(data.errors[b.id])-Number(data.errors[a.id])).slice(0,3);
+ const ids=new Set(weak.map(l=>l.id));
+ const pool=[...weak,...shuffle(current.filter(l=>!ids.has(l.id))).slice(0,5-weak.length)];
+ start(pool.map((l,i)=>i<weak.length||i%2===0?choice(l):glossary(l)),'warm',pool[0]);
 }
 function drill(id){const l=lessons[id];view='rule';shell(l.title,l.level+' · short review','<div class="ce-feedback"><b>Rule</b><p>'+esc(l.hint)+'</p></div><div class="ce-prompt">'+esc(clean(l.one))+'</div>'+btn('quick-'+id,'Practise · 3 tasks','ce-main'));}
 let filterLevel='',filterModule='',reviewCards=[],reviewAt=0;
