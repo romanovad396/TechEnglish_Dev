@@ -107,6 +107,7 @@ function finish(){
  const before=stats().xp;
  const result=E.record(state,{mode:run.mode,level:run.level,answers:run.answers,date:run.date});
  state=result.state;run.result=result;
+ if(!result.passed)window.StudyChip?.complete();
  if(result.passed){window.studyStore.setItem(key,JSON.stringify(state));window.Course.recordGameActivity(run.mode==='bug'?'bug-'+run.pool[0].id:'boss-'+run.level);}
  const msg=result.passed?(run.mode==='bug'?'Bug fixed! Fix saved.':'Boss defeated! Challenge complete.'):'Your XP is safe. Review the example and try again.';
  shell(result.passed?'Mission complete!':'Mission review','<p class="byte-result"><b>'+result.score+'/'+result.total+'</b> correct answers</p><p>'+esc(msg)+'</p>'+finale(result.passed?(result.score===result.total?'win':'pass'):'care',stats().xp-before)+'<div class="byte-actions">'+action('retry','Try again')+'<button type="button" class="limebtn" data-byte="close">Back</button></div>',result.passed?'happy':'thinking');

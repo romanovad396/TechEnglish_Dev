@@ -72,7 +72,7 @@
   audio.ontimeupdate=guard(()=>{if(audio.duration)progress?.(audio.currentTime/audio.duration)});
   audio.onended=guard(stop);
   audio.onerror=fallback;
-  audio.src='/audio/'+pack+'/'+key+'.mp3';
+  audio.src='/audio/'+pack+'/'+key+'.mp3'+(/^w\d+$/.test(key)?'?v=2':'');
   audio.preservesPitch=true;
   audio.defaultPlaybackRate=audio.playbackRate=rate;
   audio.play().catch(fallback);

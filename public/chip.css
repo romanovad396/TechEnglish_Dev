@@ -1,0 +1,37 @@
+.sc-surface,[data-chip]{--sc-ink:#f4f6ff;--sc-soft:#bfc9df;--sc-key:#bcf88a;--sc-trace:#ac99fa;--sc-board:#192133;--sc-well:#2e3b52;--sc-line:#44516b;color:var(--sc-ink);font:500 14px/1.4 system-ui,sans-serif}
+.light :is(.sc-surface,[data-chip]){--sc-ink:#1c2949;--sc-soft:#495a75;--sc-key:#306325;--sc-trace:#6850b2;--sc-board:#f8faff;--sc-well:#e2eafa;--sc-line:#bcc9df}
+button[data-chip]{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:6px 12px 6px 9px;margin:0;flex:none;border-radius:13px;border:1px solid var(--sc-line);background:var(--sc-board);cursor:pointer;color:var(--sc-ink);white-space:nowrap}
+button[data-chip] span{color:var(--sc-soft);font-size:13px;padding-left:8px;border-left:1px solid var(--sc-line)}
+.sc-die{display:block;flex:none;width:28px;height:28px;color:var(--sc-trace)}
+.sc-charged .sc-die,.sc-charged.sc-surface .sc-die{color:var(--sc-key)}
+button[data-chip]:hover,button[data-chip]:focus-visible{border-color:var(--sc-trace)}
+button[data-chip]:focus-visible,.sc-head button:focus-visible{outline:3px solid var(--sc-trace);outline-offset:3px}
+.sc-surface{padding:19px;border:1px solid var(--sc-line);border-radius:18px;background:radial-gradient(ellipse at 95% 0,#9385ff28,transparent 58%),var(--sc-board);min-width:0;box-sizing:border-box}
+.sc-head,.sc-power,.sc-totals,.sc-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sc-head h2{font:700 17px/1.3 system-ui,sans-serif;letter-spacing:-.02em;margin:0;color:var(--sc-ink)}
+.sc-head>span{font:700 13px/1.4 ui-monospace,monospace;color:var(--sc-key)}
+.sc-top{margin:18px 0;justify-content:flex-start;gap:16px}
+.sc-top .sc-die{height:56px;width:56px}
+.sc-top strong{display:block;font-size:clamp(24px,2vw,31px);line-height:1.1;letter-spacing:-.04em}
+.sc-top span,.sc-power span,.sc-totals>div,.sc-week span{color:var(--sc-soft)}
+.sc-cells,.sc-week{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;margin:9px 0 17px}
+.sc-cells i{height:10px;background:linear-gradient(90deg,var(--sc-key) var(--fill),var(--sc-well) var(--fill));border-radius:3px}
+.sc-week{grid-template-columns:repeat(7,minmax(0,1fr));margin-bottom:10px}
+.sc-week span{display:grid;justify-items:center;font-size:11px;gap:4px}
+.sc-week b{display:grid;place-items:center;width:min(100%,30px);aspect-ratio:1;background:var(--sc-well);border-radius:8px;font-size:12px;color:var(--sc-ink)}
+.sc-week .sc-on{background:#bcef87;color:#193201}
+.sc-totals{border-top:1px solid var(--sc-line);padding-top:13px;justify-content:flex-start;gap:16px}
+.sc-totals>div{flex:1;font-size:13px}
+.sc-totals strong{display:block;font-size:18px;color:var(--sc-ink);letter-spacing:-.03em}
+.sc-surface p{margin:14px 0 0;color:var(--sc-soft);font-size:14px;line-height:1.55}
+.sc-surface .sc-state{margin:6px 0 14px;color:var(--sc-trace);font-size:13px;font-weight:650}
+.sc-charged .sc-state{color:var(--sc-key)}
+dialog#chip-info{margin:auto;width:min(380px,94vw);max-height:90dvh;overflow:auto;box-shadow:0 20px 75px #0b0f2844}
+#chip-info::backdrop{background:#060b20a8;backdrop-filter:blur(5px)}
+#chip-info button{background:var(--sc-well);color:var(--sc-ink);border:0;width:42px;height:42px;cursor:pointer;border-radius:12px;padding:0;margin:0;font-size:24px}
+@media(max-width:1060px){.shell .crumb{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.shell .header-right{flex-shrink:0}.sc-surface{padding:15px}}
+@media(max-width:760px){.shell .header-right{gap:6px}.shell header{padding-inline:12px}.shell .crumb{display:none}.shell .header-right i{display:none}.shell .header-right .mono{display:none}.shell .header-right{margin-left:auto}body>header nav{flex-wrap:wrap}body>header nav button[data-chip]{margin-left:auto}button[data-chip]{font-size:13px;gap:6px;padding:5px 8px}button[data-chip] span{font-size:12px;padding-left:6px}.sc-die{width:24px;height:24px}}
+@media(max-width:420px){.shell header{padding-inline:5px}.shell .header-right{gap:4px}button[data-chip]{padding-inline:5px;gap:4px}.shell .header-right .iconbtn,#hamb{width:34px;padding:5px}}
+@media(max-width:355px){.shell button[data-chip] span{display:none}}
+@media(prefers-reduced-motion:no-preference){.sc-pulse .sc-die{animation:sc-charge .8s ease-out}@keyframes sc-charge{35%{transform:scale(1.22) rotate(-8deg);filter:drop-shadow(0 0 6px #a5fa91)}70%{transform:rotate(6deg)}}}
+@media(max-width:1100px){.shell .header-right :is(.live,.mono,i){display:none}}

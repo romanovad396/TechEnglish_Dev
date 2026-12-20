@@ -40,11 +40,11 @@ test('12 modules, each with two bilingual listening sets and distinct dialogue q
  }
 });
 test('all lesson, case, conversation and Byte recordings have independent voice packs',()=>{
- const lessonKeys=new Set(['sample']);
+ const lessonKeys=new Set(['sample','paint','print']);
  for(let i=0;i<24;i++)for(const t of win.Listening.tasks(i,false))lessonKeys.add(t.audio);
  for(let i=0;i<48;i++)lessonKeys.add('g'+i);
  const byteKeys=Array.from({length:12},(_,i)=>'byte'+i);
- assert.equal(lessonKeys.size,169);
+ assert.equal(lessonKeys.size,171);
  const owners=new Map();
  function check(packs,keys){
   for(const name of packs){
@@ -62,7 +62,7 @@ test('all lesson, case, conversation and Byte recordings have independent voice 
  }
  check(['ivy','max','june'],lessonKeys);
  check(['orbit','luna','nova'],byteKeys);
- assert.equal(lessonKeys.size*3+byteKeys.length*3,543);
+ assert.equal(lessonKeys.size*3+byteKeys.length*3,549);
 });
 test('voice preferences are isolated, validated and never substitute a narrator for Byte',()=>{
  const events={};
@@ -96,4 +96,14 @@ test('listening XP only credits improvements and survives a reload',()=>{
  assert.equal(win.Course.recordListening(0,6),5);
  assert.equal(win.Course.stats().xp,30);
  assert.equal(win.Course.stats().completed,0);
+});
+
+test('sound check pairs each written word with its own clip and offers the four contrasting sounds',()=>{
+ const tasks=win.Listening.soundTasks();
+ assert.deepEqual(Object.fromEntries(tasks.map(t=>[t.script,t.audio])),{paint:'paint',print:'print',sprint:'w12',patch:'w8'});
+ for(const t of tasks){
+  assert.equal(t.answers[0],t.script);
+  assert.deepEqual([...t.answers].sort(),['paint','patch','print','sprint']);
+  if(t.audio.startsWith('w'))assert.equal(win.WorkCases[Number(t.audio.slice(1))].term,t.script);
+ }
 });

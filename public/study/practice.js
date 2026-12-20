@@ -250,7 +250,7 @@
         checked=true;save();render('[data-act="next"]');break;
       case 'next':
         if(!checked)return;
-        itemIndex++;checked=false;selected=null;draft='';save();render('[data-act="close"]');panel.children[0].scrollTop=0;break;
+        itemIndex++;if(itemIndex===modes[mode].items.length)window.StudyChip?.complete();checked=false;selected=null;draft='';save();render('[data-act="close"]');panel.children[0].scrollTop=0;break;
     }
   }
   function open(which){

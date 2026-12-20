@@ -149,7 +149,7 @@ for(const w of Object.values(data.words)){
 if(!levels.includes(data.level))data.level='A1';
 window.TENav?.setLevel(data.level);
 function save(){try{window.studyStore.setItem(key,JSON.stringify(data));}catch{}window.dispatchEvent(new CustomEvent('coursechange'));}
-function activity(){const now=day();if(!data.dates.includes(now))data.dates.push(now);}
+function activity(){window.StudyChip?.complete();const now=day();if(!data.dates.includes(now))data.dates.push(now);}
 // Game XP is awarded once per unique mission; repeat practice still records activity.
 function recordGameActivity(reward){
  const valid=typeof reward==='string'&&/^(bug-(A1|A2|B1|B2|C1|C2)-[01]|boss-(A1|A2|B1|B2|C1|C2))$/.test(reward);
@@ -162,9 +162,10 @@ function recordGameActivity(reward){
  activity();save();
 }
 function stats(){
- let streak=0, d=new Date(); if(!data.dates.includes(day(d)))d.setDate(d.getDate()-1);
- while(data.dates.includes(day(d))){streak++;d.setDate(d.getDate()-1);}
- return {xp:data.xp,completed:data.done.length,words:Object.keys(data.words).length,streak,level:data.level,dates:[...data.dates],errors:{...data.errors},goal:data.goal,focus:data.focus,done:[...data.done]};
+ const dates=[...new Set(window.StudyChip?.days(data.dates)||data.dates)];
+ let streak=0, d=new Date(); if(!dates.includes(day(d)))d.setDate(d.getDate()-1);
+ while(dates.includes(day(d))){streak++;d.setDate(d.getDate()-1);}
+ return {xp:data.xp,completed:data.done.length,words:Object.keys(data.words).length,streak,level:data.level,dates,errors:{...data.errors},goal:data.goal,focus:data.focus,done:[...data.done]};
 }
 // Game milestones are derived from existing lesson progress, not a second XP balance.
 function journey(){

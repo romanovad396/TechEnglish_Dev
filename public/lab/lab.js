@@ -150,6 +150,7 @@
   const score=number(marks);
   progress[c.id]={marks:'',done:true,best:Math.max(s.best||0,score)};
   save();
+  if(!window.Course)window.StudyChip?.complete();
   const xp=window.Course?.recordCase(c.id,score)||0;
   const review=steps.filter((_,i)=>marks[i]==='0');
   host.innerHTML=head('cases')+'<section class="wl-box"><h2>'+esc(c.title)+'</h2>'+

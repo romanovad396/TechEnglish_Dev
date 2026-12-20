@@ -58,3 +58,6 @@
  .ear .ear-intro .wl-actions:last-child{margin-bottom:0}
 }
 @media(max-width:365px){.ear .ear-deck .wl-btn{white-space:normal}.ear-art{width:18%}}
+.ear .ear-sounds{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:14px 22px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.ear .ear-sounds p{margin:0}
+@media(max-width:490px){.ear .ear-sounds{padding:14px 16px}.ear .ear-sounds .wl-btn{width:100%}}

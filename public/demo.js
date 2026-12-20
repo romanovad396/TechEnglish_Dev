@@ -11,6 +11,7 @@ document.addEventListener('click',event=>{
  const result=document.querySelector('#result');
  result.textContent=done+' / '+tasks.length;
  if(done===tasks.length&&!document.querySelector('.bf')){
+  window.StudyChip?.complete();
   result.insertAdjacentHTML('afterend',window.byteFinale({mood:'demo',english:true}));
   result.scrollIntoView({block:'nearest'});
   window.Voice.say(8,document.querySelector('.bf'));
