@@ -1,0 +1,13 @@
+.src-panel{padding:clamp(16px,3vw,28px);margin:18px 0;overflow-wrap:anywhere}
+.src-panel p{line-height:1.55;margin:12px 0}
+.src-panel form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.src-panel label{display:grid;gap:8px;min-width:0}
+.src-wide{grid-column:1/-1}
+.src-panel :is(input:not([type=checkbox]),select,textarea){box-sizing:border-box;width:100%;min-width:0;padding:12px;font:inherit;font-size:16px;background:transparent;color:inherit;border:1px solid #8994b4;border-radius:12px}
+.src-panel option{color:#151b2a;background:white}
+.src-panel textarea{resize:vertical;line-height:1.55}
+.src-panel .src-preview label{grid-template-columns:auto 1fr;align-items:start;line-height:1.5;padding:12px 0;border-top:1px solid #8896b744}
+.src-preview input{width:18px;height:18px;accent-color:#90cf65}
+.src-actions{display:flex;flex-wrap:wrap;gap:10px}
+.src-panel button{min-height:44px;white-space:normal}
+@media(max-width:600px){.src-panel form{grid-template-columns:minmax(0,1fr)}}

@@ -286,14 +286,25 @@ function shell(title,sub,html){
  modal.scrollTop=0;modal.querySelector('h2').focus({preventScroll:true});
 }
 function start(items,mode,l){run={mode,items,l,i:0,marks:[],used:new Set(),rank:1,balance:0};present();}
-function open(level='B1',index=0){const l=lessons.find(x=>x.level===level&&x.id%8===index)||lessons[16];start(exercises(l),'lesson',l);}
+function sourceTask(q){
+ const l=lessons[4*q.module];
+ return task({...l,title:q.name,hint:q.line},'choice','From your text · '+q.name,q.gap,q.key,shuffle(q.options),'personal');
+}
+function extra(module,count){
+ return shuffle(window.SourceLibrary?.questions(module)||[]).slice(0,count).map(sourceTask);
+}
+function sourceTest(s){
+ const items=shuffle(s.items).map(q=>sourceTask({...q,name:s.name,module:s.module}));
+ if(items.length)start(items,'personal',items[0].l);
+}
+function open(level='B1',index=0){const l=lessons.find(x=>x.level===level&&x.id%8===index)||lessons[16];const items=exercises(l);items.splice(3,0,...extra(Math.floor(l.id/4),1));start(items,'lesson',l);}
 function adaptive(){let pool=[];for(let offset=0;offset<6&&!pool.length;offset++){pool=lessons.filter(l=>Math.abs(levels.indexOf(l.level)-run.rank)===offset).flatMap(l=>[0,1].filter(j=>!run.used.has(l.id+'-'+j)).map(j=>({l,j})));}const p=shuffle(pool)[0];run.used.add(p.l.id+'-'+p.j);return choice(p.l,!!p.j);}
 function placement(){view='placement';shell('Find your level','A1–C2 · placement','<p>Answer 20 short questions. The difficulty changes with your answers. You will get a suggested starting level.</p>'+btn('test','Start test','ce-main'));}
 function beginPlacement(){run={mode:'test',items:[],i:0,marks:[],used:new Set(),rank:1,balance:0};run.items.push(adaptive());present();}
 function browse(level=data.level){
  view='browse';const found=levels.includes(level)?level:'B1';
  const html='<div class="ce-tabs">'+levels.map(s=>btn('tab-'+s,s,s===found?'ce-selected':'')).join('')+'</div>'+
- modules[levels.indexOf(found)].map(m=>'<h3>'+esc(m)+'</h3>'+lessons.filter(l=>l.module===m).map(l=>'<div class="ce-pair"><button class="ce-row" data-ce="lesson-'+l.id+'"><span>'+esc(l.title)+'</span><small>'+ (data.done.includes(l.id)?'✓ Done':'10 tasks')+'</small></button>'+btn('case-'+l.id,(window.WorkLab?.completed(l.id)?'✓ ':'')+'Case · 8','ce-case')+'</div>').join('')).join('');
+ modules[levels.indexOf(found)].map(m=>'<h3>'+esc(m)+'</h3>'+lessons.filter(l=>l.module===m).map(l=>'<div class="ce-pair"><button class="ce-row" data-ce="lesson-'+l.id+'"><span>'+esc(l.title)+'</span><small>'+ (data.done.includes(l.id)?'✓ Done':(window.SourceLibrary?.questions(Math.floor(l.id/4)).length?'10 + 1':'10 tasks'))+'</small></button>'+btn('case-'+l.id,(window.WorkLab?.completed(l.id)?'✓ ':'')+'Case · 8','ce-case')+'</div>').join('')).join('');
  const weak=Object.keys(data.errors).map(Number).filter(id=>data.errors[id]>0);
  shell('My course','48 lessons · 12 modules',html+(weak.length?'<h3>Topics to review</h3>'+weak.map(id=>btn('drill-'+id,esc(lessons[id].title)+' · '+data.errors[id])).join(' '):''));
 }
@@ -305,7 +316,7 @@ function present(){
  if(t.options)input='<div class="ce-options" lang="en">'+t.options.map((o,i)=>btn('option-'+i,esc(o))).join('')+'</div>';
  else if(t.type==='order')input='<div class="ce-answerbank" aria-label="Your sentence"></div><div class="ce-bank" lang="en"></div>'+btn('check','Check','ce-main');
  else input='<form>'+ (t.type==='dictation'?btn('listen','Play','ce-secondary')+btn('slow','Play slowly','ce-secondary')+window.Voice.button('ce-btn ce-secondary'):'')+'<label class="ce-inputlabel">Your answer<textarea lang="en" name="response" rows="2" maxlength="2000" required placeholder="'+(t.type==='input'?'Type your answer…':'Write a sentence…')+'"></textarea></label><button class="ce-btn ce-main" type="submit">Check</button></form>';
- shell(r.mode==='test'?'Placement test':r.mode==='warm'?'Daily warm-up':r.mode==='drill'?'Review':l.title,l.level+' / '+(r.mode==='test'?'Placement test':l.module),'<div class="ce-track"><span style="width:'+((r.i+1)/total*100)+'%"></span></div><div class="ce-line"><span>Task '+(r.i+1)+' of '+total+'</span><span lang="en">'+esc(t.title)+'</span></div>'+prompt+'<div class="ce-interaction">'+input+'</div><div class="ce-result" aria-live="polite"></div><div class="ce-footer">'+(r.mode==='test'?'':btn('mentor','✧ Tech Mentor','ce-link'))+'<a href="/reference/#topic-'+l.id+'" target="_blank" rel="noopener">Rule and example</a></div>');
+ shell(r.mode==='test'?'Placement test':r.mode==='warm'?'Daily warm-up':r.mode==='drill'?'Review':l.title,l.level+' / '+(r.mode==='test'?'Placement test':l.module),'<div class="ce-track"><span style="width:'+((r.i+1)/total*100)+'%"></span></div><div class="ce-line"><span>Task '+(r.i+1)+' of '+total+'</span><span lang="en">'+esc(t.title)+'</span></div>'+prompt+'<div class="ce-interaction">'+input+'</div><div class="ce-result" aria-live="polite"></div><div class="ce-footer">'+(t.source==='personal'?'':(r.mode==='test'?'':btn('mentor','✧ Tech Mentor','ce-link'))+'<a href="/reference/#topic-'+l.id+'" target="_blank" rel="noopener">Rule and example</a>')+'</div>');
  if(t.type==='order')drawBank();
  if(r.mode!=='test'&&window.ByteGame){
   const pose=t.type==='writing'?'type':t.type==='dictation'?'listen':r.i===0?'wave':'think';
@@ -334,8 +345,8 @@ async function check(option){
  if(t.type==='writing'&&correct===true&&norm(value)===norm(t.ref))explanation='Your answer matches the example.';
  if(t.source==='lex')explanation=t.l.word+' — '+t.l.meaning+'.';
  if(t.type==='choice'&&t.source==='dialog')explanation='Match the subject, action and time in the question.';
- r.chain=correct===true?(r.chain||0)+1:0;r.marks.push({correct,l:t.l.id});
- if(correct===false&&r.mode!=='test'){data.errors[t.l.id]=(data.errors[t.l.id]||0)+1;save();}
+ r.chain=correct===true?(r.chain||0)+1:0;r.marks.push({correct,l:t.l.id,personal:t.source==='personal'});
+ if(correct===false&&r.mode!=='test'&&t.source!=='personal'){data.errors[t.l.id]=(data.errors[t.l.id]||0)+1;save();}
  if(r.mode==='test'){r.balance+=correct?1:-1;if(Math.abs(r.balance)>=2){r.rank=Math.min(5,Math.max(0,r.rank+Math.sign(r.balance)));r.balance=0;}}
  if(option!==undefined)holder.querySelector('[data-ce="option-'+option+'"]').classList.add(correct?'ce-good':'ce-wrong');
  const remaining=r.i+1<(r.mode==='test'?20:r.items.length);
@@ -357,20 +368,21 @@ function finish(){
  activity();let xp=0,note='',actions='';
  if(r.mode==='test'){data.level=levels[r.rank];window.TENav?.setLevel(data.level);note='Suggested starting level · '+data.level+'.';actions=btn('tab-'+data.level,'Open lessons · '+data.level,'ce-main');}
  else{
- if(r.mode==='lesson'&&!data.done.includes(r.l.id)){data.done.push(r.l.id);xp=c*10;}
- else if(r.mode==='warm'||r.mode==='drill')xp=c*5;
+ if(r.mode==='lesson'&&!data.done.includes(r.l.id)){data.done.push(r.l.id);xp=r.marks.filter(m=>m.correct&&!m.personal).length*10;}
+ else if(r.mode==='warm'||r.mode==='drill')xp=r.marks.filter(m=>m.correct&&!m.personal).length*5;
  data.xp+=xp;note=c+' of '+r.items.length+' confirmed answers'+(unclear?' · '+unclear+' for self-review':'');
- const misses=[...new Set(r.marks.filter(m=>m.correct===false).map(m=>m.l))];
+ const misses=[...new Set(r.marks.filter(m=>m.correct===false&&!m.personal).map(m=>m.l))];
  if(r.mode==='drill'&&!misses.length&&!unclear)delete data.errors[r.l.id];
  actions=misses.length?'<h3>Review plan</h3>'+misses.map(i=>btn('drill-'+i,esc(lessons[i].title)+' · short review')).join(''):'';
  if(r.mode==='lesson'){addWord(r.l);actions+='<p><span data-nav>Added to your vocabulary ·</span> <b lang="en">'+esc(r.l.word)+'</b> — '+esc(r.l.meaning)+'.</p>';}
  if(r.mode==='lesson')actions+=btn('case-'+r.l.id,'Try the case','ce-secondary')+' ';actions+=btn('catalog','Back to lessons','ce-main');
  }
+ if(r.mode==='personal')actions=btn('close','OK','ce-main');
  save();shell(r.mode==='test'?'Placement complete':'Practice complete','Results', '<p class="ce-summary">'+esc(note)+'</p>'+(window.ByteGame?.finale(r.mode==='test'?(c<10?'start':'test'):c===r.items.length?'win':c+unclear===r.items.length?'done':c>=.8*r.items.length?'pass':'care',xp)||'')+actions);
  window.Voice?.say(c===r.items.length?8:9,modal);
 }
 function warmup(){
- const pool=shuffle(lessons.filter(l=>l.level===data.level)).slice(0,5);start(pool.map((l,i)=>i%2===0?choice(l):glossary(l)),'warm',pool[0]);
+ const pool=shuffle(lessons.filter(l=>l.level===data.level)).slice(0,5);start([...pool.map((l,i)=>i%2===0?choice(l):glossary(l)),...extra(null,2)],'warm',pool[0]);
 }
 function drill(id){const l=lessons[id];view='rule';shell(l.title,l.level+' · short review','<div class="ce-feedback"><b data-nav>Rule</b><p>'+esc(l.hint)+'</p></div><div class="ce-prompt" lang="en">'+esc(clean(l.one))+'</div>'+btn('quick-'+id,'Practise · 3 tasks','ce-main'));}
 let filterLevel='',filterModule='',reviewCards=[],reviewAt=0;
@@ -412,12 +424,12 @@ function click(e){
  if(action==='test')return beginPlacement();
  if(action==='drill')return drill(+param);
  if(action==='quick'){const l=lessons[+param];return start([choice(l),choice(l,true),exercises(l)[3]],'drill',l);}
- if(action==='mentor'){const t=run?.items[run.i];return window.openMentor?.(t?{prompt:t.title+'. '+t.prompt,answer:run.answer||modal.querySelector('textarea')?.value||'',reference:t.ref,rule:t.l.hint,level:t.l.level,topic:t.l.title}:'');}
+ if(action==='mentor'){const t=run?.items[run.i];if(t?.source==='personal')return;return window.openMentor?.(t?{prompt:t.title+'. '+t.prompt,answer:run.answer||modal.querySelector('textarea')?.value||'',reference:t.ref,rule:t.l.hint,level:t.l.level,topic:t.l.title}:'');}
  if(action==='option')return check(Number(param));if(action==='check')return check();if(action==='next')return next();if(action==='listen'||action==='slow')return play(run.items[run.i],action==='slow'?.75:1);
  if(action==='pick'||action==='remove'){const i=+param;if(action==='pick'&&!selected.includes(i))selected.push(i);if(action==='remove')selected=selected.filter(v=>v!==i);return drawBank();}
  if(action==='vocab')return vocabulary();if(action==='collection')return collection();if(action==='words')return collection(param);
  if(action==='add'){addWord(lessons[+param]);b.textContent='✓ Added';return;}
  if(action==='srs')return review();if(action==='flip')return showCard(true);if(action==='remember')return rate(true);if(action==='again')return rate(false);if(action==='export')return exportCsv();
 }
-window.Course={recordListening,recordCase,open,placement,vocabulary,review,browse,stats,warmup,drill,journey,nextJourneyLesson,recordGameActivity,setGoal(minutes,focus,level){if(levels.includes(level)){data.level=level;window.TENav?.setLevel(level)}if([5,10,20].includes(Number(minutes)))data.goal=Number(minutes);if(goals.includes(focus))data.focus=focus;save();},titles:()=>levels.map((level,i)=>({level,title:modules[i][0],topic:modules[i].join(' · '),count:8}))};
+window.Course={sourceTest,sourceModules:()=>modules.flatMap((pair,i)=>pair.map(m=>levels[i]+' · '+m)),recordListening,recordCase,open,placement,vocabulary,review,browse,stats,warmup,drill,journey,nextJourneyLesson,recordGameActivity,setGoal(minutes,focus,level){if(levels.includes(level)){data.level=level;window.TENav?.setLevel(level)}if([5,10,20].includes(Number(minutes)))data.goal=Number(minutes);if(goals.includes(focus))data.focus=focus;save();},titles:()=>levels.map((level,i)=>({level,title:modules[i][0],topic:modules[i].join(' · '),count:8}))};
 })();

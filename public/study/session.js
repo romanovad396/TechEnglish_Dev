@@ -6,7 +6,7 @@ const guestKey='te-free-v1';
 const authChannel=typeof BroadcastChannel==='function'?new BroadcastChannel('te-account'):null;
 const logout=document.querySelector('#logout');
 function guest(){
- window.guestMode=true;
+ window.guestMode=true;window.sourceOwner='guest';
  document.querySelector('#email').textContent='Guest';document.querySelector('#email').dataset.nav='';
  const caption=document.querySelector('.profile-copy small');
  caption.textContent='This browser only';
@@ -19,7 +19,7 @@ function guest(){
  clear.className='guest-clear';clear.type='button';clear.textContent='Clear guest progress';clear.dataset.nav='';clear.dataset.ru='Очистить прогресс гостя';
  clear.onclick=()=>{
   if(!confirm(window.TENav.t('Delete all guest progress in this browser?')))return;
-  try{cleared=true;localStorage.removeItem(guestKey);location.reload();}catch{message.textContent='Browser storage unavailable.';}
+  try{cleared=true;localStorage.removeItem(guestKey);localStorage.removeItem('te-sources-v1:guest');location.reload();}catch{message.textContent='Browser storage unavailable.';}
  };
  document.querySelector('#profile-email').after(clear);
  let cleared=false;
@@ -34,6 +34,7 @@ function guest(){
  }};
 }
 function signedIn(account){
+ window.sourceOwner=account.accountId;
  const call=(body,signal)=>request({...body,accountId:account.accountId},signal);
  window.accountRequest=call;
  document.querySelector('#email').textContent=account.email;
