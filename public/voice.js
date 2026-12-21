@@ -1,6 +1,22 @@
 // One audio channel for all activities. Only fixed course clips are played.
 (() => {
- const lines=["Hi, I'm Byte! Ready to listen?","Nice work!","You got it!","Great listening!","Exactly. You caught that detail!","Almost! Let's listen again.","That's a tricky one. Try it slowly.","Keep going. You're getting there!","Perfect score! You did it!","Session complete! See you next time.","Listen for the key words.","Listen first. Then choose your answer."];
+ const lines=["Hi, I'm Byte! Ready to listen?","Nice work!","You got it!","Great listening!","Exactly. You caught that detail!","Almost! Let's listen again.","That's a tricky one. Try it slowly.","Keep going. You're getting there!","Perfect score! You did it!","Session complete! See you next time.","Listen for the key words.","Listen first. Then choose your answer.","Good catch!", "That's right!", "You nailed it!", "Yes! That's the one.", "Well done, teammate!", "Spot on!", "You found the answer!", "Take your time. I'm here.", "Let's look at that together.", "One step at a time.", "It's okay to make mistakes.", "Take a breath. You've got this.", "Let's try a smaller step.", "You're on a roll!", "Look at you go!", "What a streak!", "Good ear!", "You heard it right!", "Listen once more, slowly.", "Try listening for one word.", "Every answer right! Amazing!", "A perfect round! Well done!", "You made it to the end!", "Good work today, teammate!"];
+ // Cycle through each response group independently, including across lesson changes.
+ const groups={
+  correct:[1,2,12,13,14,15,16,17,18],retry:[7,19,20,21,22,23,24],
+  combo:[25,26,27],heard:[3,28,29,4],listenAgain:[5,6,30,31],
+  perfect:[8,32,33],finished:[9,34,35]
+ };
+ const cursors=new Map();
+ function pick(kind){
+  const options=groups[kind];
+  const i=cursors.get(kind)??Math.floor(Math.random()*options.length);
+  cursors.set(kind,(i+1)%options.length);
+  return options[i];
+ }
+ function react(kind,root){
+  say(pick(kind),root);
+ }
  const packs={
   lesson:[
    ['ivy','Ivy','Soft · UK','Мягкий · Великобритания'],
@@ -185,5 +201,5 @@
  window.addEventListener('pagehide',stop);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
  document.addEventListener('close',stop,true);
- window.Voice={play,stop,say,lines,toggle,button,open,quick};
+ window.Voice={play,stop,say,pick,react,lines,toggle,button,open,quick};
 })();

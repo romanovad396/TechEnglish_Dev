@@ -481,7 +481,7 @@ async function check(option){
  if(option!==undefined)holder.querySelector('[data-ce="option-'+option+'"]').classList.add(correct?'ce-good':'ce-wrong');
  const remaining=r.i+1<(r.mode==='test'?20:r.items.length);
  modal.querySelector('.ce-result').innerHTML='<div class="ce-feedback '+(correct===false?'ce-error':'')+'"><b>'+(correct===null?'Compare with the example':correct?'Correct':'Review your answer')+'</b><p lang="en">'+esc(explanation)+'</p><small>Example</small><div lang="en">'+esc(t.ref)+'</div>' + '</div>'+(window.ByteGame?.encouragement(correct===null?'review':correct?'correct':'retry',r.i,r.chain)||'')+btn('next',remaining?'Next':'View results','ce-main');
- if(correct!==null)window.Voice?.say(correct?1+r.i%2:7,modal.querySelector('.ce-result'));
+ if(correct!==null)window.Voice?.react(!correct?'retry':r.chain%3===0?'combo':'correct',modal.querySelector('.ce-result'));
  modal.querySelector('[data-ce="next"]').focus();
 }
 function next(){
@@ -510,7 +510,7 @@ function finish(){
  }
  if(r.mode==='personal')actions=btn('close','OK','ce-main');
  save();shell(r.mode==='test'?'Placement complete':'Practice complete','Results', '<p class="ce-summary">'+esc(note)+'</p>'+(window.ByteGame?.finale(r.mode==='test'?(c<10?'start':'test'):c===r.items.length?'win':c+unclear===r.items.length?'done':c>=.8*r.items.length?'pass':'care',xp)||'')+actions);
- window.Voice?.say(c===r.items.length?8:9,modal);
+ window.Voice?.react(c===r.items.length?'perfect':'finished',modal);
 }
 function weakTopics(){
  return lessons.filter(l=>data.errors[l.id]>0).sort((a,b)=>data.errors[b.id]-data.errors[a.id]);

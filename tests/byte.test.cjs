@@ -55,6 +55,10 @@ function runChecks(files){
  check("English interface and optional warmup",window.ByteGame.teaser().includes('lang="en"')&&!window.ByteGame.teaser().includes('lang="ru"')&&window.ByteGame.teaser().includes('data-act="warmup"'));
  check("Course, practice and mentor encouragement connected",["course.js","practice.js","mentor.js"].every(p=>files[p].includes("window.ByteGame?.encouragement(")));
  check("Game feedback distinguishes correct and retry",files["byte.js"].includes("encouragement(ok?'correct':'retry'")&&window.ByteGame.finale('care').includes('bt-care')&&window.ByteGame.finale('win',30).includes('+30 XP')&&window.ByteGame.encouragement('correct',3,3).includes('bt-combo'));
+ for(const [kind,n] of Object.entries({simpleCorrect:10,simpleRetry:8,simpleReview:5,correct:12,retry:11,review:6,combo:4})){
+  const messages=Array.from({length:n},(_,i)=>e.encouragement(kind,d,i));
+  check("Distinct bilingual messages for "+kind,["en","ru"].every(lang=>new Set(messages.map(m=>m[lang])).size===n));
+ }
  check("No XP change from reading encouragement",(()=>{const before=window.Course.stats().xp;window.ByteGame.teaser();window.ByteGame.encouragement("retry");return window.Course.stats().xp===before})());
  return checks;
 }

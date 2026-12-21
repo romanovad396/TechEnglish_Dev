@@ -43,7 +43,7 @@ test('all lesson, case, conversation and Byte recordings have independent voice 
  const lessonKeys=new Set(['sample','paint','print']);
  for(let i=0;i<24;i++)for(const t of win.Listening.tasks(i,false))lessonKeys.add(t.audio);
  for(let i=0;i<48;i++)lessonKeys.add('g'+i);
- const byteKeys=Array.from({length:12},(_,i)=>'byte'+i);
+ const byteKeys=Array.from({length:36},(_,i)=>'byte'+i);
  assert.equal(lessonKeys.size,171);
  const owners=new Map();
  function check(packs,keys){
@@ -62,7 +62,7 @@ test('all lesson, case, conversation and Byte recordings have independent voice 
  }
  check(['ivy','max','june'],lessonKeys);
  check(['orbit','luna','nova'],byteKeys);
- assert.equal(lessonKeys.size*3+byteKeys.length*3,549);
+ assert.equal(lessonKeys.size*3+byteKeys.length*3,621);
 });
 test('voice preferences are isolated, validated and never substitute a narrator for Byte',()=>{
  const events={};
@@ -135,4 +135,31 @@ test('exercise mute stops Byte, persists and leaves the narrator playing',()=>{
  w.Voice.say(1);
  assert.equal(clip,narrator);
  assert.ok(!narrator.paused);
+});
+
+test('Byte rotates each kind of feedback independently and speaks the selected line',()=>{
+ const w={addEventListener(){}};
+ const doc={addEventListener(){}};
+ let clip;
+ class Audio{
+  constructor(){clip=this}
+  play(){return Promise.resolve()}
+  pause(){}
+ }
+ new Function('window','document','Audio','localStorage',fs.readFileSync(path.join(root,'voice.js'),'utf8'))(
+  w,doc,Audio,{getItem:()=>JSON.stringify({enabled:true,byte:'nova'})});
+ const v=w.Voice;
+ assert.equal(v.lines.length,36);
+ const seen=new Set();
+ for(const [kind,count] of Object.entries({correct:9,retry:7,combo:3,heard:4,listenAgain:4,perfect:3,finished:3})){
+  const cycle=Array.from({length:count},()=>v.pick(kind));
+  assert.equal(new Set(cycle).size,count);
+  assert.equal(v.pick(kind),cycle[0]);
+  for(const i of cycle){
+   assert.ok(v.lines[i]&&!seen.has(i));
+   seen.add(i);
+   v.say(i);
+   assert.equal(clip.src,'/audio/nova/byte'+i+'.mp3');
+  }
+ }
 });

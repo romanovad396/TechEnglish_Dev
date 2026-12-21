@@ -15,6 +15,6 @@ document.addEventListener('click',event=>{
   window.StudyChip?.complete();
   result.insertAdjacentHTML('afterend',window.byteFinale({mood:'demo',english:true}));
   result.scrollIntoView({block:'nearest'});
-  window.Voice.say(8,document.querySelector('.bf'));
- }else window.Voice.say(ok?1+done%2:7,message);
+  window.Voice.react('finished',document.querySelector('.bf'));
+ }else window.Voice.react(ok?'correct':'retry',message);
 });

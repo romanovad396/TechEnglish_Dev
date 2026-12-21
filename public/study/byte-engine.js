@@ -44,17 +44,114 @@ window.ByteEngine=(function makeEngine(rows){
 
  // Encouragement is local, deterministic, bilingual and never tied to a penalty.
  const lines={
-  fresh:[["Hello, teammate! Let's start small.","Привет, напарник! Начнём с малого."],["Every developer starts somewhere.","Каждый разработчик с чего-то начинает."]],
-  ready:[["One small step is still progress.","Даже маленький шаг — это прогресс."],["Let's ship one tiny improvement today.","Давай сегодня сделаем одно небольшое улучшение."],["You don't have to know everything to begin.","Не нужно знать всё, чтобы начать."]],
-  returning:[["Welcome back! Let's pick up where you left off.","С возвращением! Продолжим с того места, где остановились."],["Your progress is still here. Start at your own pace.","Твой прогресс на месте. Начни в удобном темпе."]],
-  today:[["Nice work today! A break is part of learning, too.","Отличная работа сегодня! Отдых тоже часть обучения."],["You've already made progress today. More practice is optional.","Сегодня ты уже продвинулся. Продолжай, только если хочется."]],
-  complete:[["All releases shipped! Keep your skills fresh at your own pace.","Все релизы выпущены! Поддерживай навыки в удобном темпе."]],
-  correct:[["You got the detail that mattered.","Ты заметил важную деталь."],["That reads well. Say it out loud!","Прочитай вслух!"],["Ready for the next one?","Готов к следующему?"],["Nice work, teammate!","Отличная работа, напарник!"],["That one is fixed. Keep building!","Эта задача решена. Продолжаем разработку!"],["Good catch!","Отлично подмечено!"]],
-  retry:[["Read the example slowly, then try it without looking.","Прочитай пример и повтори по памяти."],["Which word changed the meaning?","Какое слово изменило смысл?"],["Even good developers debug their code.","Даже хорошие разработчики отлаживают свой код."],["A bug is a clue, not a verdict.","Баг — это подсказка, а не приговор."],["Let's learn from this one.","Давай разберёмся на этом примере."]],
-  review:[["Compare your answer with the example.","Сравни свой ответ с примером."],["There can be more than one good way to say it.","Одну мысль можно выразить несколькими способами."]],
+  fresh:[
+   ["Hello, teammate! Let's start small.", "Привет, напарник! Начнём с малого."],
+   ["Every developer starts somewhere.", "Каждый разработчик с чего-то начинает."],
+   ["Hi! Let's try one short task.", "Привет! Давай решим одно короткое задание."],
+   ["Welcome! Pick a word you want to learn today.", "Привет! Выбери слово, которое хочешь сегодня выучить."],
+   ["Ready for your first line of English?", "Начнём с первой строчки на английском?"]
+  ],
+  ready:[
+   ["One small step is still progress.", "Даже маленький шаг — это прогресс."],
+   ["Let's ship one tiny improvement today.", "Давай сегодня сделаем одно небольшое улучшение."],
+   ["You don't have to know everything to begin.", "Не нужно знать всё, чтобы начать."],
+   ["Got a minute? Let's learn one new word.", "Есть минутка? Выучим одно новое слово."],
+   ["Let's warm up with a short task.", "Начнём с короткой разминки."],
+   ["What can you say in English about your work today?", "Что ты можешь рассказать по-английски о своей работе сегодня?"]
+  ],
+  returning:[
+   ["Welcome back! Let's pick up where you left off.", "С возвращением! Продолжим с того места, где остановились."],
+   ["Your progress is still here. Start at your own pace.", "Твой прогресс на месте. Начни в удобном темпе."],
+   ["Hi again! Let's start with something you know.", "С возвращением! Начнём с чего-нибудь знакомого."],
+   ["Good to see you! Pick a task you like.", "Рад тебя видеть! Выбери задание по душе."],
+   ["Welcome back! How about a quick review?", "С возвращением! Немного повторим?"]
+  ],
+  today:[
+   ["Nice work today! A break is part of learning, too.", "Отличная работа сегодня! Отдых тоже часть обучения."],
+   ["You've already made progress today. More practice is optional.", "Сегодня ты уже продвинулся. Продолжай, только если хочется."],
+   ["Good work today! What word do you remember?", "Хорошая работа! Какое слово тебе сегодня запомнилось?"],
+   ["You did it! Time for a short break?", "Получилось! Сделаем небольшой перерыв?"],
+   ["One more task or a break? You choose.", "Ещё одно задание или перерыв? Выбор за тобой."]
+  ],
+  complete:[
+   ["All releases shipped! Keep your skills fresh at your own pace.", "Все релизы выпущены! Поддерживай навыки в удобном темпе."],
+   ["All six levels done! What will you build next?", "Все шесть уровней пройдены! Что создашь дальше?"],
+   ["Six levels! Try telling a friend about your project.", "Шесть уровней! Попробуй рассказать другу о своём проекте."],
+   ["You did it! Pick a topic you love and teach it to someone.", "У тебя получилось! Выбери любимую тему и объясни её кому-нибудь."]
+  ],
+  correct:[
+   ["You got the detail that mattered.", "Ты заметил важную деталь."],
+   ["That reads well. Say it out loud!", "Прочитай вслух!"],
+   ["Ready for the next one?", "Готов к следующему?"],
+   ["Nice work, teammate!", "Отличная работа, напарник!"],
+   ["That one is fixed. Keep building!", "Эта задача решена. Продолжаем разработку!"],
+   ["Good catch!", "Отлично подмечено!"],
+   ["That checks out. Can you explain why to a teammate?", "Всё верно. Сможешь объяснить коллеге почему?"],
+   ["Tests passed! On to the next challenge.", "Тесты пройдены! Переходим к следующей задаче."],
+   ["I'd give that a thumbs-up in a code review.", "На ревью я бы поставил лайк."],
+   ["That's it! Can you use the same idea in a new sentence?", "Именно! Сможешь применить ту же идею в новом предложении?"],
+   ["You spotted the pattern. Let's see where else it works.", "Закономерность найдена. Посмотрим, где ещё она работает."],
+   ["A clean solution. What helped you decide?", "Отличное решение. Что помогло выбрать ответ?"]
+  ],
+  retry:[
+   ["Read the example slowly, then try it without looking.", "Прочитай пример и повтори по памяти."],
+   ["Which word changed the meaning?", "Какое слово изменило смысл?"],
+   ["Even good developers debug their code.", "Даже хорошие разработчики отлаживают свой код."],
+   ["A bug is a clue, not a verdict.", "Баг — это подсказка, а не приговор."],
+   ["Let's learn from this one.", "Давай разберёмся на этом примере."],
+   ["Start with the first difference you see.", "Начни с первого отличия, которое заметишь."],
+   ["Let's debug this together. What did you expect to see?", "Разберём вместе. Какой ответ ты ожидал увидеть?"],
+   ["Take a breath. Focus on just one change.", "Выдохни. Сосредоточься на одном изменении."],
+   ["Read the answer aloud. Which part sounds new?", "Прочитай ответ вслух. Какая часть звучит непривычно?"],
+   ["Try covering the answer and recalling the key word.", "Попробуй закрыть ответ и вспомнить ключевое слово."],
+   ["One small edit can change the whole meaning.", "Даже маленькая правка может изменить весь смысл."]
+  ],
+  review:[
+   ["Compare your answer with the example.", "Сравни свой ответ с примером."],
+   ["There can be more than one good way to say it.", "Одну мысль можно выразить несколькими способами."],
+   ["Would a new teammate understand your answer?", "Как думаешь, новый коллега поймёт твой ответ?"],
+   ["Keep your best sentence. How could you make it shorter?", "Выбери самое удачное предложение. Как его можно сократить?"],
+   ["Which phrase would you borrow from the example?", "Какую фразу ты бы взял из примера?"],
+   ["Try reading your version as if you were in a team meeting.", "Прочитай свой вариант так, будто выступаешь на встрече команды."]
+  ],
   finished:[["Mission complete! You've put in the practice.","Миссия завершена! Ты потренировался."],["Small commits build big projects.","Из маленьких коммитов вырастают большие проекты."]],
   partial:[["Every attempt teaches you something.","Каждая попытка помогает чему-то научиться."],["Review one tricky point, then try again if you want.","Разбери один сложный момент и повтори, если захочешь."]],
   perfect:[["All answers correct. Great job!","Все ответы верны. Отличная работа!"]],
+  simpleCorrect:[
+   ["You got it!", "У тебя получилось!"],
+   ["Great work!", "Отличная работа!"],
+   ["Yes! Say it out loud.", "Да! Произнеси это вслух."],
+   ["That's right!", "Всё верно!"],
+   ["Well done!", "Молодец!"],
+   ["Good job! Ready for more?", "Отлично! Продолжим?"],
+   ["Yes! Let's keep going.", "Да! Идём дальше."],
+   ["You found it!", "Ответ найден!"],
+   ["Nice work! What helped you?", "Здорово! Что тебе помогло?"],
+   ["High five!", "Дай пять!"]
+  ],
+  simpleRetry:[
+   ["Let's look at the answer.", "Посмотрим на ответ."],
+   ["Try one word at a time.", "Попробуй по одному слову."],
+   ["Read it slowly. You can do it!", "Прочитай медленно. У тебя получится!"],
+   ["It's OK. I'm here.", "Всё хорошо. Я рядом."],
+   ["Look for one small change.", "Найди одно маленькое отличие."],
+   ["Say the answer out loud.", "Произнеси ответ вслух."],
+   ["Take your time.", "Не торопись."],
+   ["Let's read it again.", "Прочитаем ещё раз."]
+  ],
+  simpleReview:[
+   ["Read both answers.", "Прочитай оба ответа."],
+   ["What is different?", "В чём разница?"],
+   ["Pick one new word.", "Выбери одно новое слово."],
+   ["Say your answer out loud.", "Произнеси свой ответ вслух."],
+   ["Which words do you know?", "Какие слова ты знаешь?"]
+  ],
+  combo:[
+   ["in a row! You're on a roll!", "подряд! Отличный темп!"],
+   ["in a row! High five!", "подряд! Дай пять!"],
+   ["in a row! What's your secret?", "подряд! В чём твой секрет?"],
+   ["in a row! Great work, teammate!", "подряд! Отличная работа, напарник!"]
+  ],
   mentor:[["Ask me a question. We'll work through it together.","Задай вопрос. Разберём его вместе."]]
  };
  function encouragement(kind,date=new Date(),step=0){

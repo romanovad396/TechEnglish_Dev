@@ -16,25 +16,27 @@ function robot(rank,mood='ready'){
 function messageHTML(message){
  return '<div class="byte-note"><span class="byte-note-label">Byte</span><span data-nav data-ru="'+esc(message.ru)+'" lang="en">'+esc(message.en)+'</span></div>';
 }
+// Count each kind separately so alternating right and wrong answers skip no phrases.
+const turns=new Map();
+function nextMessage(kind){
+ const step=turns.get(kind)||0;
+ turns.set(kind,step+1);
+ return E.encouragement(kind,new Date(),step);
+}
 function encouragement(kind,step=0,chain=0){
  const combo=kind==='correct'&&chain>=3&&chain%3===0;
- const message=combo?{en:chain+' in a row! Try explaining the rule aloud.',ru:chain+' подряд! Попробуй объяснить правило вслух.'}:E.encouragement(kind,new Date(),step);
- if(stats().level[0]==='A'&&!combo){
-  const simple={retry:['Let’s look at the example.','Try it one word at a time.','Read it slowly. You can do it!'],correct:['Well done!','Yes! Say it out loud.','Great work!','You got it!'],review:['Read both answers.','What is different?']};
-  if(simple[kind]){
-   const local={retry:['Давай посмотрим на пример.','Попробуй по одному слову.','Прочитай медленно. У тебя получится!'],correct:['Отлично!','Да! Произнеси это вслух.','Хорошая работа!','У тебя получилось!'],review:['Прочитай оба ответа.','В чём разница?']};
-   const i=step%simple[kind].length;message.en=simple[kind][i];message.ru=local[kind][i];
-  }
+ const simple={correct:'simpleCorrect',retry:'simpleRetry',review:'simpleReview'};
+ const key=combo?'combo':stats().level[0]==='A'&&simple[kind]||kind;
+ const message=nextMessage(key);
+ if(combo){
+  message.en=chain+' '+message.en;
+  message.ru=chain+' '+message.ru;
  }
  const pose=combo?'combo':kind==='correct'?'happy':kind==='retry'?'care':kind==='review'?'review':'wave';
  return '<div class="bt-note">'+robot(model().rank,pose)+messageHTML(message)+'</div>';
 }
 function speech(){
  const m=E.motivation(state,stats(),journey(),new Date());
- if(stats().level[0]==='A'){
-  m.en={fresh:'Hi! Let’s try one short task.',ready:'Ready for five questions?',returning:'Welcome back! Your work is here.',today:'Good work today. Take a break if you like.',complete:'You did it! All six levels are done.'}[m.kind]||m.en;
-  m.ru={fresh:'Привет! Давай решим одно короткое задание.',ready:'Готов к пяти вопросам?',returning:'С возвращением! Твой прогресс на месте.',today:'Хорошая работа сегодня. Можешь отдохнуть.',complete:'У тебя получилось! Все шесть уровней пройдены.'}[m.kind]||m.ru;
- }
  return messageHTML(m);
 }
 function teaser(){
