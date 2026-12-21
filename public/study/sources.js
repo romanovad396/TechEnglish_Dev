@@ -55,7 +55,7 @@ function mount(root){
  list.replaceChildren();
  for(const s of read()){
  const row=el(list,'article','');row.className='src-panel card';
- el(row,'h3',s.name);el(row,'p',modules[s.module]+' · '+s.items.length+tr(' questions',' заданий'));
+ el(row,'h3',s.name);el(row,'p',modules[s.module]+' · '+tr('Questions','Заданий')+' · '+s.items.length);
  const actions=el(row,'div','');actions.className='src-actions';
  button(actions,tr('Take test','Пройти тест'),()=>window.Course.sourceTest(s));
  button(actions,s.active?tr('Pause in lessons','Отключить в уроках'):tr('Include in lessons','Включить в уроках'),()=>update(all=>{const a=all.find(x=>x.id===s.id);if(a)a.active=!a.active}));
@@ -80,7 +80,7 @@ function mount(root){
  el(label,'span',q.gap+' → '+q.key);return box});
  button(preview,tr('Save selected','Добавить выбранные'),()=>{
  const chosen=items.filter((_,i)=>checks[i].checked);if(!chosen.length){status.textContent=tr('Select a question.','Выбери задание.');return}
- if(update(all=>all.unshift({id:crypto.randomUUID(),name:titleText.value.trim()||chosen[0].line.slice(0,45),module:+mod.value,items:chosen,active:true}))){
+ if(update(all=>all.unshift({id:crypto.randomUUID(),name:titleText.value.trim()||tr('Practice','Тренировка')+' · '+new Date().toLocaleDateString(),module:+mod.value,items:chosen,active:true}))){
  preview.replaceChildren();source.value='';titleText.value='';file.value='';status.textContent=tr('Added to lessons and daily practice.','Добавлено в уроки и ежедневную практику.');list.scrollIntoView({block:'nearest'})}
  });
  };

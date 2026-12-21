@@ -288,7 +288,7 @@ function shell(title,sub,html){
 function start(items,mode,l){run={mode,items,l,i:0,marks:[],used:new Set(),rank:1,balance:0};present();}
 function sourceTask(q){
  const l=lessons[4*q.module];
- return task({...l,title:q.name,hint:q.line},'choice','From your text · '+q.name,q.gap,q.key,shuffle(q.options),'personal');
+ return task({...l,title:window.TENav?.language?.()==='ru'?'Мои материалы':'My materials',hint:q.line},'choice',window.TENav?.language?.()==='ru'?'Восстанови слово из текста':'Restore the missing word',q.gap,q.key,shuffle(q.options),'personal');
 }
 function extra(module,count){
  return shuffle(window.SourceLibrary?.questions(module)||[]).slice(0,count).map(sourceTask);
