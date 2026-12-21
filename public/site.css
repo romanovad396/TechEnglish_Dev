@@ -45,3 +45,13 @@ a.step[href="/catalog/"]:after,a.step[href$="/"][data-nav].return-link:after{dis
 .sign-in [hidden],.sign-in [role=status]:empty{display:none!important}
 .sign-in button:disabled{opacity:.65;cursor:wait}
 .sign-in :focus-visible{outline:3px solid #87aafa;outline-offset:3px}
+
+.info{max-width:780px;overflow-wrap:anywhere}
+.info>p{font-size:1.18rem;max-width:60ch}
+.info section{margin:2rem 0;border-top:1px solid #869bd94d}
+.info h2{margin:1.4rem 0 .6rem;font-size:clamp(1.25rem,3vw,1.6rem)}
+.info section p{margin:0;line-height:1.75}
+.info time{font-size:.9rem}
+footer .info-links{width:100%;gap:8px;flex-wrap:wrap}
+footer .info-links a{background:transparent;border:0;padding:8px 4px;margin-right:12px;text-decoration:underline;text-underline-offset:4px}
+footer .info-links a:after{content:none}

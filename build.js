@@ -5,9 +5,12 @@ const origin=new URL(base).origin;
 if(!origin.startsWith('https://'))throw Error('SITE_URL requires HTTPS');
 const paths=JSON.parse(fs.readFileSync('routes.json','utf8'));
 const icons='<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any"><link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">';
+const infoLinks='<nav class="info-links"><a href="/about/" data-ru="О проекте">About</a><a href="/privacy/" data-ru="Конфиденциальность">Privacy</a><a href="/terms/" data-ru="Условия использования">Terms of use</a></nav>';
 for(const path of new Set([...paths,'/account/','/study/'])){
  const file='public'+path+'index.html';
- const html=fs.readFileSync(file,'utf8').replaceAll(icons,'');
+ let html=fs.readFileSync(file,'utf8').replaceAll(icons,'').replaceAll(infoLinks,'');
+ if(path==='/account/'&&!html.includes('</footer>'))html=html.replace('</body>','<footer></footer></body>');
+ html=html.replace('</footer>',infoLinks+'</footer>');
  fs.writeFileSync(file,html.replace('</head>',icons+'</head>'));
 }
 const tag='<script type="module" src="/analytics.js"></script>';
