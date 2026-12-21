@@ -1,6 +1,7 @@
 (()=>{
  const body=document.body, quiet=body.dataset.sky==='quiet';
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const coarse=matchMedia('(pointer: coarse)');
  const isDay=()=>body.classList.contains('light');
  let toggle;
  if(!quiet){
@@ -29,6 +30,14 @@
  body.prepend(sky);
  const ctx=sky.getContext('2d');
  if(!ctx)return;
+ // Reuse two small glow textures instead of allocating a gradient for every bright star on every frame.
+ const glows=[false,true].map(light=>{
+   const sprite=document.createElement('canvas');sprite.width=sprite.height=64;
+   const g=sprite.getContext('2d');
+   const glow=g.createRadialGradient(32,32,0,32,32,32);
+   glow.addColorStop(0,light?'#8866ef77':'#86cfff99');glow.addColorStop(1,'#809fff00');
+   g.fillStyle=glow;g.fillRect(0,0,64,64);return sprite;
+ });
  let stars,links,w,h,frame,time=0,last=0,seed;
  const rand=()=> (seed=seed*16807%2147483647)/2147483647;
  const mouse={x:0,y:0,active:false,touch:false,strength:0};
@@ -56,9 +65,9 @@
  function resize(){
    // The mobile address bar changes innerHeight during a swipe.
    const width=sky.clientWidth,height=sky.clientHeight;
-   if(w===width&&h===height)return;
+   const scale=Math.min(devicePixelRatio||1,coarse.matches?1.5:2);
+   if(w===width&&h===height&&sky.width===Math.floor(width*scale)&&sky.height===Math.floor(height*scale))return;
    w=width;h=height;
-   const scale=Math.min(devicePixelRatio||1,2);
    sky.width=w*scale;sky.height=h*scale;ctx.setTransform(scale,0,0,scale,0,0);
    seed=497;stars=[];links=[];
    const count=Math.min(520,Math.round(w*h/(quiet?4400:2450)));
@@ -121,9 +130,7 @@
      const x=p.sx,y=p.sy,r=p.r+motion*p.pull*1.25;
      const color=light?(p.depth>.6?'#435ab2':'#7946b4'):(p.depth>.6?'#cbf6ff':'#d9cdff');
      if(p.bright||r>1.95){
-       const glow=ctx.createRadialGradient(x,y,0,x,y,r*6);
-       glow.addColorStop(0,light?'#8866ef77':'#86cfff99');glow.addColorStop(1,'#809fff00');
-       ctx.globalAlpha=.95;ctx.fillStyle=glow;ctx.fillRect(x-r*6,y-r*6,r*12,r*12);
+       ctx.globalAlpha=.95;ctx.drawImage(glows[light?1:0],x-r*6,y-r*6,r*12,r*12);
        ctx.fillStyle=light?color:'#fff';
        ctx.beginPath();
        for(let j=0;j<8;j++){
@@ -137,15 +144,17 @@
    }
  }
  function loop(now){
-   if(now-last>=(quiet?40:22)){
-     const dt=Math.min(.06,(now-last)/1000);time+=dt;last=now;draw(dt);
+   // On touch devices render fewer idle frames; animate more often while following the finger.
+   const interval=coarse.matches?(mouse.active||mouse.strength>.03?30:75):(quiet?40:22);
+   if(now-last>=interval){
+     const dt=Math.min(.12,(now-last)/1000);time+=dt;last=now;draw(dt);
    }
    frame=requestAnimationFrame(loop);
  }
  function restart(){
    cancelAnimationFrame(frame);
    if(document.hidden)return;
-   mouse.active=false;mouse.strength=0;draw(0);
+   mouse.active=false;mouse.strength=0;last=performance.now();draw(0);
    if(!reduced.matches)frame=requestAnimationFrame(loop);
  }
  function follow(point,touch){
@@ -167,6 +176,7 @@
  addEventListener('resize',resize);
  document.addEventListener('visibilitychange',restart);
  reduced.addEventListener('change',restart);
+ coarse.addEventListener('change',resize);
  let day=isDay();
  new MutationObserver(()=>{if(isDay()!==day){day=isDay();theme();restart()}}).observe(body,{attributes:true,attributeFilter:['class']});
  resize();

@@ -94,7 +94,12 @@ async function start(){
  if(account)signedIn(account);else guest();
  side.hidden=shell.hidden=false;
  window.TENav.sync();
- for(const name of ['course','mentor','practice','byte-engine','byte','main']){
+ const scripts=['course','mentor','practice','byte-engine','byte','main'];
+ // Fetch in parallel while retaining the existing dependency order.
+ for(const name of scripts){
+  const link=document.createElement('link');link.rel='preload';link.as='script';link.href='/study/'+name+'.js';document.head.append(link);
+ }
+ for(const name of scripts){
   await new Promise((resolve,reject)=>{const el=document.createElement('script');el.src='/study/'+name+'.js';el.onload=resolve;el.onerror=reject;document.body.append(el);});
  }
 }

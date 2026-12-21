@@ -26,10 +26,20 @@ const verification=[['google-site-verification','GOOGLE_SITE_VERIFICATION'],['ya
 const alternates=[['en','/'],['ru','/ru/'],['x-default','/']].map(([lang,path])=>
  '<link rel="alternate" hreflang="'+lang+'" href="'+origin+path+'">').join('');
 const website='<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@type':'WebSite',name:'TechEnglish Dev',alternateName:'TechEnglish.dev',url:origin+'/'})+'</script>';
+// Use the existing editorial metadata; keep all URLs on the stable public origin.
+const escapeAttribute=value=>value.replace(/&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[\da-fA-F]+);)/g,'&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const social=(html,path)=>{
+ const title=html.match(/<title>([\s\S]*?)<\/title>/i)?.[1]?.trim();
+ const description=html.match(/<meta name="description" content="([^"]*)"/i)?.[1];
+ if(!title||!description)throw Error('Missing title or description: '+path);
+ const meta=(key,value,kind='property')=>'<meta '+kind+'="'+key+'" content="'+escapeAttribute(value)+'">';
+ const lang=html.match(/<html[^>]*lang="([^"]+)"/i)?.[1];
+ return meta('og:type','website')+meta('og:site_name','TechEnglish Dev')+meta('og:title',title)+meta('og:description',description)+meta('og:url',origin+path)+meta('og:locale',lang==='ru'?'ru_RU':'en_US')+meta('og:image',origin+'/study/art/hero.png')+meta('og:image:width','976')+meta('og:image:height','656')+meta('twitter:card','summary_large_image','name');
+};
 for(const path of paths){
  const file='public'+path+'index.html';
  const html=fs.readFileSync(file,'utf8').replace(/<!-- seo:start -->[\s\S]*?<!-- seo:end -->/g,'').replaceAll(tag,'').replace(/<link rel="canonical"[^>]*>/g,'');
- fs.writeFileSync(file,html.replace('</head>','<!-- seo:start -->'+(production?tag:'')+(path==='/'?website+verification:'')+(['/', '/ru/'].includes(path)?alternates:'')+'<!-- seo:end -->'+'<link rel="canonical" href="'+origin+path+'"></head>'));
+ fs.writeFileSync(file,html.replace('</head>','<!-- seo:start -->'+(production?tag:'')+social(html,path)+(path==='/'?website+verification:'')+(['/', '/ru/'].includes(path)?alternates:'')+'<!-- seo:end -->'+'<link rel="canonical" href="'+origin+path+'"></head>'));
 }
 fs.writeFileSync('public/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+paths.map(path=>'<url><loc>'+origin+path+'</loc></url>').join('')+'</urlset>');
-fs.writeFileSync('public/robots.txt','User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /study/\nAllow: /study/art/\nDisallow: /account/\nSitemap: '+origin+'/sitemap.xml\n');
+fs.writeFileSync('public/robots.txt','User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: '+origin+'/sitemap.xml\n');

@@ -19,6 +19,7 @@ npm-debug.log*
 
 # Generated for the deployment origin by build.js
 /public/sitemap.xml
+/public/robots.txt
 
 # Editors and operating systems
 .DS_Store
