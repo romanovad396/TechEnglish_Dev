@@ -138,7 +138,7 @@
   });
   const coachBox=host.querySelector('.wl-coach');
   coachBox.innerHTML=art(pose)+'<p>'+esc(title)+'</p>';
-  if(!manual)window.Voice.say(right?1+marks.length%3:7,coachBox);
+  if(!manual)window.Voice.react(right?'correct':'retry',coachBox);
   if(matchMedia('(max-width:850px)').matches)box.before(coachBox);
   box.innerHTML='<div class="wl-review">'+content+'</div>'+action('next',a.marks.length===8?'Finish':'Next','chosen');
   box.querySelector('button').focus();

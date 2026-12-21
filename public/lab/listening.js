@@ -145,7 +145,7 @@
     else if(index===j)b.classList.add('miss');
    });
    $('progress').value=i+1;
-   const line=correct?(t.kind==='Detail'?4:1+i%3):5+i%2;
+   const line=voice.pick(!correct?'listenAgain':assisted?'correct':'heard');
    const last=i===indices.length-1;
    // Keep the second question a listening task, even after the gist check.
    const hold=t.kind==='Main idea'&&!last&&!assisted;
@@ -168,7 +168,7 @@
     try{store().setItem('te-ear-v1',JSON.stringify(history))}catch{note='Progress could not be saved in this browser.'}
     xp=window.Course?.recordListening(id,score)||0;
    }
-   const line=!review.length?8:9;
+   const line=voice.pick(!review.length?'perfect':'finished');
    root.innerHTML=`<section class="wl-box ear-card"><small>${esc(round.title)}</small>
    <h2 tabindex="-1">${score} / ${indices.length} correct by ear</h2>
    ${window.byteFinale({mood:!review.length?'win':score?'pass':'care',xp,rank:window.ByteGame?.rank()||1,english:true})}
