@@ -25,7 +25,7 @@ test('preview build produces unique canonical and social metadata, public sitema
   for(const route of [...routes,'/account/']){
    const page=built('public'+route+'index.html');
    assert.equal(page.split('class="info-links"').length,2,route);
-   for(const slug of ['about','privacy','terms'])assert.ok(page.includes('href="/'+slug+'/"'));
+   for(const slug of ['about','privacy','terms','feedback','install'])assert.ok(page.includes('href="/'+slug+'/"'));
   }
   const sitemap=built('public/sitemap.xml');
   const robots=built('public/robots.txt');

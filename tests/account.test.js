@@ -284,3 +284,16 @@ test('logout renews an expired session to revoke it when possible',async()=>{
  assert.equal(r.calls[2].opts.headers.Authorization,'Bearer testAccess');
  assert(r.cookies.every(c=>c.includes('Max-Age=0')));
 });
+test('feedback uses authenticated identity, validates input and confirms storage',async()=>{
+ const body={action:'feedback',topic:'Idea',message:'Add practice',author:'forged'};
+ assert.equal((await invoke(body)).statusCode,401);
+ const cookie='__Host-te_session=testAccess';
+ const who=[{id:'student'}];
+ assert.equal((await invoke({...body,message:'   '},cookie,[who])).statusCode,400);
+ const r=await invoke(body,cookie,[who,[true]]);
+ assert.equal(r.payload.ok,true);
+ assert.deepEqual(JSON.parse(r.calls[1].opts.body),{p_topic:'Idea',p_message:'Add practice'});
+ assert.equal(r.calls[1].opts.headers.Authorization,'Bearer testAccess');
+ assert.equal((await invoke(body,cookie,[who,[false]])).statusCode,429);
+ assert.equal((await invoke(body,cookie,[who,[{},404]])).statusCode,503);
+});

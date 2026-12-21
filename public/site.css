@@ -55,3 +55,11 @@ a.step[href="/catalog/"]:after,a.step[href$="/"][data-nav].return-link:after{dis
 footer .info-links{width:100%;gap:8px;flex-wrap:wrap}
 footer .info-links a{background:transparent;border:0;padding:8px 4px;margin-right:12px;text-decoration:underline;text-underline-offset:4px}
 footer .info-links a:after{content:none}
+
+#install-app[hidden]{display:none}
+.feedback{max-width:100%}
+.feedback label{display:block;margin-bottom:1rem;font-weight:600}
+.feedback select,.feedback textarea{display:block;width:100%;background:#101a30;color:#f5f6ff;border:1px solid #879ab8;border-radius:12px;font:400 1rem/1.5 system-ui;padding:12px;margin-top:6px;resize:vertical}
+.light .feedback :is(select,textarea){background:white;color:#172448}
+.feedback p{font-size:1rem}
+.feedback button:disabled{opacity:.6}

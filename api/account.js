@@ -75,7 +75,7 @@ export async function handleAccount(req,res,{providerRequest=requestCloudAI}={})
   };
   let token=read('__Host-te_session')||read('te_session');
   const refresh=read('__Host-te_refresh');
-  const request=(path,opts={})=>fetch(base+path,{...opts,redirect:'error',signal:AbortSignal.timeout(10000),headers:{apikey,'Content-Type':'application/json',...(token && ['save','session','mentor','logout'].includes(action) ? {Authorization:'Bearer '+token} : {}),...opts.headers}});
+  const request=(path,opts={})=>fetch(base+path,{...opts,redirect:'error',signal:AbortSignal.timeout(10000),headers:{apikey,'Content-Type':'application/json',...(token && ['feedback','save','session','mentor','logout'].includes(action) ? {Authorization:'Bearer '+token} : {}),...opts.headers}});
   if(action==='logout'){
     res.setHeader('Set-Cookie',[...authCookies(),verifierCookie(''),secureCookie('reset','',0)]);
     let revoked=false;
@@ -96,6 +96,10 @@ export async function handleAccount(req,res,{providerRequest=requestCloudAI}={})
   }
   if(!base||!apikey)return fail(503,'Account service is unavailable.');
   try{
+    if(action==='feedbackReady'){
+      const r=await request('/rest/v1/rpc/site_feedback_ready',{method:'POST',body:'{}'});
+      return res.json({ready:r.ok&&await r.json()===true});
+    }
     if(action==='githubStatus'){
       const settings=await request('/auth/v1/settings');
       const config=settings.ok?await settings.json():{};
@@ -200,7 +204,7 @@ export async function handleAccount(req,res,{providerRequest=requestCloudAI}={})
       if(auth.access_token)res.setHeader('Set-Cookie',authCookies(auth));
       return res.json({signedIn:Boolean(auth.access_token)});
     }
-    if(!['save','session','mentor'].includes(action))return fail(400,'Unknown action.');
+    if(!['feedback','save','session','mentor'].includes(action))return fail(400,'Unknown action.');
     let identity=token?await request('/auth/v1/user'):null;
     if(refresh&&(!identity||[401,403].includes(identity.status))){
       token='';
@@ -217,6 +221,16 @@ export async function handleAccount(req,res,{providerRequest=requestCloudAI}={})
     if(!identity.ok)return fail(503,'Account service unavailable. Try again shortly.');
     const {id,email:userEmail,user_metadata:meta}=await identity.json();
     if(!id)return fail(401,'Please sign in again.');
+    if(action==='feedback'){
+      const {message,topic}=req.body;
+      if(typeof message!=='string'||message.trim().length<5||message.length>500||!['Bug','Idea','Content','Other'].includes(topic))return fail(400,'Invalid feedback.');
+      const result=await request('/rest/v1/rpc/submit_site_feedback',{method:'POST',body:JSON.stringify({p_topic:topic,p_message:message.trim()})});
+      if(!result.ok)return fail(503,'Feedback unavailable.');
+      const saved=await result.json();
+      if(saved===false)return fail(429,'Try again in one minute.');
+      if(saved!==true)return fail(503,'Feedback unavailable.');
+      return res.json({ok:true});
+    }
     if(action!=='session'&&req.body.accountId!==id)return fail(409,'Account changed. Reload the workspace.');
     const endpoint='/rest/v1/study_progress?user_id=eq.'+encodeURIComponent(id);
     if(action==='session'){

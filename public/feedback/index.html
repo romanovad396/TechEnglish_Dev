@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Feedback · TechEnglish Dev</title><meta name="description" content="Tell us what went wrong or what would make your next lesson better."><link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/sky.css"><link rel="stylesheet" href="/nav.css">
+<script defer src="/sky.js"></script><script defer src="/nav.js"></script></head>
+<body data-sky="home"><header><a class="brand" href="/">TechEnglish<b>.dev</b></a><nav><a href="/catalog/">Course</a><a href="/lab/">Practice</a><a href="/account/">My account</a></nav></header>
+<main class="info"><h1 data-ru="Обратная связь">Feedback</h1><p data-ru="Расскажи, что не получилось или как сделать следующий урок удобнее.">Tell us what went wrong or what would make your next lesson better.</p>
+<form id="feedback" class="feedback" method="post">
+<label><span data-ru="Тема">Topic</span><select name="topic"><option value="Bug" data-ru="Ошибка">Bug</option><option value="Content" data-ru="Материалы курса">Course content</option><option value="Idea" data-ru="Идея">Idea</option><option value="Other" data-ru="Другое">Other</option></select></label>
+<label><span data-ru="Сообщение · от 5 до 500 символов">Message · 5–500 characters</span><textarea required minlength="5" maxlength="500" name="message" rows="6"></textarea></label>
+<label><span data-ru="Способ отправки">Delivery</span><select name="channel"><option value="private" data-ru="Лично автору · нужен вход">Private · sign in required</option><option value="public" data-ru="Публичный черновик GitHub">Public GitHub draft</option></select></label>
+<p data-ru="Личный отзыв связан с аккаунтом. Публичный вариант передаёт текст GitHub в адресе черновика. После публикации его увидят все. Не добавляй личные данные, пароли или ключи.">Private feedback is linked to your account. The public option sends text to GitHub in the draft URL. Anyone can read it after publication. Leave out personal data, passwords and keys.</p>
+<button type="submit" disabled data-ru="Отправить лично">Send privately</button>
+<p role="status" id="result"></p>
+<a href="/account/" target="_blank" rel="noopener" data-ru="Войти в новой вкладке">Sign in in a new tab</a>
+</form><script type="module" src="/feedback.js"></script></main><footer><a href="/">TechEnglish.dev</a></footer></body></html>
