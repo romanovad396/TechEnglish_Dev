@@ -284,6 +284,17 @@
 });
  Object.assign(labels,{
   "10 min": "10 мин",
+  "· 6 tasks": "· 6 заданий",
+  "· Passed": "· Пройдено",
+  "✧ Tech Mentor": "✧ ИИ-помощник",
+  "READ": "ЧТЕНИЕ",
+  "VOCABULARY": "ЛЕКСИКА",
+  "GRAMMAR": "ГРАММАТИКА",
+  "WORD ORDER": "ПОРЯДОК СЛОВ",
+  "LISTEN": "АУДИРОВАНИЕ",
+  "REPLY": "ОТВЕТ",
+  "WRITE": "ПИСЬМО",
+  "SPEAK": "УСТНАЯ РЕЧЬ",
   "Open guided lessons. Try any case without an account.": "Открой уроки в учебной панели. Любую рабочую ситуацию можно пройти без аккаунта.",
   "Code editor": "Редактор кода",
   "Interview": "Собеседование",
@@ -394,6 +405,9 @@
   [/^LISTENING \/ ([ABC][12])$/,'АУДИРОВАНИЕ / $1'],
   [/^PORTFOLIO \/ ([ABC][12])$/,'ПОРТФОЛИО / $1'],
   [/^Lessons ([ABC][12])$/,'Уроки $1'],
+  [/^(\d{4}-\d{2}-\d{2})( · | )(active|no activity)$/,(m,date,sep,state)=>date+sep+(state==='active'?'есть активность':'нет активности')],
+  [/^([ABC][12]) \/ (\d+) OF 8 · (Read|Vocabulary|Grammar|Word order|Listen|Reply|Write|Speak)$/,(m,l,n,step)=>l+' / '+n+' из 8 · '+({Read:'Чтение',Vocabulary:'Лексика',Grammar:'Грамматика','Word order':'Порядок слов',Listen:'Аудирование',Reply:'Ответ',Write:'Письмо',Speak:'Устная речь'}[step])],
+
   [/^(\d+) in a row!$/,'$1 подряд!'],
   [/^(\d+) words · You can revise your answer before continuing\.$/,'Слов: $1 · Можно исправить ответ перед продолжением.'],
   [/^(\d+) \/ 6 checked answers correct · Writing and speaking are self-reviewed\.$/,'Верных ответов: $1 / 6 · Письмо и речь проверяются самостоятельно.'],

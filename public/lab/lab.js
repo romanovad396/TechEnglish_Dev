@@ -88,7 +88,7 @@
    controls=(t.voice?action('play','Play')+action('slow','Play slowly')+window.Voice.button('wl-btn')+action('text','Show transcript')+'<p id="wl-script" role="status"></p>':'')+
     '<textarea data-nav id="wl-field" rows="'+(t.model?5:2)+'" lang="en" maxlength="2000" aria-label="Your answer" placeholder="Write in English…"></textarea>'+action('check',t.model?'Compare':'Check','chosen');
   }
-  host.innerHTML=head('cases')+`<div class="wl-top case-bar">${link('level/'+levelOf(c.id),'Back to cases')}${window.Voice.quick()}</div><small>${levelOf(c.id)} / ${i+1} OF 8 · ${steps[i]}</small>
+  host.innerHTML=head('cases')+`<div class="wl-top case-bar">${link('level/'+levelOf(c.id),'Back to cases')}${window.Voice.quick()}</div><small data-nav>${levelOf(c.id)} / ${i+1} OF 8 · ${steps[i]}</small>
    <progress aria-label="Tasks finished" max="8" value="${i}"></progress>
    <div class="wl-grid wl-run"><section class="wl-box"><small>BRIEF / ${modules[Math.floor(c.id/4)]}</small>
    <h2 lang="en">${esc(c.title)}</h2><p lang="en">${esc(c.brief)}</p><div class="wl-coach">${art(mood)}<p>${coach(i,c)}</p></div></section>

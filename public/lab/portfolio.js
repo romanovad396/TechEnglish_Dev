@@ -93,7 +93,7 @@ window.Portfolio=(()=>{
    ];
    find('.wl-checks').innerHTML=checks.map(([yes,t])=>'<p>'+(yes?'✓ ':'○ ')+'<span data-nav>'+t+'</span></p>').join('')+'<small>Writing prompts only. Check accuracy and grammar yourself.</small>';
    find('[role=status]').textContent='';
-   if(isCV)preview.innerHTML='<section id="resume-print" lang="en">'+(resume(d,true)||'<span data-nav>Start writing to see your résumé.</span>')+'</section>';
+   if(isCV){const output=resume(d,true);preview.innerHTML='<section id="resume-print" lang="en"'+(output?' data-no-i18n':'')+'>'+(output||'<span data-nav>Start writing to see your résumé.</span>')+'</section>';}
    else{
     find('[data-output=preview]').disabled=find('[data-output=app]').disabled=!ready;
     find('[data-output=doc]').disabled=!checks.every(([yes])=>yes);
