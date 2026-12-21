@@ -31,6 +31,88 @@ function questions(module){
  try{return read().filter(s=>s.active&&(module==null||s.module===module)).flatMap(s=>s.items.map(q=>({...q,name:s.name,module:s.module})))}
  catch{return []}
 }
+function resources(root){
+ const section=document.createElement('section');section.className='card src-panel';
+ root.append(section);
+ const add=(parent,tag,en,ru)=>{
+  const node=document.createElement(tag);node.textContent=en;if(ru)node.dataset.ru=ru;parent.append(node);return node;
+ };
+ add(section,'h2','Practice with real sources','Практика по источникам');
+ add(section,'p','Choose a task, try it in English, then compare with the sample.','Выбери задание, ответь по-английски и сравни с примером.');
+ const links=[
+ [
+  "Google Technical Writing",
+  "B1–B2",
+  "Rewrite for a new teammate. “The configuration file should be updated by the developer prior to startup.”",
+  "Перепиши инструкцию для нового коллеги. “The configuration file should be updated by the developer prior to startup.”",
+  "Update the configuration file before you start the app.",
+  "https://developers.google.com/tech-writing"
+ ],
+ [
+  "IEEE English for Technical Professionals",
+  "B2–C1",
+  "Tell a client why a release is late. Give the reason and a specific time for the next update. External course access may require a subscription.",
+  "Объясни клиенту задержку релиза. Назови причину и время следующего сообщения. Для внешнего курса может понадобиться подписка.",
+  "We found a payment error during testing. I’ll send you an update by 3 pm UTC.",
+  "https://innovate.ieee.org/ieee-english-for-technical-professionals/"
+ ],
+ [
+  "freeCodeCamp · English for Developers",
+  "A2",
+  "Introduce yourself to a new team in three sentences. Include your role, one tool and a daily task.",
+  "Представься новой команде в трёх предложениях. Укажи роль, инструмент и ежедневную задачу.",
+  "I’m a junior developer. I use Git. I check the issue tracker every morning.",
+  "https://www.freecodecamp.org/learn/a2-english-for-developers/"
+ ],
+ [
+  "MDN Web Docs",
+  "A2–B1",
+  "Look up the HTML button element. Explain when you would use a button instead of a link.",
+  "Найди описание элемента button в HTML. Объясни, когда нужна кнопка вместо ссылки.",
+  "Use a button to save changes. Use a link to open the help page.",
+  "https://developer.mozilla.org/en-US/"
+ ],
+ [
+  "Awesome English for Developers",
+  "B1–C1",
+  "Choose one resource from the list. Recommend it to a teammate and name one task it could help with.",
+  "Выбери ресурс из подборки. Порекомендуй его коллеге и назови задачу, в которой он поможет.",
+  "Try this writing guide before you submit your first bug report. It shows how to describe the steps clearly.",
+  "https://github.com/ksushbush/awesome-english-for-developers"
+ ],
+ [
+  "Real Engineering",
+  "B1–C2",
+  "Watch a short segment twice. Repeat one sentence in the speaker’s rhythm. Close the video and explain the problem, solution and trade-off in 45 seconds.",
+  "Посмотри короткий фрагмент дважды. Повтори одну фразу в ритме диктора. Закрой видео и за 45 секунд опиши проблему, решение и компромисс.",
+  "The main challenge was … The engineers solved it by … The downside was …",
+  "https://www.youtube.com/@RealEngineering"
+ ]
+];
+ for(const [name,level,en,ru,model,url] of links){
+  const panel=add(section,'details','');panel.style.cssText='padding:15px 0;border-top:1px solid #8089aa55';
+  const title=add(panel,'summary',level+' · '+name);title.style.cssText='cursor:pointer;font-weight:600';
+  add(panel,'p',en,ru);
+  const link=add(panel,'a','Open source ↗','Открыть источник ↗');link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.style.cssText='color:inherit;text-decoration:underline';
+  if(name==='Real Engineering'){
+   const line=add(panel,'p','');
+   const clock=add(line,'button','Start 45 s','Начать · 45 с');clock.className='softbtn';clock.type='button';
+   const output=add(line,'output','');output.style.marginLeft='12px';
+   clock.onclick=()=>{
+    clock.disabled=true;const end=Date.now()+45000;
+    const tick=()=>{
+     const left=Math.max(0,Math.ceil((end-Date.now())/1000));
+     output.textContent=left?'0:'+String(left).padStart(2,'0'):tr('Done!','Готово!');
+     if(!left||!clock.isConnected||!panel.open){clearInterval(id);clock.disabled=false}
+    };
+    const id=setInterval(tick,250);tick();
+   };
+  }
+  const answer=add(panel,'details','');answer.style.marginTop='14px';
+  add(answer,'summary','Compare with a sample','Сравнить с примером').style.cursor='pointer';
+  add(answer,'p',model).lang='en';
+ }
+}
 function mount(root){
  const modules=window.Course.sourceModules();
  root.innerHTML=`<section class="src-panel card"><h2 data-ru="Мои материалы">My materials</h2>
@@ -85,6 +167,7 @@ function mount(root){
  });
  };
  try{renderList()}catch{status.textContent=tr('Storage unavailable','Хранилище недоступно')}
+ resources(root);
  window.TENav.sync(root);
 }
 window.SourceLibrary={analyze,mount,questions};

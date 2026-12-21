@@ -376,7 +376,7 @@ function browse(level=data.level){
 function present(){
  view='task';const r=run,t=r.items[r.i],l=t.l;const total=r.mode==='test'?20:r.items.length;selected=[];bank=[];
  if(t.type==='order')bank=shuffle(t.ref.split(' '));
- const prompt='<div class="ce-prompt" '+(r.mode==='test'||t.source==='lex'||t.type==='dictation'?'data-no-gloss':'data-gloss')+' lang="en">'+esc(t.prompt)+'</div>';
+ const prompt='<div class="ce-prompt" '+(r.mode==='test'||t.byteCard||t.source==='lex'||t.type==='dictation'?'data-no-gloss':'data-gloss')+' lang="en">'+esc(t.prompt)+'</div>';
  let input='';
  if(t.options)input='<div class="ce-options" lang="en">'+t.options.map((o,i)=>btn('option-'+i,esc(o))).join('')+'</div>';
  else if(t.type==='order')input='<div class="ce-answerbank" aria-label="Your sentence"></div><div class="ce-bank" lang="en"></div>'+btn('check','Check','ce-main');
@@ -410,6 +410,7 @@ async function check(option){
  if(t.type==='writing'&&correct===true&&norm(value)===norm(t.ref))explanation='Your answer matches the example.';
  if(t.source==='lex')explanation=t.l.word+' — '+t.l.meaning+'.';
  if(t.type==='choice'&&t.source==='dialog')explanation='Match the subject, action and time in the question.';
+ if(t.byteCard)window.ByteReview.rate(t.byteCard,correct===true);
  r.chain=correct===true?(r.chain||0)+1:0;r.marks.push({correct,l:t.l.id,personal:t.source==='personal'});
  if(correct===false&&r.mode!=='test'&&t.source!=='personal'){data.errors[t.l.id]=(data.errors[t.l.id]||0)+1;save();}
  if(r.mode==='test'){r.balance+=correct?1:-1;if(Math.abs(r.balance)>=2){r.rank=Math.min(5,Math.max(0,r.rank+Math.sign(r.balance)));r.balance=0;}}
@@ -457,20 +458,31 @@ function warmup(){
   try{sessionStorage.setItem(key,String(index))}catch{}
   return options[index];
  });
- start([...items,...extra(null,2)],'warm',pool[0]);
+ const repeats=(window.ByteReview?.due()||[]).slice(0,3).map(card=>
+  task({...pool[0],hint:card.word+' — '+card.meaning,module:'Byte'},'input',window.TENav?.language?.()==='ru'?'Вспомни по-английски':'Recall in English',card.meaning,card.word,null,'personal',{byteCard:card}));
+ start([...items,...repeats,...extra(null,2)],'warm',pool[0]);
 }
 function drill(id){const l=lessons[id];view='rule';shell(l.title,l.level+' · short review','<div class="ce-feedback"><b data-nav>Rule</b><p>'+esc(l.hint)+'</p></div><div class="ce-prompt" lang="en">'+esc(clean(l.one))+'</div>'+btn('quick-'+id,'Practise · 3 tasks','ce-main'));}
 let filterLevel='',filterModule='',reviewCards=[],reviewAt=0;
+function byteList(){
+ const rows=window.ByteReview?.cards()||[];
+ const russian=window.TENav?.language?.()==='ru';
+ const title=russian?'Словарь Byte':'Byte vocabulary';
+ const note=russian?'Переводы на этом устройстве. Повторение через 1, 3, 7, 14 и 30 дней.':'Translations on this device. Review after 1, 3, 7, 14 and 30 days.';
+ return '<details class="ce-word" '+(rows.length?'open':'')+'><summary>'+title+' · '+rows.length+'</summary><p>'+note+'</p>'+
+ rows.map((w,i)=>'<div class="ce-row"><span data-no-i18n>'+esc(w.word)+' — '+esc(w.meaning)+'<br><small>'+(russian?'Повторить':'Review')+' · '+esc(w.due)+'</small></span>'+btn('forget-'+i,russian?'Убрать':'Remove')+'</div>').join('')+'</details>';
+}
 function vocabulary(){
  view='vocab'; const vals=Object.values(data.words),visible=vals.filter(w=>(!filterLevel||w.level===filterLevel)&&(!filterModule||w.module===filterModule));
  const options=(vs,picked)=>vs.map(s=>'<option '+(picked===s?'selected':'')+'>'+esc(s)+'</option>').join('');
- shell('My words','Spaced repetition','<p>Review your words after 1, 3, 7, 14 and 30 days.</p><div class="ce-toolbar">'+btn('srs','Review words','ce-main')+btn('collection','Add words')+(vals.length?btn('export','Download CSV'):'')+'</div>'+(vals.length?'<div class="ce-filters"><label>Level<select name="ceLevel"><option value="">All levels</option>'+options(levels,filterLevel)+'</select></label><label>Topic<select name="ceModule"><option value="">All topics</option>'+options([...new Set(vals.map(w=>w.module))],filterModule)+'</select></label></div>':'')+
+ shell('My words','Spaced repetition','<p>Review your words after 1, 3, 7, 14 and 30 days.</p><div class="ce-toolbar">'+btn('srs','Review words','ce-main')+btn('collection','Add words')+(vals.length?btn('export','Download CSV'):'')+'</div>'+byteList()+(vals.length?'<div class="ce-filters"><label>Level<select name="ceLevel"><option value="">All levels</option>'+options(levels,filterLevel)+'</select></label><label>Topic<select name="ceModule"><option value="">All topics</option>'+options([...new Set(vals.map(w=>w.module))],filterModule)+'</select></label></div>':'')+
  (visible.length?visible.map(w=>'<article class="ce-word"><small>'+esc(w.level)+' · '+esc(w.module)+'</small><h3>'+esc(w.word)+' <span>'+esc(w.meaning)+'</span></h3><p>'+esc(w.example)+'</p><small>Review · '+esc(w.due)+'</small></article>').join(''):'<p>'+ (vals.length?'No words match these filters.':'Add words from the course or finish a lesson.')+'</p>'));
 }
 function filterChange(e){if(e.target.name==='ceLevel')filterLevel=e.target.value;else if(e.target.name==='ceModule')filterModule=e.target.value;else return;vocabulary();}
 function collection(level=data.level){view='collection';shell('Course words','My words','<div class="ce-tabs">'+levels.map(l=>btn('words-'+l,l,l===level?'ce-selected':'')).join('')+'</div>'+lessons.filter(l=>l.level===level).map(l=>'<div class="ce-word"><h3>'+esc(l.word)+' <span>'+esc(l.meaning)+'</span></h3>'+btn('add-'+l.id,data.words[l.word]?'✓ Added':'Add','ce-secondary')+'</div>').join('')+btn('vocab','My words'));}
 function review(){
- reviewCards=Object.values(data.words).filter(w=>w.due<=day());reviewAt=0;
+ reviewCards=[...(window.ByteReview?.due()||[]).map(w=>({...w,byte:true,module:'Byte',level:data.level,example:window.TENav?.language?.()==='ru'?'Вспомни перевод и составь фразу.':'Recall the meaning and say a sentence.'})),...Object.values(data.words).filter(w=>w.due<=day())];reviewAt=0;
+ if(!reviewCards.length&&window.ByteReview?.cards().length){const next=[...window.ByteReview.cards(),...Object.values(data.words)].map(w=>w.due).sort()[0];shell('Byte','My words','<p>'+(window.TENav?.language?.()==='ru'?'Следующее повторение':'Next review')+' · '+esc(next)+'</p>'+btn('vocab','My words'));return}
  if(!reviewCards.length){shell('Word review','My words','<p>'+(Object.keys(data.words).length?'All done for today. Next review · '+Object.values(data.words).map(w=>w.due).sort()[0]+'.':'Add some course words to start.')+'</p>'+btn('collection','Choose words','ce-main'));return;}
  showCard();
 }
@@ -479,7 +491,7 @@ function showCard(revealed=false){
  if(!w){shell('Review complete','My words','<p>Cards reviewed · '+reviewAt+'. Review dates updated.</p>'+(window.ByteGame?.finale('done')||'')+btn('vocab','My words','ce-main'));return;}
  shell(w.word,'Card '+(reviewAt+1)+' / '+reviewCards.length,'<p>'+esc(w.level)+' · '+esc(w.module)+'</p><div class="ce-prompt" lang="en">'+esc(w.example)+'</div>'+(revealed?'<p class="ce-summary" data-no-i18n lang="en">'+esc(w.meaning)+'</p>'+btn('remember','I remember','ce-main')+' '+btn('again','Review tomorrow'):btn('flip','Show meaning','ce-main')));
 }
-function rate(familiar){const w=reviewCards[reviewAt],interval=[1,3,7,14,30],d=new Date();d.setDate(d.getDate()+(familiar?interval[w.step]:1));w.step=familiar?Math.min(4,w.step+1):0;w.due=day(d);activity();save();reviewAt++;showCard();}
+function rate(familiar){const w=reviewCards[reviewAt];if(w.byte){window.ByteReview.rate(w,familiar);reviewAt++;showCard();return}const interval=[1,3,7,14,30],d=new Date();d.setDate(d.getDate()+(familiar?interval[w.step]:1));w.step=familiar?Math.min(4,w.step+1):0;w.due=day(d);activity();save();reviewAt++;showCard();}
 function exportCsv(){
  const cell=s=>{
   let value=String(s);
@@ -504,6 +516,7 @@ function click(e){
  if(action==='pick'||action==='remove'){const i=+param;if(action==='pick'&&!selected.includes(i))selected.push(i);if(action==='remove')selected=selected.filter(v=>v!==i);return drawBank();}
  if(action==='vocab')return vocabulary();if(action==='collection')return collection();if(action==='words')return collection(param);
  if(action==='add'){addWord(lessons[+param]);b.textContent='✓ Added';return;}
+ if(action==='forget'){const w=window.ByteReview.cards()[+param];if(w)window.ByteReview.remove(w.word);return vocabulary()}
  if(action==='srs')return review();if(action==='flip')return showCard(true);if(action==='remember')return rate(true);if(action==='again')return rate(false);if(action==='export')return exportCsv();
 }
 window.Course={glossaryEntries:()=>lessons.map(l=>[l.word,variants[l.id][5],l.meaning]),sourceTest,sourceModules:()=>modules.flatMap((pair,i)=>pair.map(m=>levels[i]+' · '+m)),recordListening,recordCase,open,placement,vocabulary,review,browse,stats,warmup,drill,journey,nextJourneyLesson,recordGameActivity,setGoal(minutes,focus,level){if(levels.includes(level)){data.level=level;window.TENav?.setLevel(level)}if([5,10,20].includes(Number(minutes)))data.goal=Number(minutes);if(goals.includes(focus))data.focus=focus;save();},titles:()=>levels.map((level,i)=>({level,title:modules[i][0],topic:modules[i].join(' · '),count:8}))};

@@ -1,5 +1,33 @@
 (()=>{
 'use strict';
+// Keep translated snippets outside cloud-synced progress.
+const deckKey=()=> 'te-byte-review-v1:'+(window.sourceOwner||'guest');
+const localDay=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+function after(days,now=new Date()){
+ const date=new Date(now);date.setDate(date.getDate()+days);return localDay(date);
+}
+function cards(){
+ try{
+  const rows=JSON.parse(localStorage.getItem(deckKey())||'[]');
+  return rows.filter(c=>typeof c?.word==='string'&&typeof c.meaning==='string'&&typeof c.due==='string'&&Number.isInteger(c.step)&&c.step>=0&&c.step<=4);
+ }catch{return []}
+}
+function writeDeck(rows){
+ try{localStorage.setItem(deckKey(),JSON.stringify(rows));return true}catch{return false}
+}
+function remember(word,meaning){
+ const rows=cards();
+ if(rows.some(c=>c.word===word))return true;
+ return writeDeck([...rows,{word,meaning,due:after(1),step:0}]);
+}
+function rateTranslation(card,ok){
+ const rows=cards(),c=rows.find(x=>x.word===card.word);
+ if(!c||c.due!==card.due||c.step!==card.step)return false;
+ c.step=ok?Math.min(4,c.step+1):0;
+ c.due=after([1,3,7,14,30][c.step]);
+ return writeDeck(rows);
+}
+window.ByteReview={cards,rate:rateTranslation,remove:word=>writeDeck(cards().filter(c=>c.word!==word)),due:()=>cards().filter(c=>c.due<=after(0)).sort((a,b)=>a.due.localeCompare(b.due))};
 const dictionary=new Map();
 const terms=`desk|письменный стол
 keyboard|клавиатура
@@ -189,6 +217,7 @@ function show(root,range){
  line.setAttribute('aria-live','polite');
  const reveal=add('button',ru()?'Показать перевод':'Show Russian translation');
  const info=add('small','');
+ const notice=add('small',ru()?'Перевод сохранится на этом устройстве.':'The translation will be saved on this device.');
  const anchor=range.getBoundingClientRect();
  (root.closest('dialog')||document.body).append(box);
  function position(){
@@ -213,6 +242,15 @@ function show(root,range){
     if(!result||result.toLowerCase()===key)throw Error();
    }
    line.textContent=result;line.lang='ru';used.add(key);reveal.remove();count();
+   if(box.isConnected){
+    notice.remove();const saved=remember(key,result);
+    const savedNote=add('small',saved?(window.sourceOwner&&!window.guestMode?(ru()?'В словаре Byte на устройстве':'In Byte on this device'):(ru()?'В гостевом словаре Byte':'In the guest Byte deck')):(ru()?'Не удалось сохранить':'Could not save'));
+    if(saved){
+     const undo=add('button',ru()?'Убрать из Byte':'Remove from Byte');
+     undo.style.marginTop='8px';
+     undo.onclick=()=>{if(window.ByteReview.remove(key)){undo.remove();savedNote.textContent=ru()?'Убрано из словаря':'Removed from deck';position()}};
+    }
+   }
   }catch{line.textContent=ru()?'Перевода на этом устройстве нет. Попробуй выделить одно слово.':'No translation on this device. Try selecting one word.';reveal.remove()}
   position();
  };
