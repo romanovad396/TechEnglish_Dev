@@ -243,3 +243,21 @@ Open /study/#team to rehearse six three-turn workplace conversations (A1–C2). 
 ### Workspace navigation
 
 Overview prioritizes the next lesson, then Byte's review plan. Practice and the expandable Skill trainers menu provide access to listening, pronunciation, team chat, cases and Developer Universe. New learners can skip the three-step introduction and reopen Quick guide from the sidebar. Dismissal is local to the current guest or account. Settings opens on request and keeps guest reset below Save.
+
+## Управление аккаунтом
+
+Для действующей базы с таблицей site_feedback примените в Supabase SQL Editor файл supabase/migrations/20261221_account_management.sql. Для новой базы миграция включена в schema.sql. Сервисный ключ не нужен. До применения миграции операции управления недоступны.
+
+Проверьте UUID владельца в Authentication → Users. Выдайте роль только подтверждённому владельцу из SQL Editor, заменив YOUR_UUID. Отзыв роли выполняется удалением соответствующей строки из public.te_administrators.
+
+```sql
+insert into public.te_administrators(user_id)
+select id from auth.users where id='YOUR_UUID'::uuid and email_confirmed_at is not null
+on conflict do nothing returning user_id;
+```
+
+Настройки → Управление аккаунтом → Панель администратора. Панель показывает количество аккаунтов, регистрации за неделю, число записей прогресса и отзывы. Фильтр применяется к последним 50 сообщениям. Тексты могут содержать персональные данные. Роль каждый раз проверяется в базе.
+
+Удаление доступно обычному пользователю первые пять минут после входа. Введите DELETE в отдельном диалоге. Функция проверяет действующую сессию, получает владельца из auth.uid() и удаляет его запись. Связанные записи удаляются по внешним ключам. Браузер очищает локальные наборы, карточки, отметки чата и гида текущего аккаунта. Остальные устройства требуют отдельной очистки. Гостевые данные сохраняются.
+
+Проверка на тестовом проекте после миграции — войти двумя тестовыми аккаунтами, выдать роль одному, проверить недоступность отчёта второму и невозможность удаления администратором. После повторного входа удалить только одноразовый тестовый аккаунт. Сверить связанные строки и сохранность второго профиля. При ошибке проверить журнал PostgreSQL и связи auth.users. Не отключать внешние ключи.

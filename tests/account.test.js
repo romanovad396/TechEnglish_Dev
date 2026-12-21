@@ -297,3 +297,41 @@ test('feedback uses authenticated identity, validates input and confirms storage
  assert.equal((await invoke(body,cookie,[who,[false]])).statusCode,429);
  assert.equal((await invoke(body,cookie,[who,[{},404]])).statusCode,503);
 });
+
+const person={id:'one',email},sessionCookie='__Host-te_session=testAccess';
+const remove={action:'deleteSelf',accountId:'one',confirmation:'DELETE'};
+const admin={action:'adminSummary',accountId:'one'};
+const access={recent:true,admin:false};
+test('management rejects guests, stale owners and cross-origin requests',async()=>{
+ for(const body of [remove,admin,{action:'accountAccess',accountId:'one'}]){
+  assert.equal((await invoke(body)).statusCode,401);
+  assert.equal((await invoke(body,sessionCookie,[],'https://else.test')).statusCode,403);
+  const stale=await invoke(body,sessionCookie,[[{id:'two'}]]);
+  assert.equal(stale.statusCode,409);assert.equal(stale.calls.length,1);
+ }
+});
+test('roles, recent login and exact confirmation are mandatory',async()=>{
+ for(const [body,role,status] of [[{...admin,admin:true},access,403],[remove,{...access,admin:true},403],[remove,{...access,recent:false},403],[{...remove,confirmation:'delete'},access,400],[remove,null,401]]){
+  const r=await invoke(body,sessionCookie,[[person],[role]]);
+  assert.equal(r.statusCode,status);assert.equal(r.calls.length,2);
+ }
+});
+test('summary strips author and extra fields',async()=>{
+ const data={users:2,newWeek:1,progress:1,feedbackCount:1,feedback:[{topic:'Bug',message:'hello',author:'hidden',created_at:'today'}]};
+ const r=await invoke(admin,sessionCookie,[[person],[{...access,admin:true}],[data]]);
+ assert.equal(r.payload.users,2);assert.equal(r.payload.feedback[0].author,undefined);
+ assert.match(r.calls.at(-1).url,/te_admin_summary$/);
+});
+test('self deletion sends no target and clears session only on success',async()=>{
+ for(const [result,status,expected] of [[true,200,200],[false,200,403],[{},503,503]]){
+  const r=await invoke({...remove,user_id:'two'},sessionCookie,[[person],[access],[result,status]]);
+  assert.equal(r.statusCode,expected);assert.equal(Boolean(r.cookies),expected===200);
+  assert.deepEqual(JSON.parse(r.calls.at(-1).opts.body),{p_confirmation:'DELETE'});
+  assert.equal(r.calls.at(-1).opts.headers.Authorization,'Bearer testAccess');
+  if(expected===200)assert.ok(r.cookies.some(c=>c.includes('__Host-te_session=;')));
+ }
+});
+test('missing migration fails closed',async()=>{
+ const r=await invoke(remove,sessionCookie,[[person],[{},404]]);
+ assert.equal(r.statusCode,503);assert.equal(r.calls.length,2);
+});

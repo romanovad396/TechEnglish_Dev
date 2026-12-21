@@ -75,7 +75,7 @@ export async function handleAccount(req,res,{providerRequest=requestCloudAI}={})
   };
   let token=read('__Host-te_session')||read('te_session');
   const refresh=read('__Host-te_refresh');
-  const request=(path,opts={})=>fetch(base+path,{...opts,redirect:'error',signal:AbortSignal.timeout(10000),headers:{apikey,'Content-Type':'application/json',...(token && ['feedback','save','session','mentor','logout'].includes(action) ? {Authorization:'Bearer '+token} : {}),...opts.headers}});
+  const request=(path,opts={})=>fetch(base+path,{...opts,redirect:'error',signal:AbortSignal.timeout(10000),headers:{apikey,'Content-Type':'application/json',...(token && ['accountAccess','adminSummary','deleteSelf','feedback','save','session','mentor','logout'].includes(action) ? {Authorization:'Bearer '+token} : {}),...opts.headers}});
   if(action==='logout'){
     res.setHeader('Set-Cookie',[...authCookies(),verifierCookie(''),secureCookie('reset','',0)]);
     let revoked=false;
@@ -204,7 +204,7 @@ export async function handleAccount(req,res,{providerRequest=requestCloudAI}={})
       if(auth.access_token)res.setHeader('Set-Cookie',authCookies(auth));
       return res.json({signedIn:Boolean(auth.access_token)});
     }
-    if(!['feedback','save','session','mentor'].includes(action))return fail(400,'Unknown action.');
+    if(!['accountAccess','adminSummary','deleteSelf','feedback','save','session','mentor'].includes(action))return fail(400,'Unknown action.');
     let identity=token?await request('/auth/v1/user'):null;
     if(refresh&&(!identity||[401,403].includes(identity.status))){
       token='';
@@ -232,6 +232,29 @@ export async function handleAccount(req,res,{providerRequest=requestCloudAI}={})
       return res.json({ok:true});
     }
     if(action!=='session'&&req.body.accountId!==id)return fail(409,'Account changed. Reload the workspace.');
+    if(['accountAccess','adminSummary','deleteSelf'].includes(action)){
+      const rpc=(name,args={})=>request('/rest/v1/rpc/'+name,{method:'POST',body:JSON.stringify(args)});
+      const accessResponse=await rpc('te_account_access');
+      if(!accessResponse.ok)return fail(503,'Account management unavailable.');
+      const access=await accessResponse.json();
+      if(!access||typeof access.admin!=='boolean'||typeof access.recent!=='boolean')return fail(401,'Sign in again.');
+      if(action==='accountAccess')return res.json({admin:access.admin,recent:access.recent});
+      if(action==='adminSummary'){
+        if(!access.admin)return fail(403,'Forbidden.');
+        const result=await rpc('te_admin_summary');
+        if(!result.ok)return fail(result.status===403?403:503,'Report unavailable.');
+        const {users,newWeek,progress,feedbackCount,feedback}=await result.json();
+        if(![users,newWeek,progress,feedbackCount].every(Number.isSafeInteger)||!Array.isArray(feedback))return fail(503,'Report unavailable.');
+        return res.json({users,newWeek,progress,feedbackCount,feedback:feedback.slice(0,50).map(({created_at,topic,message})=>({created_at,topic,message}))});
+      }
+      if(access.admin||!access.recent)return fail(403,'Recent non-admin sign-in required.');
+      if(req.body.confirmation!=='DELETE')return fail(400,'Confirmation required.');
+      const removed=await rpc('te_delete_self',{p_confirmation:'DELETE'});
+      if(!removed.ok)return fail(503,'Deletion could not be confirmed.');
+      if(await removed.json()!==true)return fail(403,'Deletion refused.');
+      res.setHeader('Set-Cookie',[...authCookies(),verifierCookie(''),secureCookie('reset','',0)]);
+      return res.json({deleted:true});
+    }
     const endpoint='/rest/v1/study_progress?user_id=eq.'+encodeURIComponent(id);
     if(action==='session'){
       const r=await request(endpoint+'&select=data,version');if(!r.ok)return fail(503,'Progress storage is unavailable.');
