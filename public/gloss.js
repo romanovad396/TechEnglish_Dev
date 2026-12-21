@@ -23,8 +23,8 @@ function remember(word,meaning){
 function rateTranslation(card,ok){
  const rows=cards(),c=rows.find(x=>x.word===card.word);
  if(!c||c.due!==card.due||c.step!==card.step)return false;
- c.step=ok?Math.min(4,c.step+1):0;
- c.due=after([1,3,7,14,30][c.step]);
+ c.step=ok==='hard'?Math.max(0,c.step-1):ok?Math.min(4,c.step+1):0;
+ c.due=after(ok==='hard'?1:[1,3,7,14,30][c.step]);
  return writeDeck(rows);
 }
 window.ByteReview={cards,rate:rateTranslation,remove:word=>writeDeck(cards().filter(c=>c.word!==word)),due:()=>cards().filter(c=>c.due<=after(0)).sort((a,b)=>a.due.localeCompare(b.due))};

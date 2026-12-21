@@ -435,7 +435,7 @@ function browse(level=data.level){
 function present(){
  view='task';const r=run,t=r.items[r.i],l=t.l;const total=r.mode==='test'?20:r.items.length;selected=[];bank=[];
  if(t.type==='order')bank=shuffle(t.ref.split(' '));
- const prompt='<div class="ce-prompt" '+(r.mode==='test'||t.byteCard||t.source==='lex'||t.type==='dictation'?'data-no-gloss':'data-gloss')+' lang="en">'+esc(t.prompt)+'</div>';
+ const prompt='<div class="ce-prompt" '+(r.mode==='test'||t.byteCard||t.courseCard||t.source==='lex'||t.type==='dictation'?'data-no-gloss':'data-gloss')+' lang="en">'+esc(t.prompt)+'</div>';
  let input='';
  if(t.options)input='<div class="ce-options" lang="en">'+t.options.map((o,i)=>btn('option-'+i,esc(o))).join('')+'</div>';
  else if(t.type==='order')input='<div class="ce-answerbank" aria-label="Your sentence"></div><div class="ce-bank" lang="en"></div>'+btn('check','Check','ce-main');
@@ -470,6 +470,11 @@ async function check(option){
  if(t.source==='lex')explanation=t.l.word+' — '+t.l.meaning+'.';
  if(t.type==='choice'&&t.source==='dialog')explanation='Match the subject, action and time in the question.';
  if(t.byteCard)window.ByteReview.rate(t.byteCard,correct===true);
+ if(t.courseCard)reschedule(t.courseCard,correct===true);
+ if(r.mode==='warm'&&correct===true&&t.source!=='personal'&&data.errors[t.l.id]>0){
+  if(--data.errors[t.l.id]===0)delete data.errors[t.l.id];
+  save();
+ }
  r.chain=correct===true?(r.chain||0)+1:0;r.marks.push({correct,l:t.l.id,personal:t.source==='personal'});
  if(correct===false&&r.mode!=='test'&&t.source!=='personal'){data.errors[t.l.id]=(data.errors[t.l.id]||0)+1;save();}
  if(r.mode==='test'){r.balance+=correct?1:-1;if(Math.abs(r.balance)>=2){r.rank=Math.min(5,Math.max(0,r.rank+Math.sign(r.balance)));r.balance=0;}}
@@ -507,8 +512,18 @@ function finish(){
  save();shell(r.mode==='test'?'Placement complete':'Practice complete','Results', '<p class="ce-summary">'+esc(note)+'</p>'+(window.ByteGame?.finale(r.mode==='test'?(c<10?'start':'test'):c===r.items.length?'win':c+unclear===r.items.length?'done':c>=.8*r.items.length?'pass':'care',xp)||'')+actions);
  window.Voice?.say(c===r.items.length?8:9,modal);
 }
+function weakTopics(){
+ return lessons.filter(l=>data.errors[l.id]>0).sort((a,b)=>data.errors[b.id]-data.errors[a.id]);
+}
+function bytePlan(){
+ const cards=[...Object.values(data.words),...(window.ByteReview?.cards()||[])];
+ const dates=cards.map(c=>c.due).sort();
+ return {topics:weakTopics().slice(0,3).map(l=>({id:l.id,title:l.title,count:data.errors[l.id]})),
+ due:dates.filter(d=>d<=day()).length,next:dates.find(d=>d>day()),total:dates.length};
+}
 function warmup(){
- const pool=shuffle(lessons.filter(l=>l.level===data.level)).slice(0,5);
+ const priority=weakTopics().filter(l=>l.level===data.level).slice(0,3);
+ const pool=[...priority,...shuffle(lessons.filter(l=>l.level===data.level&&!priority.includes(l)))].slice(0,5);
  const items=pool.map(l=>{
   const options=[choice(l),choice(l,true),alternative(l,0),alternative(l,1),glossary(l)];
   const key='te-warm-'+l.id;
@@ -518,8 +533,10 @@ function warmup(){
   try{sessionStorage.setItem(key,String(index))}catch{}
   return options[index];
  });
- const repeats=(window.ByteReview?.due()||[]).slice(0,3).map(card=>
-  task({...pool[0],hint:card.word+' — '+card.meaning,module:'Byte'},'input',window.TENav?.language?.()==='ru'?'Вспомни по-английски':'Recall in English',card.meaning,card.word,null,'personal',{byteCard:card}));
+ const repeats=[...(window.ByteReview?.due()||[]).map(card=>({card,byte:true})),
+ ...Object.values(data.words).filter(card=>card.due<=day()).map(card=>({card}))]
+ .sort((a,b)=>a.card.due.localeCompare(b.card.due)).slice(0,3).map(({card,byte})=>
+  task({...pool[0],hint:card.word+' — '+card.meaning,module:'Byte'},'input',window.TENav?.language?.()==='ru'?'Вспомни по-английски':'Recall in English',card.meaning,card.word,null,'personal',byte?{byteCard:card}:{courseCard:card}));
  start([...items,...repeats,...extra(null,2)],'warm',pool[0]);
 }
 function drill(id){const l=lessons[id];view='rule';shell(l.title,l.level+' · short review','<div class="ce-feedback"><b data-nav>Rule</b><p>'+esc(l.hint)+'</p></div><div class="ce-prompt" lang="en">'+esc(clean(l.one))+'</div>'+btn('quick-'+id,'Practise · 3 tasks','ce-main'));}
@@ -541,7 +558,7 @@ function vocabulary(){
 function filterChange(e){if(e.target.name==='ceLevel')filterLevel=e.target.value;else if(e.target.name==='ceModule')filterModule=e.target.value;else return;vocabulary();}
 function collection(level=data.level){view='collection';shell('Course words','My words','<div class="ce-tabs">'+levels.map(l=>btn('words-'+l,l,l===level?'ce-selected':'')).join('')+'</div>'+lessons.filter(l=>l.level===level).map(l=>'<div class="ce-word"><h3>'+esc(l.word)+' <span>'+esc(l.meaning)+'</span></h3>'+btn('add-'+l.id,data.words[l.word]?'✓ Added':'Add','ce-secondary')+'</div>').join('')+btn('vocab','My words'));}
 function review(){
- reviewCards=[...(window.ByteReview?.due()||[]).map(w=>({...w,byte:true,module:'Byte',level:data.level,example:window.TENav?.language?.()==='ru'?'Вспомни перевод и составь фразу.':'Recall the meaning and say a sentence.'})),...Object.values(data.words).filter(w=>w.due<=day())];reviewAt=0;
+ reviewCards=[...(window.ByteReview?.due()||[]).map(w=>({...w,byte:true,module:'Byte',level:data.level,example:window.TENav?.language?.()==='ru'?'Вспомни перевод и составь фразу.':'Recall the meaning and say a sentence.'})),...Object.values(data.words).filter(w=>w.due<=day())].sort((a,b)=>a.due.localeCompare(b.due));reviewAt=0;
  if(!reviewCards.length&&window.ByteReview?.cards().length){const next=[...window.ByteReview.cards(),...Object.values(data.words)].map(w=>w.due).sort()[0];shell('Byte','My words','<p>'+(window.TENav?.language?.()==='ru'?'Следующее повторение':'Next review')+' · '+esc(next)+'</p>'+btn('vocab','My words'));return}
  if(!reviewCards.length){shell('Word review','My words','<p>'+(Object.keys(data.words).length?'All done for today. Next review · '+Object.values(data.words).map(w=>w.due).sort()[0]+'.':'Add some course words to start.')+'</p>'+btn('collection','Choose words','ce-main'));return;}
  showCard();
@@ -549,9 +566,21 @@ function review(){
 function showCard(revealed=false){
  view='srs';const w=reviewCards[reviewAt];
  if(!w){shell('Review complete','My words','<p>Cards reviewed · '+reviewAt+'. Review dates updated.</p>'+(window.ByteGame?.finale('done')||'')+btn('vocab','My words','ce-main'));return;}
- shell(w.word,'Card '+(reviewAt+1)+' / '+reviewCards.length,'<p>'+esc(w.level)+' · '+esc(w.module)+'</p><div class="ce-prompt" lang="en">'+esc(w.example)+'</div>'+(revealed?'<p class="ce-summary" data-no-i18n lang="en">'+esc(w.meaning)+'</p>'+btn('remember','I remember','ce-main')+' '+btn('again','Review tomorrow'):btn('flip','Show meaning','ce-main')));
+ shell(w.word,'Card '+(reviewAt+1)+' / '+reviewCards.length,'<p>'+esc(w.level)+' · '+esc(w.module)+'</p><div class="ce-prompt" lang="en">'+esc(w.example)+'</div>'+(revealed?'<p class="ce-summary" data-no-i18n lang="en">'+esc(w.meaning)+'</p>'+btn('remember',(window.TENav?.language?.()==='ru'?'Помню':'Got it')+' · '+intervalFor(w,true)+(window.TENav?.language?.()==='ru'?' дн.':'d'),'ce-main')+' '+btn('hard',window.TENav?.language?.()==='ru'?'С трудом · завтра':'Hard · tomorrow')+' '+btn('again',window.TENav?.language?.()==='ru'?'Забыл · сначала завтра':'Forgot · restart tomorrow'):btn('flip','Show meaning','ce-main')));
 }
-function rate(familiar){const w=reviewCards[reviewAt];if(w.byte){window.ByteReview.rate(w,familiar);reviewAt++;showCard();return}const interval=[1,3,7,14,30],d=new Date();d.setDate(d.getDate()+(familiar?interval[w.step]:1));w.step=familiar?Math.min(4,w.step+1):0;w.due=day(d);activity();save();reviewAt++;showCard();}
+function intervalFor(w,result){
+ return result===true?[1,3,7,14,30][Math.min(4,w.step+(w.byte?1:0))]:1;
+}
+function reschedule(w,result){
+ const d=new Date();d.setDate(d.getDate()+intervalFor(w,result));
+ w.step=result===true?Math.min(4,w.step+1):result==='hard'?Math.max(0,w.step-1):0;
+ w.due=day(d);save();
+}
+function rate(result){
+ const w=reviewCards[reviewAt];activity();
+ if(w.byte){window.ByteReview.rate(w,result);save()}else reschedule(w,result);
+ reviewAt++;showCard();
+}
 function exportCsv(){
  const cell=s=>{
   let value=String(s);
@@ -577,7 +606,7 @@ function click(e){
  if(action==='vocab')return vocabulary();if(action==='collection')return collection();if(action==='words')return collection(param);
  if(action==='add'){addWord(lessons[+param]);b.textContent='✓ Added';return;}
  if(action==='forget'){const w=window.ByteReview.cards()[+param];if(w)window.ByteReview.remove(w.word);return vocabulary()}
- if(action==='srs')return review();if(action==='flip')return showCard(true);if(action==='remember')return rate(true);if(action==='again')return rate(false);if(action==='export')return exportCsv();
+ if(action==='srs')return review();if(action==='flip')return showCard(true);if(action==='remember')return rate(true);if(action==='hard')return rate('hard');if(action==='again')return rate(false);if(action==='export')return exportCsv();
 }
-window.Course={resourceQuiz,audioExamples:()=>lessons.map(l=>clean(l.two)),glossaryEntries:()=>lessons.map(l=>[l.word,variants[l.id][5],l.meaning]),sourceTest,sourceModules:()=>modules.flatMap((pair,i)=>pair.map(m=>levels[i]+' · '+m)),recordListening,recordCase,open,placement,vocabulary,review,browse,stats,warmup,drill,journey,nextJourneyLesson,recordGameActivity,setGoal(minutes,focus,level){if(levels.includes(level)){data.level=level;window.TENav?.setLevel(level)}if([5,10,20].includes(Number(minutes)))data.goal=Number(minutes);if(goals.includes(focus))data.focus=focus;save();},titles:()=>levels.map((level,i)=>({level,title:modules[i][0],topic:modules[i].join(' · '),count:8}))};
+window.Course={bytePlan,resourceQuiz,audioExamples:()=>lessons.map(l=>clean(l.two)),glossaryEntries:()=>lessons.map(l=>[l.word,variants[l.id][5],l.meaning]),sourceTest,sourceModules:()=>modules.flatMap((pair,i)=>pair.map(m=>levels[i]+' · '+m)),recordListening,recordCase,open,placement,vocabulary,review,browse,stats,warmup,drill,journey,nextJourneyLesson,recordGameActivity,setGoal(minutes,focus,level){if(levels.includes(level)){data.level=level;window.TENav?.setLevel(level)}if([5,10,20].includes(Number(minutes)))data.goal=Number(minutes);if(goals.includes(focus))data.focus=focus;save();},titles:()=>levels.map((level,i)=>({level,title:modules[i][0],topic:modules[i].join(' · '),count:8}))};
 })();

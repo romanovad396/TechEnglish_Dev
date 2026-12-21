@@ -233,3 +233,9 @@ HTML-файлы подтверждения Google Search Console и Яндекс
 ### Source practice
 
 Each lesson includes one original question inspired by Google Technical Writing, IEEE English for Technical Professionals, freeCodeCamp, MDN, Awesome English for Developers, Real Engineering, TechTerms or the YouGlish listening format. The bank in public/study/course.js has 41 multiple-choice items and seven dictations using device speech synthesis. No external clips or paid course content are bundled. Open /study/#materials for a four-question review of each module. Reviews reuse the lesson questions and do not award extra XP.
+
+### Byte and team practice
+
+The overview ranks up to three topics by outstanding errors. Warm-ups prioritize up to three weak lessons at the active level and mix in up to three due course or translation cards, oldest first. Correct warm-up answers reduce the topic count. A perfect short review clears it. The card schedule uses 1, 3, 7, 14 and 30 days. Hard moves back one step and Forgot resets the sequence. Both schedule tomorrow.
+
+Open /study/#team to rehearse six three-turn workplace conversations (A1–C2). Keyword hints and model replies support self-assessment without an AI key. Completion IDs are stored locally per owner. The chat component does not persist reply text or send it to a scoring service.
