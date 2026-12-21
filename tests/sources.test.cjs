@@ -18,9 +18,25 @@ test('extract questions with unique choices and a verifiable source',()=>{
 });
 test('module, practice, personal quiz and owner isolation',()=>{
  const {window,course,set}=setup();assert.equal(course.sourceModules().length,12);
- course.open('A1',0);assert.equal(course.getRun().items.length,11);assert.equal(course.getRun().items[3].source,'personal');
- course.open('A1',4);assert.equal(course.getRun().items.length,10);
+ course.open('A1',0);assert.equal(course.getRun().items.length,12);assert.equal(course.getRun().items[3].source,'personal');
+ course.open('A1',4);assert.equal(course.getRun().items.length,11);
  course.warmup();assert.equal(course.getRun().items.length,7);
  course.sourceTest(set);assert.equal(course.getRun().items.length,3);
- window.sourceOwner='other';course.open('A1',0);assert.equal(course.getRun().items.length,10);
+ window.sourceOwner='other';course.open('A1',0);assert.equal(course.getRun().items.length,11);
+});
+
+test('each module reviews its four source tasks',()=>{
+ const {course}=setup(), seen=new Set(), names=new Set();let audio=0;
+ for(let i=0;i<12;i++){
+  course.resourceQuiz(i);
+  const items=course.getRun().items;assert.equal(items.length,4);
+  for(const t of items){
+   assert.equal(Math.floor(t.l.id/4),i);assert.ok(t.l.hint);
+   seen.add(t.prompt);names.add(t.title);
+   if(t.options){assert.equal(new Set(t.options).size,3);assert.ok(t.options.includes(t.ref))}
+   else {assert.equal(t.type,'dictation');audio++}
+   course.open(t.l.level,t.l.id%8);assert.equal(course.getRun().items[2].ref,t.ref);
+  }
+ }
+ assert.equal(audio,7);assert.equal(names.size,8);assert.equal(seen.size,48);
 });

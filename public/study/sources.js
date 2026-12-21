@@ -38,8 +38,17 @@ function resources(root){
   const node=document.createElement(tag);node.textContent=en;if(ru)node.dataset.ru=ru;parent.append(node);return node;
  };
  add(section,'h2','Practice with real sources','Практика по источникам');
+ const pick=add(section,'select','');
+ pick.style.maxWidth='100%';
+ pick.setAttribute('aria-label',tr('Module','Модуль'));
+ window.Course.sourceModules().forEach((m,i)=>pick.add(new Option(m,i)));
+ const quiz=add(section,'button','Start module quiz · 4 tasks','Тест по модулю · 4 задания');
+ quiz.type='button';
+ quiz.onclick=()=>window.Course.resourceQuiz(Number(pick.value));
  add(section,'p','Choose a task, try it in English, then compare with the sample.','Выбери задание, ответь по-английски и сравни с примером.');
  const links=[
+ ['TechTerms','A1–B1','Explain an input device and give an example.','Объясни, что такое устройство ввода, и приведи пример.','An input device sends data to a computer. A keyboard sends keystrokes.','https://techterms.com/definition/inputdevice'],
+ ['YouGlish','A2–C2','Listen for research in two clips. Repeat each phrase and make your own sentence.','Послушай research в двух видео. Повтори фразы и составь своё предложение.','Our research team interviewed five developers.','https://youglish.com/pronounce/research/english'],
  [
   "Google Technical Writing",
   "B1–B2",

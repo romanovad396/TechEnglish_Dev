@@ -26,7 +26,7 @@ TechEnglish Dev — самостоятельный сайт для изучен�
 
 ## English for developers
 
-The public course includes 12 modules at levels A1–C2. Each of the 48 lessons has 10 guided exercises and an independent 8-part case. That makes 72 activities per module and 864 across the course. This count excludes the demos, warm-ups, placement test and portfolio projects.
+The public course includes 12 modules at levels A1–C2. Each of the 48 lessons has 11 guided exercises and an independent 8-part case. That makes 76 activities per module and 912 across the course. This count excludes the demos, warm-ups, placement test and portfolio projects.
 
 - Open `/lab/` to try a case without signing in. A case covers reading, vocabulary, grammar, sentence order, listening, a workplace reply, writing and a spoken rehearsal. The last two are self-reviewed. The app never requests microphone access. If the recording and the browser reader are unavailable, use the transcript.
 - Open `/lab/#lab/listen` for 24 additional listening sessions. Use **Voices** to preview the same line with each speaker, select a narrator and a separate Byte voice, then save. Enable spoken feedback to hear Byte during practice. Guests save voice preferences in the browser. Signed-in learners save them with their workspace progress under `te-voices-v1`.
@@ -229,3 +229,7 @@ HTML-файлы подтверждения Google Search Console и Яндекс
 ## Произношение — /study/#sound
 
 Поиск по полным словам и фразам в 48 записях практикума, 48 диктантах и 24 диалогах. Дополнительно 25 авторских примеров используют английский голос устройства. Доступны повтор ×3, скорость 0,65–1,15, текст с выделением, диктант, самопроверка речи и вопросы по смыслу. Результат действует до выхода из раздела. Микрофон не используется. Поиск локальный, запрос попадает в YouGlish только при переходе по ссылке. TechTerms доступен как внешний справочник. Видео и определения сторонних ресурсов не копируются. Проверка: node --test tests/sound.test.cjs.
+
+### Source practice
+
+Each lesson includes one original question inspired by Google Technical Writing, IEEE English for Technical Professionals, freeCodeCamp, MDN, Awesome English for Developers, Real Engineering, TechTerms or the YouGlish listening format. The bank in public/study/course.js has 41 multiple-choice items and seven dictations using device speech synthesis. No external clips or paid course content are bundled. Open /study/#materials for a four-question review of each module. Reviews reuse the lesson questions and do not award extra XP.

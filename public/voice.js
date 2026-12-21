@@ -74,6 +74,7 @@
     window.speechSynthesis.speak(u);
    }catch{fail()}
   });
+  if(key==='resource'&&allowReader)return fallback();
   audio.onplaying=guard(start);
   audio.ontimeupdate=guard(()=>{if(audio.duration)progress?.(audio.currentTime/audio.duration)});
   audio.onended=guard(stop);

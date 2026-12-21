@@ -358,7 +358,66 @@ function sourceTest(s){
  const items=shuffle(s.items).map(q=>sourceTask({...q,name:s.name,module:s.module}));
  if(items.length)start(items,'personal',items[0].l);
 }
-function open(level='B1',index=0){const l=lessons.find(x=>x.level===level&&x.id%8===index)||lessons[16];const items=exercises(l);items.splice(3,0,...extra(Math.floor(l.id/4),1));start(items,'lesson',l);}
+const resourceNames=['Google Technical Writing','IEEE English','freeCodeCamp','MDN','Awesome English for Developers','Real Engineering','TechTerms','YouGlish · Listening'];
+const resourceBank=[
+ ["6","I read code on my ___.","monitor","mouse","microphone","A monitor displays text and images."],
+ ["6","Which device sends your voice to the computer?","A microphone","A speaker","A screen","A microphone is an input device."],
+ ["6","One folder contains two ___.","files","file","folder","Use the plural after two."],
+ ["7","Listen for the location. Type the whole sentence.","My laptop is on the desk.","","","On describes contact with a surface."],
+ ["2","What do you do on this team?","I test mobile apps.","I am at my desk.","I start at nine.","Give your role or a regular task."],
+ ["2","Mia ___ the logs every morning.","checks","check","checking","A routine with she takes the present simple ending -s."],
+ ["1","The audio is unclear. Ask for repetition.","Could you say that again?","Could you mute your mic?","Can we end the call?","Again asks for a repeat."],
+ ["6","I use a browser to ___.","open a web page","connect a physical network cable","charge my laptop","A browser displays web content."],
+ ["2","What happened yesterday? We ___ a patch.","released","release","are releasing","Yesterday points to a completed action."],
+ ["7","Listen for the ongoing action. Type the sentence.","We are testing the new version.","","","Are testing describes work in progress."],
+ ["6","Tool A takes two seconds. Tool B takes five. A is ___.","faster than B","as fast as B","slower than B","Less time for the same task means higher speed."],
+ ["0","Choose the direct command for a terminal guide.","Run the test script.","Running the test script.","The test script is available.","Start an instruction with a base verb."],
+ ["2","We agreed on a sprint goal. We ___ the login page next week.","are going to update","updated","have updated","Going to expresses a plan."],
+ ["3","The server understands the request but refuses access. Which response fits?","403 Forbidden","200 OK","201 Created","403 signals refusal. A 2xx response signals success."],
+ ["1","The team works in three countries. Which invite fixes the exact time?","14 May 2027 at 14:00 UTC","Friday afternoon","14 May at two local time","A shared time zone removes ambiguity."],
+ ["4","A new contributor asks how to start. Recommend a first step.","Read the contribution guide first.","The guide was long.","I joined last year.","Give a specific action the contributor can take."],
+ ["7","Type the update you hear, then repeat it aloud.","We have finished the user research.","","","Have finished connects completed work to the current update."],
+ ["2","Our team has used Git ___ March.","since","for","during last","Since marks the starting point."],
+ ["3","A client receives 200 OK. Which condition is met?","The HTTP request succeeded.","The resource moved permanently.","The server refused access.","Success at the HTTP level does not prove that the data is correct."],
+ ["1","Please send the logs by noon. Confirm the request and deadline.","I’ll send them by noon.","I’ll check after lunch.","I saw the logs yesterday.","Confirm both the action and the time."],
+ ["3","Users can select several independent filters. Which control fits?","Checkboxes","One group of radio buttons","A submit button","Checkboxes allow independent selections."],
+ ["0","Which README list uses parallel commands?","Install dependencies. Run tests. Start the server.","Install dependencies. Testing. Start the server.","Installation. Run tests. Starting the server.","Use the same grammatical form for each step."],
+ ["4","Which report gives a reproducible action and its observed result?","Click Save twice. Two rows appear.","Saving feels wrong.","Someone broke the database.","Describe the trigger and what you saw before guessing a cause."],
+ ["6","A cache stores copies of data so that an app can ___.","reuse them on later requests","guarantee every copy is current","permanently replace the original database","Cached copies can become stale."],
+ ["4","Request a specific change and explain why.","Could we rename n to retryCount so the loop is easier to follow?","Could you improve this somehow?","The loop looks unusual.","Name the change and the benefit."],
+ ["5","If the wing were lighter, the aircraft ___ less fuel under the same conditions.","might use","would have used yesterday","will using","Might expresses a possible consequence of a hypothetical design."],
+ ["1","At the meeting Jo said “I will send the slides tomorrow.” Report this a week later.","Jo said she would send the slides the next day.","Jo said she had already sent the slides.","Jo asked us to send the slides.","Keep the speaker, promise and relative time."],
+ ["7","Listen and type the sentence. Repeat the phrase with “out”.","We rolled out the change in stages.","","","Roll out means to introduce a change."],
+ ["3","A service returns 503 during maintenance. Which update is accurate?","The service is temporarily unavailable.","The client requested a nonexistent route.","The request succeeded without content.","503 describes current server unavailability."],
+ ["7","Type both events in the order you hear them.","We had backed up the data before the release began.","","","The past perfect marks the earlier event."],
+ ["5","Drag fell from 100 units to 80. Which narration is accurate?","Drag fell by a fifth.","Drag fell to a fifth of its original value.","Drag doubled.","By describes the change. To gives the final value."],
+ ["4","Which release note describes a gradual rollout?","We enabled the feature for a tenth of users before expanding access.","We enabled it for everyone at once.","We removed the feature before launch.","A gradual rollout expands access in stages."],
+ ["0","Make the RFC explicit about who should act.","The platform team should rotate the keys monthly.","Keys should be rotated monthly.","Monthly rotation is advisable.","An active subject assigns responsibility."],
+ ["0","Keep the condition and use inversion. We approved the change only after testing.","Only after testing did we approve the change.","Only after testing we approved the change.","Only after testing did we approved the change.","Fronted only after requires did followed by the base verb."],
+ ["5","A model assumes constant air density. Which caveat follows?","Its predictions may change if density varies with altitude.","It proves altitude has no effect.","It establishes that density never changes.","An assumption limits the range of a prediction."],
+ ["0","Replace the nominalization without changing the agent. The parser performs validation of inputs.","The parser validates inputs.","Inputs validate the parser.","The parser performs input validation.","Use validate as the main verb."],
+ ["5","A composite panel saves weight but costs more to repair. Which summary preserves the trade-off?","Weight savings come at the expense of higher repair costs.","Lower weight offsets all repair costs.","Repair costs fall in proportion to weight.","At the expense of introduces a drawback."],
+ ["7","Listen twice, then transcribe the qualified claim.","Preliminary research suggests a modest improvement in efficiency.","","","Preliminary and suggests signal limited certainty."],
+ ["3","Legacy clients depend on a deprecated endpoint. Retire it only if all clients migrate. What is required?","Every dependent client must migrate before retirement.","Migration is optional once deprecation is announced.","One migrated client is sufficient.","Only if introduces a necessary condition."],
+ ["1","A reviewer disputes your estimate. Which reply acknowledges the concern and proposes a check?","That’s a fair concern. Shall we rerun the benchmark under peak load?","The estimate was published last week.","We have already settled this.","Address the objection with a testable next step."],
+ ["5","Two fleets differ in engine design and routes. One uses less fuel. Which inference is justified?","Route differences may account for part of the observed gap.","The engines alone explain the gap.","Routes cannot affect the comparison.","A second varying factor prevents a clean causal attribution."],
+ ["3","Every response must include at least one identifier. Which case violates the specification?","One response contains no identifier.","One response contains two identifiers.","Two responses each contain one identifier.","Every applies separately to each response."],
+ ["0","Only administrators may bypass review. Which rewrite preserves the restriction?","Anyone who bypasses review must be an administrator.","All administrators must bypass review.","No administrator may bypass review.","Permission restricted to a group does not impose an obligation."],
+ ["4","An interviewee claims every retry succeeds. Which observation refutes the claim?","A retried request timed out again.","An initial request failed before a successful retry.","A request succeeded without a retry.","One failed retry contradicts a universal claim."],
+ ["7","Transcribe the signpost and repeat it with a pause after the opening clause.","Before we discuss the findings, let us revisit the research question.","","","The opening clause marks a transition for the audience."],
+ ["1","A listener asks whether a lab result generalizes. Only one device was tested. Which reply sets an honest boundary?","We tested one device, so wider applicability remains open.","We found no exceptions across all devices.","The result must hold regardless of hardware.","State the evidence and what remains unknown."],
+ ["1","A client needs a deadline for an update. Repairs are still being investigated. Which commitment is defensible?","I’ll report our progress by noon UTC tomorrow, even if the issue remains open.","The fix will certainly ship by noon.","We’ll get back to you eventually.","Commit to communication within your control."],
+ ["0","A pilot covered one region. Choose a conclusion with a proportionate recommendation.","The pilot supports a broader trial before nationwide adoption.","The pilot establishes nationwide effectiveness.","The pilot rules out regional variation.","Match the scope of the recommendation to the evidence."]
+];
+function resourceTask(l){
+ const [id,prompt,ref,a,b,hint]=resourceBank[l.id];
+ return task({...l,hint},a?'choice':'dictation',resourceNames[id],prompt,ref,a?shuffle([ref,a,b]):null,'resource');
+}
+function resourceQuiz(i){
+ const group=lessons.slice(i*4,i*4+4);
+ if(group.length===4)start(shuffle(group.map(resourceTask)),'resource',group[0]);
+}
+function open(level='B1',index=0){const l=lessons.find(x=>x.level===level&&x.id%8===index)||lessons[16];const items=exercises(l);items.splice(2,0,resourceTask(l));items.splice(3,0,...extra(Math.floor(l.id/4),1));start(items,'lesson',l);}
 function adaptive(){let pool=[];for(let offset=0;offset<6&&!pool.length;offset++){pool=lessons.filter(l=>Math.abs(levels.indexOf(l.level)-run.rank)===offset).flatMap(l=>[0,1,2,3].filter(j=>!run.used.has(l.id+'-'+j)).map(j=>({l,j})));}const fresh=pool.filter(({l,j})=>!run.previous.includes(l.id+'-'+j));
  const p=shuffle(fresh.length?fresh:pool)[0];run.used.add(p.l.id+'-'+p.j);return p.j<2?choice(p.l,!!p.j):alternative(p.l,p.j-2);}
 function placement(){view='placement';shell('Find your level','A1–C2 · placement','<p>Answer 20 short questions. The difficulty changes with your answers. You will get a suggested starting level.</p>'+btn('test','Start test','ce-main'));}
@@ -369,7 +428,7 @@ function beginPlacement(){
 function browse(level=data.level){
  view='browse';const found=levels.includes(level)?level:'B1';
  const html='<div class="ce-tabs">'+levels.map(s=>btn('tab-'+s,s,s===found?'ce-selected':'')).join('')+'</div>'+
- modules[levels.indexOf(found)].map(m=>'<h3>'+esc(m)+'</h3>'+lessons.filter(l=>l.module===m).map(l=>'<div class="ce-pair"><button class="ce-row" data-ce="lesson-'+l.id+'"><span>'+esc(l.title)+'</span><small>'+ (data.done.includes(l.id)?'✓ Done':(window.SourceLibrary?.questions(Math.floor(l.id/4)).length?'10 + 1':'10 tasks'))+'</small></button>'+btn('case-'+l.id,(window.WorkLab?.completed(l.id)?'✓ ':'')+'Case · 8','ce-case')+'</div>').join('')).join('');
+ modules[levels.indexOf(found)].map(m=>'<h3>'+esc(m)+'</h3>'+lessons.filter(l=>l.module===m).map(l=>'<div class="ce-pair"><button class="ce-row" data-ce="lesson-'+l.id+'"><span>'+esc(l.title)+'</span><small>'+ (data.done.includes(l.id)?'✓ Done':(window.SourceLibrary?.questions(Math.floor(l.id/4)).length?'11 + 1':'11 tasks'))+'</small></button>'+btn('case-'+l.id,(window.WorkLab?.completed(l.id)?'✓ ':'')+'Case · 8','ce-case')+'</div>').join('')).join('');
  const weak=Object.keys(data.errors).map(Number).filter(id=>data.errors[id]>0);
  shell('My course','48 lessons · 12 modules',html+(weak.length?'<h3>Topics to review</h3>'+weak.map(id=>btn('drill-'+id,esc(lessons[id].title)+' · '+data.errors[id])).join(' '):''));
 }
@@ -380,7 +439,7 @@ function present(){
  let input='';
  if(t.options)input='<div class="ce-options" lang="en">'+t.options.map((o,i)=>btn('option-'+i,esc(o))).join('')+'</div>';
  else if(t.type==='order')input='<div class="ce-answerbank" aria-label="Your sentence"></div><div class="ce-bank" lang="en"></div>'+btn('check','Check','ce-main');
- else input='<form>'+ (t.type==='dictation'?btn('listen','Play','ce-secondary')+btn('slow','Play slowly','ce-secondary')+window.Voice.button('ce-btn ce-secondary'):'')+'<label class="ce-inputlabel">Your answer<textarea lang="en" name="response" rows="2" maxlength="2000" required placeholder="'+(t.type==='input'?'Type your answer…':'Write a sentence…')+'"></textarea></label><button class="ce-btn ce-main" type="submit">Check</button></form>';
+ else input='<form>'+ (t.type==='dictation'?btn('listen','Play','ce-secondary')+btn('slow','Play slowly','ce-secondary')+ (t.source==='resource'?'':window.Voice.button('ce-btn ce-secondary')):'')+'<label class="ce-inputlabel">Your answer<textarea lang="en" name="response" rows="2" maxlength="2000" required placeholder="'+(t.type==='input'?'Type your answer…':'Write a sentence…')+'"></textarea></label><button class="ce-btn ce-main" type="submit">Check</button></form>';
  shell(r.mode==='test'?'Placement test':r.mode==='warm'?'Daily warm-up':r.mode==='drill'?'Review':l.title,l.level+' / '+(r.mode==='test'?'Placement test':l.module),'<div class="ce-track"><span style="width:'+((r.i+1)/total*100)+'%"></span></div><div class="ce-line"><span>Task '+(r.i+1)+' of '+total+'</span><span lang="en">'+esc(t.title)+'</span></div>'+prompt+(prompt.includes('data-gloss')?'<small data-ru="Нажми на слово или выдели до 4 слов · 2 перевода">Tap a word or select up to 4 words · 2 translations</small>':'')+'<div class="ce-interaction">'+input+'</div><div class="ce-result" aria-live="polite"></div><div class="ce-footer">'+(t.source==='personal'?'':(r.mode==='test'?'':btn('mentor','✧ Tech Mentor','ce-link'))+'<a href="/reference/#topic-'+l.id+'" target="_blank" rel="noopener">Rule and example</a>')+'</div>');
  if(t.type==='order')drawBank();
  if(r.mode!=='test'&&window.ByteGame){
@@ -395,7 +454,7 @@ function drawBank(){
  modal.querySelector('[data-ce="check"]').disabled=!selected.length;
 }
 function play(t,rate=1){
- window.Voice.play('g'+t.l.id,t.ref,{rate,error:()=>{
+ window.Voice.play(t.source==='resource'?'resource':'g'+t.l.id,t.ref,{rate,error:()=>{
   if(modal&&run?.items[run.i]===t)modal.querySelector('.ce-result').textContent='Audio unavailable. Read this sentence instead. '+t.ref;
  }});
 }
@@ -421,6 +480,7 @@ async function check(option){
  modal.querySelector('[data-ce="next"]').focus();
 }
 function next(){
+ if(run?.items[run.i]?.type==="dictation")window.Voice?.stop();
  if(!run?.graded)return;const r=run;r.graded=false;r.i++;r.answer=null;
  if(r.i===(r.mode==='test'?20:r.items.length)){finish();return;}
  if(r.mode==='test')r.items.push(adaptive());present();
@@ -519,5 +579,5 @@ function click(e){
  if(action==='forget'){const w=window.ByteReview.cards()[+param];if(w)window.ByteReview.remove(w.word);return vocabulary()}
  if(action==='srs')return review();if(action==='flip')return showCard(true);if(action==='remember')return rate(true);if(action==='again')return rate(false);if(action==='export')return exportCsv();
 }
-window.Course={audioExamples:()=>lessons.map(l=>clean(l.two)),glossaryEntries:()=>lessons.map(l=>[l.word,variants[l.id][5],l.meaning]),sourceTest,sourceModules:()=>modules.flatMap((pair,i)=>pair.map(m=>levels[i]+' · '+m)),recordListening,recordCase,open,placement,vocabulary,review,browse,stats,warmup,drill,journey,nextJourneyLesson,recordGameActivity,setGoal(minutes,focus,level){if(levels.includes(level)){data.level=level;window.TENav?.setLevel(level)}if([5,10,20].includes(Number(minutes)))data.goal=Number(minutes);if(goals.includes(focus))data.focus=focus;save();},titles:()=>levels.map((level,i)=>({level,title:modules[i][0],topic:modules[i].join(' · '),count:8}))};
+window.Course={resourceQuiz,audioExamples:()=>lessons.map(l=>clean(l.two)),glossaryEntries:()=>lessons.map(l=>[l.word,variants[l.id][5],l.meaning]),sourceTest,sourceModules:()=>modules.flatMap((pair,i)=>pair.map(m=>levels[i]+' · '+m)),recordListening,recordCase,open,placement,vocabulary,review,browse,stats,warmup,drill,journey,nextJourneyLesson,recordGameActivity,setGoal(minutes,focus,level){if(levels.includes(level)){data.level=level;window.TENav?.setLevel(level)}if([5,10,20].includes(Number(minutes)))data.goal=Number(minutes);if(goals.includes(focus))data.focus=focus;save();},titles:()=>levels.map((level,i)=>({level,title:modules[i][0],topic:modules[i].join(' · '),count:8}))};
 })();
