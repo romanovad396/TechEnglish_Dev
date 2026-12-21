@@ -19,9 +19,9 @@ function guest(){
  clear.className='guest-clear';clear.type='button';clear.textContent='Clear guest progress';clear.dataset.nav='';clear.dataset.ru='Очистить прогресс гостя';
  clear.onclick=()=>{
   if(!confirm(window.TENav.t('Delete all guest progress in this browser?')))return;
-  try{cleared=true;localStorage.removeItem(guestKey);localStorage.removeItem('te-team-v1:guest');localStorage.removeItem('te-byte-review-v1:guest');localStorage.removeItem('te-sources-v1:guest');location.reload();}catch{message.textContent='Browser storage unavailable.';}
+  try{cleared=true;localStorage.removeItem(guestKey);localStorage.removeItem('te-guide-v1:guest');localStorage.removeItem('te-team-v1:guest');localStorage.removeItem('te-byte-review-v1:guest');localStorage.removeItem('te-sources-v1:guest');location.reload();}catch{message.textContent='Browser storage unavailable.';}
  };
- document.querySelector('#profile-email').after(clear);
+ document.querySelector('#guest-tools').append(clear);
  let cleared=false;
  const data=Object.create(null);
  try{Object.assign(data,JSON.parse(localStorage.getItem(guestKey)||'{}'));}

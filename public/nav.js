@@ -20,7 +20,7 @@
   'See the rule':'Смотреть правило','Hint':'Подсказка','Sign in':'Войти','Create account':'Регистрация',
   'Continue with GitHub':'Войти через GitHub','Home':'Главная','Overview':'Обзор','Workspace':'Кабинет',
   'My words':'Мои слова','Library':'Материалы','Settings':'Настройки','My profile':'Мой профиль',
-  'Cases':'Ситуации','Case lab':'Практикум','My project':'Мой проект','Résumé':'Резюме','Play':'Прослушать',
+  'Cases':'Ситуации','Case lab':'Практикум','Team chat':'Рабочий чат','Pronunciation':'Произношение','My project':'Мой проект','Résumé':'Резюме','Play':'Прослушать',
   'Next':'Дальше','Back':'Назад','Check':'Проверить','Continue':'Продолжить','Finish':'Завершить','Review':'Повторить',
   'Save':'Сохранить','Close':'Закрыть','Try again':'Попробовать снова','Back to cases':'К ситуациям',
   'Open case':'Открыть задание','View results':'Результат','Start test':'Начать тест','All modes':'Все режимы',

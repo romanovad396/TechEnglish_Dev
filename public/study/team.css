@@ -10,3 +10,59 @@
 .team-log .team-me{background:#85ce4633;margin-left:auto;border-bottom-right-radius:4px}
 .team-them{background:#9677ef29;border-bottom-left-radius:4px!important}
 .team-lab [hidden]{display:none!important}
+
+/* Keep nested workspace grids inside their tracks, including at 200% zoom. */
+.columns>.leftcol,.columns>.rightcol,#side nav,#modes>div{min-width:0;grid-template-columns:minmax(0,1fr)}
+.leftcol>*,.rightcol>*,#side nav>*,.team-row>*{min-width:0;max-width:100%}
+#byte-plan,.team-lab>.card,.quick-guide{padding:clamp(16px,2.2vw,26px)}
+#byte-plan h2,.team-lab .card h2{margin:0;font-size:clamp(18px,2vw,22px);line-height:1.3}
+#byte-plan p,.team-lab>p,.quick-guide p{color:var(--sub);line-height:1.55}
+#byte-plan p,.team-lab>p{font-size:14px}
+#byte-plan .team-row+p{border-top:1px solid var(--line);padding-top:16px;margin-top:18px}
+:is(#byte-plan,.team-lab,.quick-guide) .team-row button,.team-lab form button{width:auto;max-width:100%;min-height:42px;white-space:normal;overflow-wrap:anywhere}
+.team-lab>label{display:block;font-size:14px;font-weight:600;margin-top:20px}
+.team-lab>select{background:var(--panel);margin:7px 0 18px}
+.team-lab .team-log{margin:16px 0 20px;padding:12px 0;border-block:1px solid var(--line)}
+.team-lab .team-log p{margin:8px 0}
+.team-lab .team-log .team-me{margin-left:auto}
+.team-lab form label>span{display:block;font-weight:600;font-size:15px;line-height:1.5}
+.team-lab textarea{background:var(--bg);border-color:var(--line);display:block;line-height:1.5}
+.team-lab textarea::placeholder{color:var(--sub)}
+.team-lab :is(select,textarea):focus-visible{outline:2px solid var(--purple);outline-offset:2px}
+.team-lab [aria-live]:not(:empty){border-left:3px solid var(--purple);padding-left:15px}
+.team-lab [aria-live] small{color:var(--sub)}
+#prefs .modalhead{gap:12px;margin-bottom:14px}
+#prefs .modalhead h2{margin:0;line-height:1.25}
+#prefs .close{flex-shrink:0}
+#prefs .prefs-links{display:flex;flex-wrap:wrap;gap:8px;border-bottom:1px solid var(--line);margin:12px 0 18px;padding-bottom:16px}
+#prefs .prefs-links a{padding:9px 12px;border-radius:9px;background:var(--hover);text-decoration:none;font-size:14px}
+#prefs .prefs-links a:hover{text-decoration:underline}
+#prefs #guest-tools:not(:empty){margin-top:22px;border-top:1px solid var(--line);padding-top:12px}
+#prefs .guest-clear{margin:0;min-height:42px}
+#prefs :is(form,fieldset,input,select,.name-block,label){min-width:0;max-width:100%}
+#prefs #saveprefs{width:100%;min-height:44px}
+#modes summary{cursor:pointer;padding:10px 13px;border-radius:8px;font-size:15px;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:6px}
+#modes summary::-webkit-details-marker{display:none}
+#modes summary::after{content:'⌄';color:var(--purple)}
+#modes[open] summary::after{transform:rotate(180deg)}
+#modes.current summary,#modes summary:hover{background:var(--hover)}
+#modes>div{display:grid;margin:4px 0 8px 9px;padding-left:4px;border-left:1px solid var(--line)}
+#side nav button{overflow-wrap:anywhere;white-space:normal;min-width:0}
+#modes button{font-size:14px;padding:10px 6px;gap:7px}
+.trainer-links{display:flex;gap:9px;flex-wrap:wrap;margin:16px 0 24px}
+.trainer-links button{width:auto;max-width:100%}
+#quick-tour:not([hidden]){display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;background:var(--soft-bg);border-radius:12px;padding:6px 14px}
+.tour-link,.tour-skip{background:transparent;padding:9px 0;font-size:14px;color:inherit}
+.tour-link{font-weight:650;color:var(--purple);text-align:left}
+.tour-link:hover,.tour-skip:hover{text-decoration:underline}
+.quick-guide{color:var(--fg);background:var(--panel);width:min(430px,92vw);border:1px solid var(--line);border-radius:18px;max-height:88dvh;overflow:auto}
+.quick-guide::backdrop{background:#080914aa}
+.quick-guide h2{font-size:22px;margin:18px 0 10px;line-height:1.3}
+.quick-guide .team-row{margin-top:20px;justify-content:flex-end;border-top:1px solid var(--line);padding-top:16px}
+@media(max-width:600px){
+ .columns{grid-template-columns:minmax(0,1fr)}
+ .team-lab h1{font-size:clamp(28px,8vw,36px)}
+ .team-lab .team-log p{max-width:94%}
+ .team-lab .team-row button,#byte-plan .team-row button,.trainer-links button{flex:1 1 130px;text-align:center}
+ #prefs .prefs-links a{flex:1 1 auto;text-align:center}
+}

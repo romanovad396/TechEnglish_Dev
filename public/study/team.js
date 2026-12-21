@@ -33,12 +33,52 @@ function add(parent,tag,text,cls=''){
 function button(parent,label,fn,cls='softbtn'){
  const b=add(parent,'button',label,cls);b.type='button';b.onclick=fn;return b;
 }
+function guide(root,open=false){
+ const key='te-guide-v1:'+window.sourceOwner;
+ function dismiss(){
+  try{localStorage.setItem(key,'done')}catch{}
+  const banner=document.querySelector('#quick-tour');if(banner)banner.hidden=true;
+ }
+ if(!open){
+  root.replaceChildren();root.hidden=true;
+  try{if(localStorage.getItem(key)||window.Course.stats().completed)return}catch{}
+  root.hidden=false;
+  button(root,tr('New here? Take a quick tour','Впервые здесь? Короткий гид'),()=>guide(null,true),'tour-link');
+  button(root,tr('Skip','Пропустить'),dismiss,'tour-skip');return;
+ }
+ const dialog=add(document.body,'dialog','','quick-guide');
+ dialog.setAttribute('aria-labelledby','tour-heading');
+ dialog.addEventListener('close',()=>{dismiss();dialog.remove()},{once:true});
+ const steps=[
+  [tr('Start a lesson','Начни с урока'),tr('Overview shows your next lesson. Use My course to change levels or pick a topic.','На «Обзоре» нажми «Начать урок». Чтобы выбрать другой уровень или тему, открой «Мой курс».'),tr('Open course','Открыть курс'),()=>window.Course.browse(window.Course.stats().level)],
+  [tr('Review with Byte','Повторяй с Byte'),tr('After a lesson, check Byte on Overview for due words and topics to revisit. My words keeps your cards.','После урока загляни в блок Byte на «Обзоре». Там появятся слова и темы для повторения. Все карточки хранятся в «Моих словах».'),tr('My words','Мои слова'),()=>window.Course.vocabulary()],
+  [tr('Practise at work','Практикуйся в рабочих ситуациях'),tr('Choose Practice for listening, team chat or case studies. Open Library to add your own texts.','В «Практике» выбери аудирование, рабочий чат или задачу из практикума. Свои тексты можно добавить в «Материалах».'),tr('Open practice','Открыть практику'),()=>location.hash='practice']
+ ];
+ let i=0;
+ function draw(){
+  dialog.replaceChildren();
+  const [title,copy,label,action]=steps[i];
+  const top=add(dialog,'div','','modalhead');
+  add(top,'strong',tr('Quick guide','Как учиться')+' · '+(i+1)+' / 3');
+  button(top,tr('Close','Закрыть'),()=>dialog.close(),'tour-skip');
+  const h=add(dialog,'h2',title);h.id='tour-heading';h.tabIndex=-1;
+  add(dialog,'p',copy);
+  button(dialog,label,()=>{dialog.close();action()},'tour-link');
+  const row=add(dialog,'div','','team-row');
+  if(i)button(row,tr('Back','Назад'),()=>{i--;draw()});
+  button(row,i===2?tr('Done','Готово'):tr('Next','Далее'),()=>{if(i===2)dialog.close();else{i++;draw()}},'limebtn');
+  if(dialog.open)h.focus();
+ }
+ draw();dialog.showModal();
+}
 function plan(root){
  const p=window.Course.bytePlan();
  add(root,'h2',tr('Byte · Today','Byte · Сегодня'));
- add(root,'p',p.total?tr('Cards due · ','Карточек на сегодня · ')+p.due+(p.next?tr('  /  Next · ','  /  Далее · ')+p.next:''):tr('Finish a lesson to start your deck.','Пройди урок, чтобы добавить слова.'));
+ const date=p.next&&Number.isFinite(Date.parse(p.next+'T12:00:00'))?new Intl.DateTimeFormat(tr('en','ru'),{day:'numeric',month:'long'}).format(new Date(p.next+'T12:00:00')):'';
+ add(root,'p',p.due?tr('Cards to review today · ','Карточек на сегодня · ')+p.due:date?tr('All caught up. Next review on ','На сегодня всё. Следующее повторение — ')+date:tr('Finish a lesson to start your deck.','Пройди урок, чтобы добавить слова.'));
  const row=add(root,'div','','team-row');
- button(row,tr('Review words','Повторить слова'),()=>window.Course.review(),'limebtn');
+ if(p.due)button(row,tr('Review words','Повторить слова'),()=>window.Course.review(),'limebtn');
+ else button(row,tr('My words','Мои слова'),()=>window.Course.vocabulary());
  button(row,tr('Team chat','Рабочий чат'),()=>location.hash='team');
  if(p.topics.length){
   add(root,'p',tr('Topics to review · errors','Темы для повторения · ошибки'));
@@ -61,12 +101,14 @@ function mount(root){
  scenes.forEach(([level,name,en,ru],i)=>pick.add(new Option(level+' · '+tr(en,ru)+(done.includes(i)?' ✓':''),i)));
  pick.selectedIndex=Math.max(0,scenes.findIndex(s=>s[0]===window.Course.stats().level));
  const panel=add(root,'section','','card');
+ pick.id='chat-scene';
+ const caption=document.createElement('label');caption.htmlFor=pick.id;caption.textContent=tr('Choose a scenario','Выбери ситуацию');pick.before(caption);
  function start(){
   const id=+pick.value,[level,name,en,ru,...turns]=scenes[id];
   panel.replaceChildren();add(panel,'h2',name);
   const log=add(panel,'div','','team-log');log.setAttribute('role','log');
   const form=add(panel,'form',''),label=add(form,'label',''),input=add(label,'textarea','');
-  input.lang='en';input.maxLength=450;input.rows=3;input.required=true;
+  input.placeholder=tr('Write your reply in English…','Напиши ответ на английском…');input.lang='en';input.maxLength=450;input.rows=3;input.required=true;
   const goal=document.createElement('span');label.prepend(goal);
   const actions=add(form,'div','','team-row');
   const send=add(actions,'button',tr('Send','Отправить'),'limebtn');send.type='submit';
@@ -108,5 +150,5 @@ function mount(root){
  }
  pick.onchange=start;start();
 }
-window.TeamLab={plan,mount};
+window.TeamLab={plan,mount,guide};
 })();

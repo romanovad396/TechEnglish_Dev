@@ -239,3 +239,7 @@ Each lesson includes one original question inspired by Google Technical Writing,
 The overview ranks up to three topics by outstanding errors. Warm-ups prioritize up to three weak lessons at the active level and mix in up to three due course or translation cards, oldest first. Correct warm-up answers reduce the topic count. A perfect short review clears it. The card schedule uses 1, 3, 7, 14 and 30 days. Hard moves back one step and Forgot resets the sequence. Both schedule tomorrow.
 
 Open /study/#team to rehearse six three-turn workplace conversations (A1–C2). Keyword hints and model replies support self-assessment without an AI key. Completion IDs are stored locally per owner. The chat component does not persist reply text or send it to a scoring service.
+
+### Workspace navigation
+
+Overview prioritizes the next lesson, then Byte's review plan. Practice and the expandable Skill trainers menu provide access to listening, pronunciation, team chat, cases and Developer Universe. New learners can skip the three-step introduction and reopen Quick guide from the sidebar. Dismissal is local to the current guest or account. Settings opens on request and keeps guest reset below Save.
