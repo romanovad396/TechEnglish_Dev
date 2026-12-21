@@ -146,6 +146,10 @@ for(const w of Object.values(data.words)){
  const l=lessons.find(l=>l.word===w.word);
  if(l){w.meaning=l.meaning;w.module=l.module}
 }
+// Untrusted stored progress must not become executable HTML or a nonnumeric XP balance.
+if(!Number.isSafeInteger(data.xp)||data.xp<0)data.xp=0;
+if(![5,10,20].includes(data.goal))data.goal=10;
+if(!goals.includes(data.focus))data.focus=goals[3];
 if(!levels.includes(data.level))data.level='A1';
 window.TENav?.setLevel(data.level);
 function save(){try{window.studyStore.setItem(key,JSON.stringify(data));}catch{}window.dispatchEvent(new CustomEvent('coursechange'));}
@@ -390,7 +394,11 @@ function showCard(revealed=false){
 }
 function rate(familiar){const w=reviewCards[reviewAt],interval=[1,3,7,14,30],d=new Date();d.setDate(d.getDate()+(familiar?interval[w.step]:1));w.step=familiar?Math.min(4,w.step+1):0;w.due=day(d);activity();save();reviewAt++;showCard();}
 function exportCsv(){
- const cell=s=>'"'+String(s).replace(/"/g,'""')+'"',file='\ufeff'+[['Word','Definition','Example','Level','Topic','Due'],...Object.values(data.words).map(w=>[w.word,w.meaning,w.example,w.level,w.module,w.due])].map(v=>v.map(cell).join(',')).join('\r\n');
+ const cell=s=>{
+  let value=String(s);
+  if(/^[\s]*[=+@-]/.test(value)||/^[\t\r\n]/.test(value))value="'"+value;
+  return '"'+value.replace(/"/g,'""')+'"';
+ },file='\ufeff'+[['Word','Definition','Example','Level','Topic','Due'],...Object.values(data.words).map(w=>[w.word,w.meaning,w.example,w.level,w.module,w.due])].map(v=>v.map(cell).join(',')).join('\r\n');
  const url=URL.createObjectURL(new Blob([file],{type:'text/csv;charset=utf-8'})),link=document.createElement('a');link.download='techenglish-words.csv';link.href=url;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 function click(e){

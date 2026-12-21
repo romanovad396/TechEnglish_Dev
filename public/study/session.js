@@ -38,7 +38,7 @@ function signedIn(account){
  window.accountRequest=call;
  document.querySelector('#email').textContent=account.email;
  let revision=account.version,dirty=false,pending=null,blocked=false,delay;
- const data=account.data;
+ const data=Object.assign(Object.create(null),account.data);
  async function flush(){
   if(pending)return pending;
   pending=(async()=>{

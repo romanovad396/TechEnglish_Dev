@@ -1,0 +1,64 @@
+-- Apply after schema.sql to an existing TechEnglish database.
+-- No user data is deleted; all changes are transactional and safe to rerun.
+begin;
+
+-- Protect direct Data API writes too (not just requests through Vercel).
+-- NOT VALID preserves existing records; PostgreSQL checks new and changed rows.
+do $$
+begin
+ if not exists (
+  select 1 from pg_constraint
+  where conrelid='public.study_progress'::regclass and conname='study_progress_payload_limit'
+ ) then
+  alter table public.study_progress add constraint study_progress_payload_limit
+    check (jsonb_typeof(data)='object' and octet_length(data::text)<=800000) not valid;
+ end if;
+end $$;
+
+alter table public.mentor_quota
+ add column if not exists day date not null default ((now() at time zone 'UTC')::date),
+ add column if not exists daily_used integer not null default 0;
+create table if not exists public.mentor_daily_total (
+ singleton boolean primary key default true check(singleton),
+ day date not null,
+ used integer not null check(used>=0)
+);
+alter table public.mentor_daily_total enable row level security;
+revoke all on public.mentor_daily_total from public,anon,authenticated;
+revoke all on public.mentor_quota from public,anon,authenticated;
+
+-- Keep the existing boolean RPC contract so existing production deployments work.
+-- A single locked global row serializes reservations across all server instances.
+-- Limits: 6/minute and 30/day per account, 100/day across the project (UTC).
+-- Reservations count attempts, including upstream failures, to cap abuse.
+create or replace function public.allow_mentor() returns boolean
+language plpgsql security definer set search_path = '' as $$
+declare
+  uid uuid := auth.uid();
+  slot bigint := floor(extract(epoch from now())/60);
+  today date := (now() at time zone 'UTC')::date;
+  global_used integer;
+  count_used integer;
+begin
+ if uid is null then return false; end if;
+ insert into public.mentor_daily_total as g(singleton,day,used)
+ values(true,today,0)
+ on conflict(singleton) do update set
+  day=today,used=case when g.day=today then g.used else 0 end
+ returning used into global_used;
+ if global_used>=100 then return false; end if;
+ insert into public.mentor_quota as q(user_id,minute,used,day,daily_used)
+ values(uid,slot,1,today,1)
+ on conflict(user_id) do update set
+  minute=slot,used=case when q.minute=slot then q.used+1 else 1 end,
+  day=today,daily_used=case when q.day=today then q.daily_used+1 else 1 end
+ where (q.minute<>slot or q.used<6) and (q.day<>today or q.daily_used<30)
+ returning used into count_used;
+ if count_used is null then return false; end if;
+ update public.mentor_daily_total set used=used+1 where singleton=true;
+ return true;
+end $$;
+revoke all on function public.allow_mentor() from public,anon;
+grant execute on function public.allow_mentor() to authenticated;
+
+commit;

@@ -252,3 +252,35 @@ test('native HTTPS transport sends one explicit-length request and preserves sta
  const r=await requestCloudAI('https://example.test/model',{method:'POST',headers:{},body:'{"prompt":"Привет"}'},send);
  assert.equal(calls,1);assert.equal(r.status,307);assert.equal(r.ok,false);assert.equal(r.headers.get('retry-after'),'30');assert.deepEqual(await r.json(),{success:false});
 });
+
+test('reject malformed and oversized API requests before contacting Supabase',async()=>{
+ for(const body of [null,[],42,'{ "action":"session" }']){
+  const r=await invoke(body);assert.equal(r.statusCode,400);assert.equal(r.calls.length,0);
+ }
+ const r=await invoke({action:'login',extra:'x'.repeat(850001)});
+ assert.equal(r.statusCode,413);assert.equal(r.calls.length,0);
+});
+test('only bounded string-valued progress maps can be saved',async()=>{
+ const body={action:'save',accountId:'a',version:0};
+ for(const data of [[],{'te-profile':{}},JSON.parse('{"__proto__":"bad"}'),{constructor:'bad'},
+  {'te-profile':'x'.repeat(200001)},Object.fromEntries(Array.from({length:129},(_,i)=>['te-'+i,'x']))]){
+  const r=await invoke({...body,data},'__Host-te_session=example',[[{id:'a'}]]);
+  assert.equal(r.statusCode,400);assert.equal(r.calls.length,1);
+ }
+ const data={'te-profile':'{"first":"Анна"}','techenglish.practice.v1.docs':'{}'};
+ const saved=await invoke({...body,data},'__Host-te_session=example',[[{id:'a'}],[[{version:1}]]]);
+ assert.deepEqual(saved.payload,{version:1});
+ assert.deepEqual(JSON.parse(saved.calls[1].opts.body).data,data);
+});
+test('corrupt stored progress is not silently reset or exposed to client',async()=>{
+ const r=await invoke({action:'session'},'__Host-te_session=example',[[{id:'a'}],[[{data:{constructor:'bad'},version:1}]]]);
+ assert.equal(r.statusCode,503);assert.equal(r.payload.data,undefined);
+});
+test('logout renews an expired session to revoke it when possible',async()=>{
+ const r=await invoke({action:'logout'},'__Host-te_session=expired; __Host-te_refresh=refresh',[[{},401],[tokens],[{}]]);
+ assert.equal(r.payload.revoked,true);
+ assert.equal(r.calls.length,3);
+ assert.equal(r.calls[1].opts.headers.Authorization,undefined);
+ assert.equal(r.calls[2].opts.headers.Authorization,'Bearer testAccess');
+ assert(r.cookies.every(c=>c.includes('Max-Age=0')));
+});

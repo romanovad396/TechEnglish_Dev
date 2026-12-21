@@ -147,7 +147,7 @@
       mentor_unconfigured:['Cloud AI has not been configured.','Облачный ИИ не настроен.'],
       mentor_quota_unavailable:['Cloud AI usage check is unavailable.','Не удалось проверить лимит облачного ИИ.'],
       mentor_provider_quota:['The free daily AI quota has been used up.','Исчерпан суточный лимит бесплатного облачного ИИ.'],
-      mentor_user_rate_limit:['Your request limit has been reached.','Достигнут твой временный лимит запросов.']
+      mentor_user_rate_limit:['Request limit reached. Daily limits reset at 00:00 UTC.','Достигнут лимит запросов. Суточный лимит обновляется в 00:00 UTC (03:00 МСК).']
     };
     const [en,ru]=reasons[cloudErrorCode]||(cloudLimited?['The free cloud AI request limit has been reached.','Достигнут лимит запросов бесплатного облачного ИИ.']:['Cloud AI is temporarily unavailable.','Облачный ИИ временно недоступен.']);
     setStatus(en+' The local guide is available. You can try cloud AI again after '+amount+'.',

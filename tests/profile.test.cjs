@@ -8,7 +8,7 @@ test('registration, optional surname and retained profile with isolated account 
  process.env.SUPABASE_ANON_KEY='test-only';
  let metadata,stored=null;
  t.mock.method(global,'fetch',async(path,options)=>{
-  if(path.endsWith('/auth/v1/signup')){
+  if(new URL(path).pathname==='/auth/v1/signup'){
    metadata=JSON.parse(options.body).data;return Response.json({});
   }
   if(path.endsWith('/auth/v1/user'))return Response.json({id:'learner',email:'learner@example.test',user_metadata:metadata});
