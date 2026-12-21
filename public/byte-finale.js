@@ -69,6 +69,6 @@
   return `<div class="bf ${care?'bf-care':'bf-joy'}" role="status"><div class="bf-scene" aria-hidden="true">
    ${robot(rank,care?'care':'win')}<span class="bf-burst">${sparks}</span><span class="bf-token">${care?'♥':'✦'}</span></div>
    <div class="bf-copy"><div class="bf-meta">BYTE ${Number.isSafeInteger(xp)&&xp>0?'<strong>+'+xp+' XP</strong>':''}</div>
-   <b lang="en">${en}</b>${english?'':'<span lang="ru">'+ru+'</span>'}</div></div>`;
+   <b lang="en" data-nav data-ru="${ru}">${en}</b></div></div>`;
  };
 })();

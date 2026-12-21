@@ -7,7 +7,7 @@ const authChannel=typeof BroadcastChannel==='function'?new BroadcastChannel('te-
 const logout=document.querySelector('#logout');
 function guest(){
  window.guestMode=true;
- document.querySelector('#email').textContent='Guest';
+ document.querySelector('#email').textContent='Guest';document.querySelector('#email').dataset.nav='';
  const caption=document.querySelector('.profile-copy small');
  caption.textContent='This browser only';
  caption.dataset.ru='В этом браузере';
@@ -18,7 +18,7 @@ function guest(){
  const clear=document.createElement('button');
  clear.className='guest-clear';clear.type='button';clear.textContent='Clear guest progress';clear.dataset.nav='';clear.dataset.ru='Очистить прогресс гостя';
  clear.onclick=()=>{
-  if(!confirm('Delete all guest progress in this browser?'))return;
+  if(!confirm(window.TENav.t('Delete all guest progress in this browser?')))return;
   try{cleared=true;localStorage.removeItem(guestKey);location.reload();}catch{message.textContent='Browser storage unavailable.';}
  };
  document.querySelector('#profile-email').after(clear);
@@ -71,7 +71,7 @@ function signedIn(account){
  };
  logout.onclick=async()=>{
   await flush();
-  if(dirty&&!window.confirm('Your last changes are not saved. Sign out anyway?'))return;
+  if(dirty&&!window.confirm(window.TENav.t('Your last changes are not saved. Sign out anyway?')))return;
   try{
    await request({action:'logout'});dirty=false;blocked=true;
    authChannel?.postMessage('logout');location.replace('/account/');

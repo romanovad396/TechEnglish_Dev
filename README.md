@@ -16,6 +16,10 @@ TechEnglish Dev — самостоятельный сайт для изучен�
 
 Публичная часть состоит из 25 HTML-страниц с постоянными адресами. Разметка содержит основной текст даже при выключенном JavaScript. Для интерактивной проверки ответов JavaScript должен быть включён. Полные сканы учебников в проект не входят.
 
+## Язык интерфейса
+
+Переключатель EN / RU доступен на открытых страницах и в учебной панели. Он сохраняет выбор в браузере; английские задания, варианты ответа, словарные примеры, документы и пользовательские черновики не переводятся и не изменяются. Русская главная страница `/ru/` и английская `/` сохраняют собственные SEO-адреса.
+
 ## English for developers
 
 The public course includes 12 modules at levels A1–C2. Each of the 48 lessons has 10 guided exercises and an independent 8-part case. That makes 72 activities per module and 864 across the course. This count excludes the demos, warm-ups, placement test and portfolio projects.
@@ -25,7 +29,7 @@ The public course includes 12 modules at levels A1–C2. Each of the 48 lessons 
 - Audio files are pre-rendered with Kokoro and loaded on demand. Under `public/audio/`, each narrator (ivy, max, june) has a preview, 48 words, 48 case sentences, 48 guided sentences and 24 conversations. The selected narrator speaks first. Orbit, Luna and Nova are exclusive to Byte and have 12 lines each. Update all relevant recordings when editing the associated English text. Run `node --test tests/listening.test.cjs` to check coverage.
 - Guest case progress stays in the browser. Signed-in progress is separate. Launch cases from the workspace to earn up to 30 XP per case, with 5 XP for each improvement in the best score. The existing course IDs and review intervals remain intact.
 - Open `/lab/#lab/cv` to write and print a résumé, or `/lab/#lab/project` to build and test a standalone vocabulary app. Download the HTML file and README before leaving. Portfolio drafts stay in memory and are excluded from the account data.
-- English is the default. Use EN / RU to change navigation labels only. The browser remembers the selection. Choose a level on the homepage, in profile settings or through the placement test. The level guides recommendations, case language, Byte and mentor prompts.
+- English is the default. Use EN / RU to switch the interface language: navigation, dashboards, game missions, feedback labels, settings and portfolio controls. The browser remembers the selection across pages (including the Russian landing page). Course content, answer choices, sample sentences and learner-authored text remain in English or in the learner’s chosen answer language. Switching language does not reset exercises or modify progress. The shared translator in `public/nav.js` only translates opted-in interface text and known attributes; use `data-nav` for a new UI label, `data-ru` for an explicit translation, and `data-no-i18n` for supplied text that must never change. Choose a level on the homepage, in profile settings or through the placement test. The level guides recommendations, case language, Byte and mentor prompts.
 - Email registration asks for a first name and an optional last name. Supabase signup metadata seeds the profile. Later edits use the existing account progress record. No schema migration is required.
 - Run `node --test tests/*.cjs` and the existing build. Test a complete case, refresh the page midway, retry and check that XP does not double. Verify print preview and play an exported deck offline.
 

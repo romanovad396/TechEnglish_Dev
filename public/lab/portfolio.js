@@ -71,7 +71,7 @@ window.Portfolio=(()=>{
   const button=(id,label)=>'<button type="button" class="wl-btn" data-output="'+id+'">'+label+'</button>';
   host.innerHTML=`<div class="wl-welcome"><div><small>PORTFOLIO / ${level}</small><h1>${title}</h1><p>${help}</p></div>${window.ByteArt(1,'type')}</div>
    <p class="wl-muted">Drafts stay in this tab until you reload or leave the page. Download your work before leaving. Examples are fictional.</p>
-   <div class="wl-grid"><div class="wl-box">${fields.map(([name,label,placeholder,rows])=>`<label class="wl-field">${label}${name==='pairs'?'<small>term | definition</small>':''}
+   <div class="wl-grid"><div class="wl-box">${fields.map(([name,label,placeholder,rows])=>`<label class="wl-field" data-nav>${label}${name==='pairs'?'<small>term | definition</small>':''}
    ${rows?`<textarea maxlength="4000" rows="${rows}" name="${name}" placeholder="${escape(placeholder)}">${escape(d[name])}</textarea>`:`<input type="text" maxlength="200" name="${name}" value="${escape(d[name])}" placeholder="${escape(placeholder)}">`}</label>`).join('')}</div>
    <div><section class="wl-box"><h2>${isCV?'Review your résumé':'Test your build'}</h2><div class="wl-checks" aria-live="polite"></div>
    <div class="wl-actions">${isCV?button('txt','Download résumé')+button('print','Print / PDF'):button('preview','Preview')+button('app','Download app')+button('doc','Download README')}</div>
@@ -91,9 +91,9 @@ window.Portfolio=(()=>{
     [all(['decision','test']),'Try a mix of known and missed cards, check the final score and restart. Document the test and your design choice.'],
     [all(['pitch']),'Write a short English pitch.']
    ];
-   find('.wl-checks').innerHTML=checks.map(([yes,t])=>'<p>'+(yes?'✓ ':'○ ')+t+'</p>').join('')+'<small>Writing prompts only. Check accuracy and grammar yourself.</small>';
+   find('.wl-checks').innerHTML=checks.map(([yes,t])=>'<p>'+(yes?'✓ ':'○ ')+'<span data-nav>'+t+'</span></p>').join('')+'<small>Writing prompts only. Check accuracy and grammar yourself.</small>';
    find('[role=status]').textContent='';
-   if(isCV)preview.innerHTML='<section id="resume-print">'+(resume(d,true)||'Start writing to see your résumé.')+'</section>';
+   if(isCV)preview.innerHTML='<section id="resume-print" lang="en">'+(resume(d,true)||'<span data-nav>Start writing to see your résumé.</span>')+'</section>';
    else{
     find('[data-output=preview]').disabled=find('[data-output=app]').disabled=!ready;
     find('[data-output=doc]').disabled=!checks.every(([yes])=>yes);

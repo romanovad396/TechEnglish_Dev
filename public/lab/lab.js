@@ -86,13 +86,13 @@
    ['I answered the question.','I used a detail from the case.','I spoke in clear sentences.'].map(s=>'<label class="wl-tick"><input type="checkbox"> '+s+'</label>').join('')+action('check','I practised aloud','chosen');
   }else{
    controls=(t.voice?action('play','Play')+action('slow','Play slowly')+window.Voice.button('wl-btn')+action('text','Show transcript')+'<p id="wl-script" role="status"></p>':'')+
-    '<textarea id="wl-field" rows="'+(t.model?5:2)+'" lang="en" maxlength="2000" aria-label="Your answer" placeholder="Write in English…"></textarea>'+action('check',t.model?'Compare':'Check','chosen');
+    '<textarea data-nav id="wl-field" rows="'+(t.model?5:2)+'" lang="en" maxlength="2000" aria-label="Your answer" placeholder="Write in English…"></textarea>'+action('check',t.model?'Compare':'Check','chosen');
   }
   host.innerHTML=head('cases')+`<div class="wl-top case-bar">${link('level/'+levelOf(c.id),'Back to cases')}${window.Voice.quick()}</div><small>${levelOf(c.id)} / ${i+1} OF 8 · ${steps[i]}</small>
    <progress aria-label="Tasks finished" max="8" value="${i}"></progress>
    <div class="wl-grid wl-run"><section class="wl-box"><small>BRIEF / ${modules[Math.floor(c.id/4)]}</small>
-   <h2>${esc(c.title)}</h2><p>${esc(c.brief)}</p><div class="wl-coach">${art(mood)}<p>${coach(i,c)}</p></div></section>
-   <section class="wl-box"><h2 tabindex="-1" id="wl-question">${esc(t.ask)}</h2><div class="wl-control">${controls}</div><div id="wl-feedback" aria-live="polite"></div></section></div>`;
+   <h2 lang="en">${esc(c.title)}</h2><p lang="en">${esc(c.brief)}</p><div class="wl-coach">${art(mood)}<p>${coach(i,c)}</p></div></section>
+   <section class="wl-box"><h2 tabindex="-1" id="wl-question" lang="en">${esc(t.ask)}</h2><div class="wl-control">${controls}</div><div id="wl-feedback" data-nav aria-live="polite"></div></section></div>`;
   host.querySelector('#wl-question').focus({preventScroll:true});
   if(i)host.querySelector('.wl-run').scrollIntoView({block:'start'});
  }
@@ -125,9 +125,9 @@
   const hint=t.model?'Compare your answer with one possible version. Check the facts, the tense and the tone.':t.talk?'One last challenge. Say the same thing in fewer words.':t.hint||[c.brief,c.definition,'', 'Read the whole line aloud.','Compare the words and their endings.'][marks.length];
   const box=host.querySelector('#wl-feedback');
   let content='<strong>'+title+'</strong>';
-  if(!t.talk)content+='<p>'+esc(t.model||t.key)+'</p>';
-  content+='<p class="wl-muted">'+esc(hint)+'</p>';
-  if(t.model)content+='<small>'+value.split(/\s+/).length+' words · You can revise your answer before continuing.</small>';
+  if(!t.talk)content+='<p lang="en" data-no-i18n>'+esc(t.model||t.key)+'</p>';
+  content+='<p lang="en" data-no-i18n class="wl-muted">'+esc(hint)+'</p>';
+  if(t.model)content+='<small data-nav>'+value.split(/\s+/).length+' words · You can revise your answer before continuing.</small>';
   host.querySelectorAll('.wl-control button,.wl-control input,.wl-control textarea').forEach(b=>{
    if(t.model&&b.tagName==='TEXTAREA')return;
    b.disabled=true;
@@ -155,8 +155,8 @@
   const review=steps.filter((_,i)=>marks[i]==='0');
   host.innerHTML=head('cases')+'<section class="wl-box"><h2>'+esc(c.title)+'</h2>'+
    window.byteFinale({mood:score===6?'case':score>=4?'pass':'care',rank:rank(),xp,english:true})+
-   '<p>'+score+' / 6 checked answers correct · Writing and speaking are self-reviewed.</p>'+
-   (review.length?'<p>Practise again · '+review.join(', ')+'</p>':'')+
+   '<p data-nav>'+score+' / 6 checked answers correct · Writing and speaking are self-reviewed.</p>'+
+   (review.length?'<p><span data-nav>Practise again ·</span> '+review.join(', ')+'</p>':'')+
    '<div class="wl-actions">'+action('again','Try again')+link('level/'+levelOf(c.id),'Back to cases')+
    (c.id%4===3?link('project','My project','chosen'):link('case/'+(c.id+1),'Next','chosen'))+'</div></section>';
   host.scrollIntoView({block:'start'});

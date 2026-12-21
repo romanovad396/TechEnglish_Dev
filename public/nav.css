@@ -14,3 +14,12 @@
  body:not([data-sky=quiet]) #sky-theme{grid-area:1/3}
 }
 @media(min-width:641px){body:not([data-sky=quiet])>header nav{margin-left:auto}body:not([data-sky=quiet])>header{justify-content:flex-start}}
+
+/* Russian labels can be significantly longer than their English equivalents. */
+@media(max-width:640px){
+ body:not([data-sky=quiet])>header nav{flex-wrap:wrap;justify-content:flex-start;column-gap:14px;row-gap:8px}
+}
+html[data-nav=ru] .header-right .mono{white-space:nowrap}
+@media(max-width:480px){
+ html[data-nav=ru] .header-right .mono{display:none}
+}

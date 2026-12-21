@@ -83,7 +83,7 @@
    root.innerHTML=`<section class="wl-box ear-card">
     <div class="wl-top">${btn('menu','All sessions')}<small>${level} · ${esc(round.title)}</small>${voice.toggle()}</div>
     <progress aria-label="Tasks finished" max="${indices.length}" value="${i}"></progress>
-    <small>${i+1} / ${indices.length} · ${t.kind.toUpperCase()}</small><h2 tabindex="-1">${esc(t.ask)}</h2>
+    <small>${i+1} / ${indices.length} · <span data-nav>${t.kind.toUpperCase()}</span></small><h2 tabindex="-1" lang="en" data-no-i18n>${esc(t.ask)}</h2>
     <div class="ear-player">
      <div class="ear-art">${art('listen')}</div>
      <div class="ear-deck"><div class="ear-wave" aria-hidden="true">${bars}</div>
@@ -173,11 +173,11 @@
    <h2 tabindex="-1">${score} / ${indices.length} correct by ear</h2>
    ${window.byteFinale({mood:!review.length?'win':score?'pass':'care',xp,rank:window.ByteGame?.rank()||1,english:true})}
    <p data-byte-line>${voice.lines[line]}</p>
-   ${help.length?`<p>With a transcript · ${help.length}</p>`:''}
-   ${review.length?`<p>Review · ${review.map(i=>round.items[i].kind).join(', ')}</p>`:''}
+   ${help.length?`<p data-nav>With a transcript · ${help.length}</p>`:''}
+   ${review.length?`<p><span data-nav>Review ·</span> ${review.map(i=>round.items[i].kind).join(', ')}</p>`:''}
    <div class="wl-actions">${review.length?btn('review','Review mistakes','chosen'):''}
    ${btn(id==='sounds'?'sounds':'open-'+id,'Try again')}${id%4<3?btn('open-'+(id+1),'Next session',review.length?'':'chosen'):''}${
-    btn('menu','All sessions')}</div><p role="status">${note}</p></section>`;
+    btn('menu','All sessions')}</div><p role="status" data-nav>${note}</p></section>`;
    round.review=review;
    voice.say(line,root);focus('h2');
   }

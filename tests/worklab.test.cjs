@@ -51,13 +51,13 @@ test('a valid project exports isolated HTML, and names cannot inject markup',()=
  assert.ok(!output.includes('<img'));
  assert.ok(!p.resume({name:'<img src=x>'},true).includes('<img'));
 });
-test('all public pages use English, keyboard-accessible navigation and the shared sky',()=>{
+test('all public pages use the intended default language and shared accessible navigation',()=>{
  const routes=JSON.parse(fs.readFileSync(path.join(__dirname,'../routes.json')));
  for(const route of [...routes,'/account/','/study/']){
   const html=read(route+'index.html');
-  for(const key of ['lang="en"','/sky.js','/sky.css','/nav.js','data-sky='])assert.ok(html.includes(key),route+key);
+  for(const key of [route==='/ru/'?'lang="ru"':'lang="en"','/sky.js','/sky.css','/nav.js','data-sky='])assert.ok(html.includes(key),route+key);
   // Localised navigation labels live in data-ru, not in the default copy.
-  assert.doesNotMatch(html.replace(/ data-ru="[^"]*"/g,''),/[а-яё]/i,route);
+  if(route!=='/ru/')assert.doesNotMatch(html.replace(/ data-ru="[^"]*"/g,'').replace('>Русский<','><'),/[а-яё]/i,route);
  }
 });
 test('all lesson sets have ten activities and each course dialogue is unique',()=>{

@@ -300,12 +300,12 @@ function browse(level=data.level){
 function present(){
  view='task';const r=run,t=r.items[r.i],l=t.l;const total=r.mode==='test'?20:r.items.length;selected=[];bank=[];
  if(t.type==='order')bank=shuffle(t.ref.split(' '));
- const prompt='<div class="ce-prompt">'+esc(t.prompt)+'</div>';
+ const prompt='<div class="ce-prompt" lang="en">'+esc(t.prompt)+'</div>';
  let input='';
- if(t.options)input='<div class="ce-options">'+t.options.map((o,i)=>btn('option-'+i,esc(o))).join('')+'</div>';
- else if(t.type==='order')input='<div class="ce-answerbank" aria-label="Your sentence"></div><div class="ce-bank"></div>'+btn('check','Check','ce-main');
- else input='<form>'+ (t.type==='dictation'?btn('listen','Play','ce-secondary')+btn('slow','Play slowly','ce-secondary')+window.Voice.button('ce-btn ce-secondary'):'')+'<label class="ce-inputlabel">Your answer<textarea name="response" rows="2" maxlength="2000" required placeholder="'+(t.type==='input'?'Type your answer…':'Write a sentence…')+'"></textarea></label><button class="ce-btn ce-main" type="submit">Check</button></form>';
- shell(r.mode==='test'?'Placement test':r.mode==='warm'?'Daily warm-up':r.mode==='drill'?'Review':l.title,l.level+' / '+(r.mode==='test'?'Placement test':l.module),'<div class="ce-track"><span style="width:'+((r.i+1)/total*100)+'%"></span></div><div class="ce-line"><span>Task '+(r.i+1)+' of '+total+'</span><span>'+esc(t.title)+'</span></div>'+prompt+'<div class="ce-interaction">'+input+'</div><div class="ce-result" aria-live="polite"></div><div class="ce-footer">'+(r.mode==='test'?'':btn('mentor','✧ Tech Mentor','ce-link'))+'<a href="/reference/#topic-'+l.id+'" target="_blank" rel="noopener">Rule and example</a></div>');
+ if(t.options)input='<div class="ce-options" lang="en">'+t.options.map((o,i)=>btn('option-'+i,esc(o))).join('')+'</div>';
+ else if(t.type==='order')input='<div class="ce-answerbank" aria-label="Your sentence"></div><div class="ce-bank" lang="en"></div>'+btn('check','Check','ce-main');
+ else input='<form>'+ (t.type==='dictation'?btn('listen','Play','ce-secondary')+btn('slow','Play slowly','ce-secondary')+window.Voice.button('ce-btn ce-secondary'):'')+'<label class="ce-inputlabel">Your answer<textarea lang="en" name="response" rows="2" maxlength="2000" required placeholder="'+(t.type==='input'?'Type your answer…':'Write a sentence…')+'"></textarea></label><button class="ce-btn ce-main" type="submit">Check</button></form>';
+ shell(r.mode==='test'?'Placement test':r.mode==='warm'?'Daily warm-up':r.mode==='drill'?'Review':l.title,l.level+' / '+(r.mode==='test'?'Placement test':l.module),'<div class="ce-track"><span style="width:'+((r.i+1)/total*100)+'%"></span></div><div class="ce-line"><span>Task '+(r.i+1)+' of '+total+'</span><span lang="en">'+esc(t.title)+'</span></div>'+prompt+'<div class="ce-interaction">'+input+'</div><div class="ce-result" aria-live="polite"></div><div class="ce-footer">'+(r.mode==='test'?'':btn('mentor','✧ Tech Mentor','ce-link'))+'<a href="/reference/#topic-'+l.id+'" target="_blank" rel="noopener">Rule and example</a></div>');
  if(t.type==='order')drawBank();
  if(r.mode!=='test'&&window.ByteGame){
   const pose=t.type==='writing'?'type':t.type==='dictation'?'listen':r.i===0?'wave':'think';
@@ -314,7 +314,7 @@ function present(){
 }
 function drawBank(){
  const fill=(indexes,prefix)=>indexes.map(i=>btn(prefix+i,esc(bank[i]))).join(' ');
- modal.querySelector('.ce-answerbank').innerHTML=selected.length?fill(selected,'remove-'):'<span>Pick the words in order</span>';
+ modal.querySelector('.ce-answerbank').innerHTML=selected.length?fill(selected,'remove-'):'<span data-nav>Pick the words in order</span>';
  modal.querySelector('.ce-bank').innerHTML=fill(bank.map((_,i)=>i).filter(i=>!selected.includes(i)),'pick-');
  modal.querySelector('[data-ce="check"]').disabled=!selected.length;
 }
@@ -339,7 +339,7 @@ async function check(option){
  if(r.mode==='test'){r.balance+=correct?1:-1;if(Math.abs(r.balance)>=2){r.rank=Math.min(5,Math.max(0,r.rank+Math.sign(r.balance)));r.balance=0;}}
  if(option!==undefined)holder.querySelector('[data-ce="option-'+option+'"]').classList.add(correct?'ce-good':'ce-wrong');
  const remaining=r.i+1<(r.mode==='test'?20:r.items.length);
- modal.querySelector('.ce-result').innerHTML='<div class="ce-feedback '+(correct===false?'ce-error':'')+'"><b>'+(correct===null?'Compare with the example':correct?'Correct':'Review your answer')+'</b><p>'+esc(explanation)+'</p><small>Example</small><div lang="en">'+esc(t.ref)+'</div>' + '</div>'+(window.ByteGame?.encouragement(correct===null?'review':correct?'correct':'retry',r.i,r.chain)||'')+btn('next',remaining?'Next':'View results','ce-main');
+ modal.querySelector('.ce-result').innerHTML='<div class="ce-feedback '+(correct===false?'ce-error':'')+'"><b>'+(correct===null?'Compare with the example':correct?'Correct':'Review your answer')+'</b><p lang="en">'+esc(explanation)+'</p><small>Example</small><div lang="en">'+esc(t.ref)+'</div>' + '</div>'+(window.ByteGame?.encouragement(correct===null?'review':correct?'correct':'retry',r.i,r.chain)||'')+btn('next',remaining?'Next':'View results','ce-main');
  if(correct!==null)window.Voice?.say(correct?1+r.i%2:7,modal.querySelector('.ce-result'));
  modal.querySelector('[data-ce="next"]').focus();
 }
@@ -363,7 +363,7 @@ function finish(){
  const misses=[...new Set(r.marks.filter(m=>m.correct===false).map(m=>m.l))];
  if(r.mode==='drill'&&!misses.length&&!unclear)delete data.errors[r.l.id];
  actions=misses.length?'<h3>Review plan</h3>'+misses.map(i=>btn('drill-'+i,esc(lessons[i].title)+' · short review')).join(''):'';
- if(r.mode==='lesson'){addWord(r.l);actions+='<p>Added to your vocabulary · <b>'+esc(r.l.word)+'</b> — '+esc(r.l.meaning)+'.</p>';}
+ if(r.mode==='lesson'){addWord(r.l);actions+='<p><span data-nav>Added to your vocabulary ·</span> <b lang="en">'+esc(r.l.word)+'</b> — '+esc(r.l.meaning)+'.</p>';}
  if(r.mode==='lesson')actions+=btn('case-'+r.l.id,'Try the case','ce-secondary')+' ';actions+=btn('catalog','Back to lessons','ce-main');
  }
  save();shell(r.mode==='test'?'Placement complete':'Practice complete','Results', '<p class="ce-summary">'+esc(note)+'</p>'+(window.ByteGame?.finale(r.mode==='test'?(c<10?'start':'test'):c===r.items.length?'win':c+unclear===r.items.length?'done':c>=.8*r.items.length?'pass':'care',xp)||'')+actions);
@@ -372,7 +372,7 @@ function finish(){
 function warmup(){
  const pool=shuffle(lessons.filter(l=>l.level===data.level)).slice(0,5);start(pool.map((l,i)=>i%2===0?choice(l):glossary(l)),'warm',pool[0]);
 }
-function drill(id){const l=lessons[id];view='rule';shell(l.title,l.level+' · short review','<div class="ce-feedback"><b>Rule</b><p>'+esc(l.hint)+'</p></div><div class="ce-prompt">'+esc(clean(l.one))+'</div>'+btn('quick-'+id,'Practise · 3 tasks','ce-main'));}
+function drill(id){const l=lessons[id];view='rule';shell(l.title,l.level+' · short review','<div class="ce-feedback"><b data-nav>Rule</b><p>'+esc(l.hint)+'</p></div><div class="ce-prompt" lang="en">'+esc(clean(l.one))+'</div>'+btn('quick-'+id,'Practise · 3 tasks','ce-main'));}
 let filterLevel='',filterModule='',reviewCards=[],reviewAt=0;
 function vocabulary(){
  view='vocab'; const vals=Object.values(data.words),visible=vals.filter(w=>(!filterLevel||w.level===filterLevel)&&(!filterModule||w.module===filterModule));
@@ -390,7 +390,7 @@ function review(){
 function showCard(revealed=false){
  view='srs';const w=reviewCards[reviewAt];
  if(!w){shell('Review complete','My words','<p>Cards reviewed · '+reviewAt+'. Review dates updated.</p>'+(window.ByteGame?.finale('done')||'')+btn('vocab','My words','ce-main'));return;}
- shell(w.word,'Card '+(reviewAt+1)+' / '+reviewCards.length,'<p>'+esc(w.level)+' · '+esc(w.module)+'</p><div class="ce-prompt">'+esc(w.example)+'</div>'+(revealed?'<p class="ce-summary">'+esc(w.meaning)+'</p>'+btn('remember','I remember','ce-main')+' '+btn('again','Review tomorrow'):btn('flip','Show meaning','ce-main')));
+ shell(w.word,'Card '+(reviewAt+1)+' / '+reviewCards.length,'<p>'+esc(w.level)+' · '+esc(w.module)+'</p><div class="ce-prompt" lang="en">'+esc(w.example)+'</div>'+(revealed?'<p class="ce-summary" data-no-i18n lang="en">'+esc(w.meaning)+'</p>'+btn('remember','I remember','ce-main')+' '+btn('again','Review tomorrow'):btn('flip','Show meaning','ce-main')));
 }
 function rate(familiar){const w=reviewCards[reviewAt],interval=[1,3,7,14,30],d=new Date();d.setDate(d.getDate()+(familiar?interval[w.step]:1));w.step=familiar?Math.min(4,w.step+1):0;w.due=day(d);activity();save();reviewAt++;showCard();}
 function exportCsv(){
