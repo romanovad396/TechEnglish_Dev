@@ -239,18 +239,79 @@ Respond to a challenge by distinguishing between observed and projected savings.
 Ask a client to confirm a revised deadline without assigning blame.|We would appreciate confirmation of the revised deadline at your earliest convenience.
 Conclude a report with a cautious finding and a specific unresolved question.|The results suggest a modest gain, although its persistence under sustained load remains unclear.
 `.trim().split('\n').map(line=>line.split('|'));
+const variants=`
+There [are] three cables in the box.|is,am|There [is] a mouse near the screen.|are,be|I type my password on the ~.|клавиатура
+The scanner [is] ready.|are,am|These microphones [are] new.|is,am|A mouse is an ~ because it sends signals to the computer.|устройство ввода
+We need two [copies] of the file.|copy,copys|The archive contains six [images].|image,imageses|Keep the photos together in one ~.|папка
+The printer is [between] two desks.|during,into|My headset is [next] to the monitor.|near,under|My battery is low. Can I borrow your ~?|зарядное устройство
+Our new designer [is] here.|am,are|I [am] on the support team.|is,are|Sam works on my team. Sam is my ~.|коллега по команде
+Leo [checks] the dashboard every morning.|check,checking|My colleagues [read] tickets after lunch.|reads,reading|We write Python ~ in this editor.|программный код
+[Do] your colleagues speak English?|Does,Is|[Does] Nina manage the servers?|Do,Are|All five people on our ~ work together.|команда
+I need [a] USB cable.|an,three|Please bring [an] HDMI adapter.|a,two|I keep a backup on a portable ~.|внешний накопитель
+The server [stopped] last night.|stop,stopping|We [sent] the report an hour ago.|send,sending|Read the ~ to see what changed in version two.|примечания к выпуску
+Our designer is [drawing] icons now.|draw,draws|We are [moving] the files now.|move,moves|Check the server ~ for error messages.|журналы событий
+This laptop is [lighter] than mine.|lightest,light|The new screen is [larger] than the old one.|largest,large|The compiler failed, so the latest ~ is broken.|сборка
+[Close] the terminal before you leave.|Closes,Closing|[Copy] the path into the console.|Copies,Copied|Run the command inside the ~ that contains the source files.|папка проекта
+They [are] going to redesign the menu.|is,am|I am going to [test] the login page.|testing,tests|Install the latest ~ to fix this issue.|обновление
+Guests cannot [change] permissions.|changes,changing|You must [enter] a valid email.|to enter,entered|Turn off the notification ~ in your profile.|настройка
+The demo starts [at] noon.|on,in|We launched the product [in] March.|at,on|The calendar invite includes a link to our ~.|встреча
+You should [save] your changes first.|saved,saving|We could [check] the configuration.|to check,checks|The text ~ highlights syntax errors as I type.|редактор
+The team has just [found] a memory leak.|find,finding|I have never [seen] this warning before.|saw,see|Create a separate Git ~ for this feature.|ветка
+The job has run [for] six hours.|since,by|We have monitored traffic [since] Tuesday.|for,during|The payment ~ handles transactions for our shop.|сервис
+If the disk fills up, the job [will stop].|will stops,will stopping|If the server [fails], we will switch regions.|fail,failing|We postponed the software ~ until Friday.|выпуск версии
+All passwords are [stored] securely.|store,storing|A receipt is [sent] after payment.|send,sending|The browser sends an HTTP ~ to the server.|запрос
+A developer [who] maintains the library joined us.|which,whose|The button [that] opens settings is missing.|who,whose|Hover over the icon to see a short ~.|всплывающая подсказка
+Please avoid [changing] the default port.|change,to change|Consider [adding] a usage example.|add,to add|The app needs this library as a runtime ~.|зависимость
+The app froze [during] the installation.|while,when|The connection dropped [while] we were testing.|during,despite|The file ~ stopped at ninety percent.|загрузка на сервер
+We compress images [to] save bandwidth.|for,by|This tool is designed [to detect] broken links.|detect,detected|Clear the browser ~ to remove old copies of the page.|кеш
+Would you mind [renaming] this variable?|rename,to rename|Could you [explain] this condition?|explaining,to explain|The function returns a number, so its ~ cannot be void.|тип возвращаемого значения
+If the query [were] faster, we could remove the cache.|will be,would be|With a larger budget, we [could hire] another engineer.|could hired,could hiring|The server sent a JSON ~ back to the client.|ответ
+She explained that the job [had] failed before the alert arrived.|has,will|He confirmed that they [had] already left by then.|have,are|Ask the package ~ to publish a new version.|сопровождающий проекта
+The library, [which] we use daily, is deprecated.|that,what|Mina, [who] led the migration, wrote the guide.|that,which|Input ~ rejects malformed email addresses.|проверка данных
+Had we kept a backup, we [could have restored] the database.|could have restore,could restored|If the alarm had worked, we would have [noticed] the outage.|notice,noticing|A ~ restored the previous working version.|откат
+The process had already [ended] when the alert fired.|end,ending|By the time we arrived, the queue [had] emptied.|has,will|Incoming jobs wait in a ~ until a worker is free.|очередь
+[Although] the sample was small, the effect was clear.|Despite,In spite of|[Despite] losing a node, the cluster stayed online.|Although,Even though|The delay between sending and receiving is called ~.|задержка
+We phased [out] the obsolete endpoint.|over,across|The team fell [back] on its original plan.|through,over|We plan to ~ the feature to all customers next week.|поэтапно внедрять
+We insist that each node [report] its status.|reports,reporting|It is essential that every token [be] unique.|being,been|Set a short ~ so stalled requests cannot wait forever.|лимит времени ожидания
+Never before [had] the queue grown so quickly.|did,has been|Not until the retry [did] the client reconnect.|was,had|The slowest component became a ~ for the entire pipeline.|узкое место
+[Unless] demand falls, we will need more nodes.|Despite,Provided of|The plan holds as [long] as costs stay flat.|far,much|Our estimate rests on the ~ that demand will double.|допущение
+The [removal] of unused indexes freed space.|remove,removed|The [introduction] of tracing revealed a delay.|introduce,introduced|Extra bookkeeping adds processing ~ to each request.|накладные расходы
+We gained speed at the [expense] of precision.|expensive,expensively|We traded lower cost [for] a longer recovery time.|onto,among|Balancing speed against precision requires a ~.|компромисс
+The discrepancy [appears] to be temporary.|appear,appearing|These figures [suggest] a modest decline.|suggests,suggesting|Surveying only power users introduces ~.|смещение выборки
+[Should] a node fail, its peers will take over.|Would,Had|[Were] the replica to fail, recovery would take hours.|Should,Had|Peak traffic exceeded the processing ~ of the cluster.|пропускная способность или ресурс
+The approach is sound, [albeit] expensive.|despite of,whereas it|We accept the proposal [subject] to one condition.|subjecting,subjects|I support the proposal with one ~ about cost.|оговорка
+These observations do not [establish] causality.|establishes,established|A temporal association alone [is] insufficient evidence.|are,be|Estimating whether the change caused the increase requires ~.|причинно-следственный вывод
+All [but] one replica acknowledged the write.|besides of,apart|Every request [is] assigned a unique identifier.|are,were|A retry can resolve a ~ that lasts only a few seconds.|временный сбой
+The policy applies [except] where prohibited by law.|excepting of,despite of|The records are identical [apart] from their timestamps.|aside of,excepting|A pure function never modifies ~ outside its own scope.|внешнее состояние
+Rather than [refuting] the claim, this example narrows it.|refutes,refuted|The exception calls the premise [into] question.|onto,across|The specification defines the ~ of the guarantee.|область применимости
+What matters most [is] the reproducibility of the result.|are,being|It was the control group [that] revealed the anomaly.|what,whose|Measure the original system first to establish a ~.|исходный уровень
+I would challenge the premise [on] methodological grounds.|onto,into|The conclusion hinges [on] how the sample was drawn.|at,with|We measure ~ in completed transactions per second.|пропускная способность
+We would be grateful if you [could] confirm receipt.|can to,could to|We look forward to [receiving] your comments.|receive,received|The client requested a further ~ of the draft.|доработка
+Taken together, the data [indicate] a need for replication.|indicating,to indicate|The evidence falls [short] of proving equivalence.|shortly,shorter|The most surprising ~ emerged during the final experiment.|результат исследования
+`.trim().split('\n').map(row=>row.split('|'));
+function alternative(l,i){
+ const [a,x,b,y]=variants[l.id],example=i?b:a;
+ const ref=answer(example);
+ return task({...l,hint:clean(example)},'choice','Choose the correct form',gap(example),ref,shuffle([ref,...(i?y:x).split(',')]),'choice');
+}
 function exercises(l){
  const [brief,model]=writing[l.id];
  const en=clean(l.one),second=clean(l.two);
  const others=shuffle(lessons.filter(x=>x.level===l.level&&x!==l)).slice(0,2);
  const termOptions=shuffle([l.word,...others.map(o=>o.word)]);
- const list=[choice(l),task(l,'input','Fill in the gap',gap(l.two),answer(l.two),null,'gap'),
- glossary(l),task(l,'order','Put the words in order',l.question,en,null,'order'),
- task(l,'choice','Find the term',l.meaning,l.word,termOptions,'lex'),
+ const [a,x,b,y,context]=variants[l.id],c=window.WorkCases?.[l.id];
+ const sentence=context.replace('~',l.word);
+ const reply=c?.reply;
+ const order=c?.chunks.join(' ')||en;
+ const list=[alternative(l,0),
+ task({...l,hint:clean(b)},'input','Fill in the gap',gap(b),answer(b),null,'gap'),
+ glossary(l),
+ task({...l,hint:order},'order','Put the words in order',c?.title||l.question,order,null,'order'),
+ task({...l,hint:sentence},'choice','Find the term',context.replace('~','_____'),l.word,termOptions,'context'),
  task(l,'input','Fix the word in brackets',l.one.replace(/\[[^\]]+\]/,'⟦'+l.opts[0]+'⟧'),en,null,'edit',{allow:[answer(l.one)]}),
- task(l,'choice','Choose a reply',l.question,en,shuffle([en,...others.map(o=>clean(o.one))]),'dialog'),
- task(l,'dictation','Listen and type','Listen to a teammate. Write what you hear.',second,null,'dialog')];
- list.push(task(l,'order','Rebuild the second example',l.rule,second,null,'order'));
+ reply?task({...l,hint:reply[4]||reply[1]},'choice','Choose a reply',c.brief+' '+reply[0],reply[1],shuffle(reply.slice(1,4)),'scenario'):task(l,'choice','Choose a reply',l.question,en,shuffle([en,...others.map(o=>clean(o.one))]),'dialog'),
+ task(l,'dictation','Listen and type','Listen to a teammate. Write what you hear.',second,null,'dialog'),
+ task({...l,hint:c?.audio||second},'order','Rebuild the second example',(c?.title||l.title)+' · '+l.word,c?.audio||second,null,'order')];
  list.push(task(l,'writing','Your turn',brief,model,null,'writing'));
  return list;
 }
@@ -298,9 +359,13 @@ function sourceTest(s){
  if(items.length)start(items,'personal',items[0].l);
 }
 function open(level='B1',index=0){const l=lessons.find(x=>x.level===level&&x.id%8===index)||lessons[16];const items=exercises(l);items.splice(3,0,...extra(Math.floor(l.id/4),1));start(items,'lesson',l);}
-function adaptive(){let pool=[];for(let offset=0;offset<6&&!pool.length;offset++){pool=lessons.filter(l=>Math.abs(levels.indexOf(l.level)-run.rank)===offset).flatMap(l=>[0,1].filter(j=>!run.used.has(l.id+'-'+j)).map(j=>({l,j})));}const p=shuffle(pool)[0];run.used.add(p.l.id+'-'+p.j);return choice(p.l,!!p.j);}
+function adaptive(){let pool=[];for(let offset=0;offset<6&&!pool.length;offset++){pool=lessons.filter(l=>Math.abs(levels.indexOf(l.level)-run.rank)===offset).flatMap(l=>[0,1,2,3].filter(j=>!run.used.has(l.id+'-'+j)).map(j=>({l,j})));}const fresh=pool.filter(({l,j})=>!run.previous.includes(l.id+'-'+j));
+ const p=shuffle(fresh.length?fresh:pool)[0];run.used.add(p.l.id+'-'+p.j);return p.j<2?choice(p.l,!!p.j):alternative(p.l,p.j-2);}
 function placement(){view='placement';shell('Find your level','A1–C2 · placement','<p>Answer 20 short questions. The difficulty changes with your answers. You will get a suggested starting level.</p>'+btn('test','Start test','ce-main'));}
-function beginPlacement(){run={mode:'test',items:[],i:0,marks:[],used:new Set(),rank:1,balance:0};run.items.push(adaptive());present();}
+function beginPlacement(){
+ let previous=[];
+ try{previous=JSON.parse(sessionStorage.getItem('te-last-placement')||'[]')}catch{}
+ run={mode:'test',previous:Array.isArray(previous)?previous:[],items:[],i:0,marks:[],used:new Set(),rank:1,balance:0};run.items.push(adaptive());present();}
 function browse(level=data.level){
  view='browse';const found=levels.includes(level)?level:'B1';
  const html='<div class="ce-tabs">'+levels.map(s=>btn('tab-'+s,s,s===found?'ce-selected':'')).join('')+'</div>'+
@@ -311,12 +376,12 @@ function browse(level=data.level){
 function present(){
  view='task';const r=run,t=r.items[r.i],l=t.l;const total=r.mode==='test'?20:r.items.length;selected=[];bank=[];
  if(t.type==='order')bank=shuffle(t.ref.split(' '));
- const prompt='<div class="ce-prompt" lang="en">'+esc(t.prompt)+'</div>';
+ const prompt='<div class="ce-prompt" '+(r.mode==='test'||t.source==='lex'||t.type==='dictation'?'data-no-gloss':'data-gloss')+' lang="en">'+esc(t.prompt)+'</div>';
  let input='';
  if(t.options)input='<div class="ce-options" lang="en">'+t.options.map((o,i)=>btn('option-'+i,esc(o))).join('')+'</div>';
  else if(t.type==='order')input='<div class="ce-answerbank" aria-label="Your sentence"></div><div class="ce-bank" lang="en"></div>'+btn('check','Check','ce-main');
  else input='<form>'+ (t.type==='dictation'?btn('listen','Play','ce-secondary')+btn('slow','Play slowly','ce-secondary')+window.Voice.button('ce-btn ce-secondary'):'')+'<label class="ce-inputlabel">Your answer<textarea lang="en" name="response" rows="2" maxlength="2000" required placeholder="'+(t.type==='input'?'Type your answer…':'Write a sentence…')+'"></textarea></label><button class="ce-btn ce-main" type="submit">Check</button></form>';
- shell(r.mode==='test'?'Placement test':r.mode==='warm'?'Daily warm-up':r.mode==='drill'?'Review':l.title,l.level+' / '+(r.mode==='test'?'Placement test':l.module),'<div class="ce-track"><span style="width:'+((r.i+1)/total*100)+'%"></span></div><div class="ce-line"><span>Task '+(r.i+1)+' of '+total+'</span><span lang="en">'+esc(t.title)+'</span></div>'+prompt+'<div class="ce-interaction">'+input+'</div><div class="ce-result" aria-live="polite"></div><div class="ce-footer">'+(t.source==='personal'?'':(r.mode==='test'?'':btn('mentor','✧ Tech Mentor','ce-link'))+'<a href="/reference/#topic-'+l.id+'" target="_blank" rel="noopener">Rule and example</a>')+'</div>');
+ shell(r.mode==='test'?'Placement test':r.mode==='warm'?'Daily warm-up':r.mode==='drill'?'Review':l.title,l.level+' / '+(r.mode==='test'?'Placement test':l.module),'<div class="ce-track"><span style="width:'+((r.i+1)/total*100)+'%"></span></div><div class="ce-line"><span>Task '+(r.i+1)+' of '+total+'</span><span lang="en">'+esc(t.title)+'</span></div>'+prompt+(prompt.includes('data-gloss')?'<small data-ru="Нажми на слово или выдели до 4 слов · 2 перевода">Tap a word or select up to 4 words · 2 translations</small>':'')+'<div class="ce-interaction">'+input+'</div><div class="ce-result" aria-live="polite"></div><div class="ce-footer">'+(t.source==='personal'?'':(r.mode==='test'?'':btn('mentor','✧ Tech Mentor','ce-link'))+'<a href="/reference/#topic-'+l.id+'" target="_blank" rel="noopener">Rule and example</a>')+'</div>');
  if(t.type==='order')drawBank();
  if(r.mode!=='test'&&window.ByteGame){
   const pose=t.type==='writing'?'type':t.type==='dictation'?'listen':r.i===0?'wave':'think';
@@ -366,7 +431,7 @@ function addWord(l){
 function finish(){
  view='summary';const r=run,c=r.marks.filter(m=>m.correct===true).length,unclear=r.marks.filter(m=>m.correct===null).length;
  activity();let xp=0,note='',actions='';
- if(r.mode==='test'){data.level=levels[r.rank];window.TENav?.setLevel(data.level);note='Suggested starting level · '+data.level+'.';actions=btn('tab-'+data.level,'Open lessons · '+data.level,'ce-main');}
+ if(r.mode==='test'){try{sessionStorage.setItem('te-last-placement',JSON.stringify([...r.used]))}catch{}data.level=levels[r.rank];window.TENav?.setLevel(data.level);note='Suggested starting level · '+data.level+'.';actions=btn('tab-'+data.level,'Open lessons · '+data.level,'ce-main');}
  else{
  if(r.mode==='lesson'&&!data.done.includes(r.l.id)){data.done.push(r.l.id);xp=r.marks.filter(m=>m.correct&&!m.personal).length*10;}
  else if(r.mode==='warm'||r.mode==='drill')xp=r.marks.filter(m=>m.correct&&!m.personal).length*5;
@@ -382,7 +447,17 @@ function finish(){
  window.Voice?.say(c===r.items.length?8:9,modal);
 }
 function warmup(){
- const pool=shuffle(lessons.filter(l=>l.level===data.level)).slice(0,5);start([...pool.map((l,i)=>i%2===0?choice(l):glossary(l)),...extra(null,2)],'warm',pool[0]);
+ const pool=shuffle(lessons.filter(l=>l.level===data.level)).slice(0,5);
+ const items=pool.map(l=>{
+  const options=[choice(l),choice(l,true),alternative(l,0),alternative(l,1),glossary(l)];
+  const key='te-warm-'+l.id;
+  let last=-1;
+  try{last=Number(sessionStorage.getItem(key)??-1)}catch{}
+  const index=shuffle([0,1,2,3,4].filter(i=>i!==last))[0];
+  try{sessionStorage.setItem(key,String(index))}catch{}
+  return options[index];
+ });
+ start([...items,...extra(null,2)],'warm',pool[0]);
 }
 function drill(id){const l=lessons[id];view='rule';shell(l.title,l.level+' · short review','<div class="ce-feedback"><b data-nav>Rule</b><p>'+esc(l.hint)+'</p></div><div class="ce-prompt" lang="en">'+esc(clean(l.one))+'</div>'+btn('quick-'+id,'Practise · 3 tasks','ce-main'));}
 let filterLevel='',filterModule='',reviewCards=[],reviewAt=0;
@@ -423,7 +498,7 @@ function click(e){
  if(action==='lesson'){const l=lessons[+param];return open(l.level,l.id%8);}
  if(action==='test')return beginPlacement();
  if(action==='drill')return drill(+param);
- if(action==='quick'){const l=lessons[+param];return start([choice(l),choice(l,true),exercises(l)[3]],'drill',l);}
+ if(action==='quick'){const l=lessons[+param];return start([alternative(l,1),choice(l,true),exercises(l)[4]],'drill',l);}
  if(action==='mentor'){const t=run?.items[run.i];if(t?.source==='personal')return;return window.openMentor?.(t?{prompt:t.title+'. '+t.prompt,answer:run.answer||modal.querySelector('textarea')?.value||'',reference:t.ref,rule:t.l.hint,level:t.l.level,topic:t.l.title}:'');}
  if(action==='option')return check(Number(param));if(action==='check')return check();if(action==='next')return next();if(action==='listen'||action==='slow')return play(run.items[run.i],action==='slow'?.75:1);
  if(action==='pick'||action==='remove'){const i=+param;if(action==='pick'&&!selected.includes(i))selected.push(i);if(action==='remove')selected=selected.filter(v=>v!==i);return drawBank();}
@@ -431,5 +506,5 @@ function click(e){
  if(action==='add'){addWord(lessons[+param]);b.textContent='✓ Added';return;}
  if(action==='srs')return review();if(action==='flip')return showCard(true);if(action==='remember')return rate(true);if(action==='again')return rate(false);if(action==='export')return exportCsv();
 }
-window.Course={sourceTest,sourceModules:()=>modules.flatMap((pair,i)=>pair.map(m=>levels[i]+' · '+m)),recordListening,recordCase,open,placement,vocabulary,review,browse,stats,warmup,drill,journey,nextJourneyLesson,recordGameActivity,setGoal(minutes,focus,level){if(levels.includes(level)){data.level=level;window.TENav?.setLevel(level)}if([5,10,20].includes(Number(minutes)))data.goal=Number(minutes);if(goals.includes(focus))data.focus=focus;save();},titles:()=>levels.map((level,i)=>({level,title:modules[i][0],topic:modules[i].join(' · '),count:8}))};
+window.Course={glossaryEntries:()=>lessons.map(l=>[l.word,variants[l.id][5],l.meaning]),sourceTest,sourceModules:()=>modules.flatMap((pair,i)=>pair.map(m=>levels[i]+' · '+m)),recordListening,recordCase,open,placement,vocabulary,review,browse,stats,warmup,drill,journey,nextJourneyLesson,recordGameActivity,setGoal(minutes,focus,level){if(levels.includes(level)){data.level=level;window.TENav?.setLevel(level)}if([5,10,20].includes(Number(minutes)))data.goal=Number(minutes);if(goals.includes(focus))data.focus=focus;save();},titles:()=>levels.map((level,i)=>({level,title:modules[i][0],topic:modules[i].join(' · '),count:8}))};
 })();

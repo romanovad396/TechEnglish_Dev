@@ -1,0 +1,9 @@
+[data-gloss],article[data-answer] p[lang=en],.px-passage,.px-body p,.wl-run p{cursor:text;user-select:text;-webkit-user-select:text}
+.te-gloss{position:fixed;z-index:2147483645;box-sizing:border-box;width:min(305px,calc(100vw - 16px));max-height:85vh;overflow:auto;background:#161d33;color:#f1f5ff;border:1px solid #879aff88;border-radius:18px;padding:16px;box-shadow:0 12px 44px #0005;font:15px/1.45 system-ui;text-align:left;overflow-wrap:anywhere}
+.light .te-gloss{background:#fff;color:#162143}
+.te-gloss p{margin:10px 0;font:inherit;color:inherit}
+.te-gloss strong{font-size:19px}
+.te-gloss button{font:600 14px system-ui;cursor:pointer;background:#b9ee86;color:#182318;border:none;border-radius:10px;min-height:40px;padding:8px 12px;margin:0}
+.te-gloss button:first-child{float:right;background:transparent;color:inherit;font-size:22px;padding:0 8px;min-height:28px}
+.te-gloss button:disabled{opacity:.5}
+.te-gloss small{display:block;margin-top:7px;color:inherit}
