@@ -1,0 +1,16 @@
+.sound-lab{max-width:860px;margin:auto;overflow-wrap:anywhere}
+.sound-row{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:16px 0}
+.sound-lab :is(input,select,textarea){background:transparent;color:inherit;border:1px solid #8792ae;border-radius:12px;padding:12px;font:inherit;font-size:16px;min-width:0}
+.sound-lab input{flex:1 1 230px}
+.sound-lab option{background:white;color:#10192d}
+.sound-lab textarea{width:100%;box-sizing:border-box;margin-top:16px}
+.sound-lab button{min-height:42px;white-space:normal}
+.sound-lab button[aria-pressed=true]{background:#b9ee86;color:#152118}
+.sound-player{padding:clamp(16px,4vw,34px)}
+.sound-player strong{font-size:1.4rem;margin-right:auto}
+.sound-player .sound-caption{font-size:clamp(20px,3vw,30px);line-height:1.65;white-space:pre-line;margin:26px 0}
+.sound-caption mark{background:#b9ee86;color:#142019;padding:1px 4px;border-radius:6px}
+.sound-player .sound-row:last-child{justify-content:space-between;margin:22px 0 0;border-top:1px solid #8492aa55;padding-top:18px}
+.sound-lab a{color:inherit;text-decoration:underline;text-underline-offset:4px;padding:8px 0;margin-right:12px}
+.sound-lab [role=status]{min-height:1.4em}
+.sound-lab button:disabled{opacity:.5}
