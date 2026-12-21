@@ -26,7 +26,8 @@
     ['bug issue reproduce steps тикет баг репорт ошибка шаги воспроизведения expected actual', 'Bug report', 'Раздели описание на шаги, ожидаемый результат и фактический результат. Для воспроизводимого поведения подходит Present Simple.', 'When I refresh the page, the filter resets.', 'Когда я обновляю страницу, фильтр сбрасывается.'],
     ['pull request merge branch git ветка коммит запрос слияние термин glossary словарь', 'Git и работа с ветками', 'Branch — ветка разработки, commit — зафиксированное изменение, merge — слияние. Pull request открывают, чтобы обсудить изменения и влить их в целевую ветку.', 'Please review my pull request before we merge the branch.', 'Проверь мой pull request, прежде чем мы сольём ветку.'],
     ['gerund infinitive ing avoid consider suggest герундий инфинитив', 'Gerund / Infinitive', 'После avoid, consider и suggest используй форму с -ing. После decide и plan используй to + базовую форму.', 'Consider caching the response.', 'Рассмотри возможность кешировать ответ.'],
-    ['subjunctive recommend that demand essential сослагательное архитекторы требуют', 'Subjunctive', 'После recommend that и it is essential that в формальном стиле глагол может стоять в базовой форме независимо от подлежащего.', 'We recommend that the service retry the request.', 'Мы рекомендуем, чтобы сервис повторил запрос.']
+    ['subjunctive recommend that demand essential сослагательное архитекторы требуют', 'Subjunctive', 'После recommend that и it is essential that в формальном стиле глагол может стоять в базовой форме независимо от подлежащего.', 'We recommend that the service retry the request.', 'Мы рекомендуем, чтобы сервис повторил запрос.'],
+    ['api application programming interface интерфейс программирования приложений интерфейс взаимодействие системы service services request response define definition расшифровка', 'API', 'API (Application Programming Interface) — интерфейс программирования приложений. Он задаёт правила взаимодействия между программами: например, клиент отправляет запрос к API и получает ответ от сервера.', 'Our app calls an API to retrieve the user profile.', 'Наше приложение обращается к API, чтобы получить профиль пользователя.']
   ];
   const englishRules = [
     'Use there is for one thing and there are for two or more.',
@@ -53,13 +54,15 @@
     'Separate the steps, expected result and actual result. Describe reproducible behaviour in the present simple.',
     'A branch is a line of development. A commit records a change. Open a pull request for discussion before merging.',
     'Use an -ing form after avoid, consider or suggest. Use to + base form after decide or plan.',
-    'In formal English, the verb after recommend that or it is essential that can take the base form regardless of its subject.'
+    'In formal English, the verb after recommend that or it is essential that can take the base form regardless of its subject.',
+    'API stands for Application Programming Interface. It defines how software components communicate. For example, a client sends a request to an API and receives a response from a server.'
   ];
   const normalize = s => String(s || '').toLowerCase().normalize('NFKC').replace(/ё/g, 'е').replace(/[’‘]/g, "'").replace(/[^\p{L}\p{N} ']+/gu, ' ').replace(/\s+/g, ' ').trim();
   const ignore = new Set('the and this with that for как мне что это примеры пример объясни правило подскажи пожалуйста почему нужна нужна такое какой вопрос слово слова'.split(' '));
   const tokens = s => [...new Set(normalize(s).split(' ').filter(x => x.length >= 2 && !ignore.has(x)))];
   const records = lessons.map(l => new Set(tokens(l.slice(0,2).join(' '))));
   function match(query) {
+    if(/^(?:api|what is (?:an? |the )?api|what does api stand for|define (?:an? )?api|(?:что такое|что значит|что означает|расшифруй) api)$/.test(normalize(query)))return lessons[lessons.length-1];
     const words = tokens(query);
     const scored = records.map((record, i) => {
       let score = 0;
@@ -139,6 +142,7 @@
       mentor_provider_plan:['This model is unavailable on the current plan.','Модель недоступна на текущем тарифе.'],
       mentor_provider_request:['The AI service rejected the request.','Облачный ИИ отклонил запрос.'],
       mentor_provider_timeout:['The AI service took too long to respond.','Облачный ИИ не успел ответить.'],
+      mentor_provider_network:['The server could not connect to cloud AI.','Сервер не смог установить соединение с облачным ИИ.'],
       mentor_provider_response:['The AI returned an incomplete answer.','Облачный ИИ вернул неполный или некорректный ответ.'],
       mentor_unconfigured:['Cloud AI has not been configured.','Облачный ИИ не настроен.'],
       mentor_quota_unavailable:['Cloud AI usage check is unavailable.','Не удалось проверить лимит облачного ИИ.'],

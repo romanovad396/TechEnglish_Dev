@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import handler from '../api/account.js';
+import {handleAccount,requestCloudAI} from '../api/account.js';
+import {EventEmitter} from 'node:events';
+const handler=(req,res)=>handleAccount(req,res,{providerRequest:(...args)=>fetch(...args)});
 
 process.env.SUPABASE_URL='https://example.test';
 process.env.SUPABASE_ANON_KEY='placeholder';
@@ -13,6 +15,7 @@ async function invoke(body,cookie='',responses=[],origin='https://school.test'){
  try{
   global.fetch=async(url,opts)=>{
    calls.push({url,opts});const [data,status=200,headers={}]=responses.shift()||[{},500];
+   if(data instanceof Error)throw data;
    return Response.json(data,{status,headers});
   };
   await handler({method:'POST',headers:{cookie,origin,host:'school.test','content-type':'application/json'},body},res);
@@ -213,3 +216,39 @@ test('invalid structured response and unavailable quota have distinct codes',asy
  const quota=await invoke(body,mentorCookie,[[{id:'a'}],[{},503]]);
  assert.equal(quota.payload.code,'mentor_quota_unavailable');assert.equal(quota.calls.length,2);
 }));
+
+test('network failure returns a distinct safe code and does not retry',async()=>mentorEnv(async()=>{
+ const warnings=[],original=console.warn;try{
+  console.warn=(...args)=>warnings.push(args);
+  const error=Object.assign(new Error('private detail test-key'),{code:'ECONNRESET'});
+  const r=await invoke(mentorBody,mentorCookie,[[{id:'a'}],[true],[error]]);
+  assert.equal(r.payload.code,'mentor_provider_network');assert.equal(r.calls.length,3);
+  assert.match(JSON.stringify(warnings),/ECONNRESET/);assert.doesNotMatch(JSON.stringify(warnings),/private detail|test-key/);
+ }finally{console.warn=original;}
+}));
+test('credentials pasted with Bearer prefix are normalized; malformed tokens are not transmitted',async()=>mentorEnv(async()=>{
+ process.env.CLOUDFLARE_API_TOKEN='Bearer test-key';
+ const r=await invoke(mentorBody,mentorCookie,[[{id:'a'}],[true],[{success:true,result:{response:'Answer'}}]]);
+ assert.equal(r.calls[2].opts.headers.Authorization,'Bearer test-key');
+ process.env.CLOUDFLARE_API_TOKEN='test-key\na second line';
+ const invalid=await invoke(mentorBody,mentorCookie,[[{id:'a'}]]);
+ assert.equal(invalid.payload.code,'mentor_provider_auth');assert.equal(invalid.calls.length,1);
+}));
+test('provider redirect is not followed or retried',async()=>mentorEnv(async()=>{
+ const r=await invoke(mentorBody,mentorCookie,[[{id:'a'}],[true],[{},307,{Location:'https://other.test/'}]]);
+ assert.equal(r.payload.code,'mentor_provider_request');assert.equal(r.calls.length,3);
+}));
+test('native HTTPS transport sends one explicit-length request and preserves status',async()=>{
+ let calls=0;
+ const send=(url,options,callback)=>{
+  calls++;assert.equal(url,'https://example.test/model');assert.equal(options.headers['Content-Length'],Buffer.byteLength('{"prompt":"Привет"}'));
+  const req=new EventEmitter();
+  req.end=body=>{
+   assert.equal(body,'{"prompt":"Привет"}');
+   const incoming=new EventEmitter();incoming.headers={'retry-after':'30'};incoming.statusCode=307;
+   callback(incoming);incoming.emit('data',Buffer.from('{"success":false}'));incoming.emit('end');
+  };return req;
+ };
+ const r=await requestCloudAI('https://example.test/model',{method:'POST',headers:{},body:'{"prompt":"Привет"}'},send);
+ assert.equal(calls,1);assert.equal(r.status,307);assert.equal(r.ok,false);assert.equal(r.headers.get('retry-after'),'30');assert.deepEqual(await r.json(),{success:false});
+});

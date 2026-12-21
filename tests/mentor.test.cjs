@@ -87,3 +87,14 @@ test('provider authentication failure is described without exposing upstream det
  assert.doesNotMatch(ui.$('.tm-status').textContent,/secret-provider-detail/);
  assert.equal(ui.calls.length,1);
 });
+
+test('API definition does not fall back to an unrelated article rule',async()=>{
+ const ui=setup(()=>{throw Object.assign(Error('network'),{status:503,code:'mentor_provider_network'});});
+ ui.$('.tm-cloud').onclick();await ui.send('What is an API?');
+ assert.match(ui.$('.tm-status').textContent,/не смог установить соединение/);
+ assert.match(ui.answers()[0].textContent,/Application Programming Interface/);
+ assert.doesNotMatch(ui.answers()[0].textContent,/При первом упоминании/);
+ await ui.answers()[0].items[2].onclick();assert.match(ui.answers()[0].textContent,/Application Programming Interface/);
+ await ui.send('Explain articles with API.');
+ assert.match(ui.answers()[1].textContent,/a or an|артикл|При первом упоминании|гласн/i);
+});

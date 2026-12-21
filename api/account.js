@@ -1,4 +1,46 @@
 import { randomBytes, createHash } from 'node:crypto';
+import https from 'node:https';
+
+// Use Node's HTTPS transport for model calls. No automatic redirects or retries:
+// API keys must never be forwarded to another origin or repeated after uncertain delivery.
+export function requestCloudAI(url,options,send=https.request){
+  return new Promise((resolve,reject)=>{
+    const payload=options.body;
+    const req=send(url,{method:options.method,headers:{...options.headers,'Content-Length':Buffer.byteLength(payload)},signal:options.signal},incoming=>{
+      const chunks=[];let length=0;
+      incoming.on('error',reject);
+      incoming.on('aborted',()=>reject(Object.assign(new Error('Upstream response aborted'),{code:'ECONNRESET'})));
+      incoming.on('data',chunk=>{
+        length+=chunk.length;
+        if(length>1024*1024){
+          incoming.destroy();
+          reject(Object.assign(new Error('Upstream response too large'),{code:'MENTOR_RESPONSE_SIZE'}));
+          return;
+        }
+        chunks.push(Buffer.from(chunk));
+      });
+      incoming.on('end',()=>{
+        const headers=new Headers();
+        for(const [name,value] of Object.entries(incoming.headers)){
+          if(value!==undefined)headers.set(name,Array.isArray(value)?value.join(', '):value);
+        }
+        resolve({status:incoming.statusCode,ok:incoming.statusCode>=200&&incoming.statusCode<300,headers,
+          json:async()=>JSON.parse(Buffer.concat(chunks).toString('utf8'))});
+      });
+    });
+    req.on('error',reject);
+    req.end(payload);
+  });
+}
+const networkCodes=new Set(['ENOTFOUND','EAI_AGAIN','ECONNREFUSED','ECONNRESET','ECONNABORTED','ETIMEDOUT','EHOSTUNREACH','ENETUNREACH','ERR_TLS_CERT_ALTNAME_INVALID','CERT_HAS_EXPIRED','UNABLE_TO_VERIFY_LEAF_SIGNATURE','SELF_SIGNED_CERT_IN_CHAIN','DEPTH_ZERO_SELF_SIGNED_CERT','ERR_INVALID_CHAR','ERR_INVALID_HTTP_TOKEN','ERR_INVALID_ARG_VALUE','UND_ERR_CONNECT_TIMEOUT','UND_ERR_HEADERS_TIMEOUT','UND_ERR_SOCKET','ABORT_ERR','MENTOR_RESPONSE_SIZE']);
+const safeNetworkCode=error=>{
+  const code=error?.cause?.code??error?.code;
+  return networkCodes.has(code)?code:'UNKNOWN';
+};
+const providerToken=value=>{
+  const token=value?.trim().replace(/^Bearer[ \t]+/i,'');
+  return token&&/^[A-Za-z0-9_.=-]+$/.test(token)?token:'';
+};
 const verifierCookie = value => '__Host-te_pkce='+value+'; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age='+(value?600:0);
 const secureCookie=(name,value,seconds)=>'__Host-te_'+name+'='+encodeURIComponent(value)+'; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age='+(value?seconds:0);
 const oldCookie='te_session=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0';
@@ -9,7 +51,8 @@ const authCookies=({access_token='',refresh_token='',expires_in=3600}={})=>[
 const callback='https://techenglishdev.vercel.app/account/';
 const challenge=secret=>createHash('sha256').update(secret).digest('base64url');
 const validPassword=p=>typeof p==='string'&&Array.from(p).length>=15&&p.length<=128&&p.trim().length>0;
-export default async function handler(req,res){
+export default function handler(req,res){return handleAccount(req,res);}
+export async function handleAccount(req,res,{providerRequest=requestCloudAI}={}){
   res.setHeader('Cache-Control','private, no-store');
   const fail=(n,message,code)=>res.status(n).json(code?{message,code}:{message});
   if(req.method!=='POST')return fail(405,'POST required.');
@@ -181,13 +224,19 @@ export default async function handler(req,res){
       if(typeof prompt!=='string'||!prompt.trim()||prompt.length>12000)return fail(400,'Please shorten your question.');
       // New provider requires explicit consent; legacy OpenRouter keys are never used.
       const cfAccount=process.env.CLOUDFLARE_ACCOUNT_ID?.trim();
-      const key=req.body.allowCloudflare===true && /^[a-f0-9]{32}$/i.test(cfAccount||'') && process.env.CLOUDFLARE_API_TOKEN?.trim();
-      const backup=req.body.allowGroq===true && process.env.GROQ_API_KEY;
+      const key=req.body.allowCloudflare===true && /^[a-f0-9]{32}$/i.test(cfAccount||'') && providerToken(process.env.CLOUDFLARE_API_TOKEN);
+      const backup=req.body.allowGroq===true && providerToken(process.env.GROQ_API_KEY);
       const mentorFail=(status,message,code,retryAfter)=>{
         if(retryAfter)res.setHeader('Retry-After',String(retryAfter));
         return res.status(status).json({message,code,...(retryAfter?{retryAfter}:{})});
       };
-      if(!key&&!backup)return mentorFail(503,'Cloud AI is not configured.','mentor_unconfigured',60);
+      if(!key&&!backup){
+        if(req.body.allowCloudflare===true&&process.env.CLOUDFLARE_API_TOKEN&&!providerToken(process.env.CLOUDFLARE_API_TOKEN)){
+          console.warn('[mentor]',{stage:'configuration',provider:'Cloudflare · Gemma 4'});
+          return mentorFail(503,'The AI service credentials need attention.','mentor_provider_auth',60);
+        }
+        return mentorFail(503,'Cloud AI is not configured.','mentor_unconfigured',60);
+      }
       const quota=await request('/rest/v1/rpc/allow_mentor',{method:'POST',body:'{}'});
       if(!quota.ok){
         console.warn('[mentor]',{stage:'quota',status:quota.status});
@@ -219,12 +268,14 @@ export default async function handler(req,res){
         const diagnostic=(stage,status,code)=>console.warn('[mentor]',{stage,provider:route.name,...(status?{status}:{}),...(code?{providerCode:code}:{})});
         let r;
         try{
-          r=await fetch(route.url,{method:'POST',redirect:'error',signal:AbortSignal.timeout(budget),
+          r=await providerRequest(route.url,{method:'POST',redirect:'manual',signal:AbortSignal.timeout(budget),
             headers:{Authorization:'Bearer '+route.key,'Content-Type':'application/json'},body:JSON.stringify(route.body)});
         }catch(err){
-          const timeout=err?.name==='TimeoutError'||err?.name==='AbortError';
-          diagnostic(timeout?'timeout':'network');
-          lastFailure=[503,'The AI provider is temporarily unreachable.',timeout?'mentor_provider_timeout':'mentor_unavailable',30];
+          const networkCode=safeNetworkCode(err);
+          const timeout=err?.name==='TimeoutError'||err?.name==='AbortError'||['ABORT_ERR','ETIMEDOUT','UND_ERR_CONNECT_TIMEOUT','UND_ERR_HEADERS_TIMEOUT'].includes(networkCode);
+          console.warn('[mentor]',{stage:timeout?'timeout':'network',provider:route.name,networkCode});
+          const failure=networkCode==='MENTOR_RESPONSE_SIZE'?'mentor_provider_response':timeout?'mentor_provider_timeout':'mentor_provider_network';
+          lastFailure=[503,'The AI provider is temporarily unreachable.',failure,30];
           continue;
         }
         const payload=await r.json().catch(()=>null);
@@ -249,6 +300,8 @@ export default async function handler(req,res){
             lastFailure=[503,'The AI quota has been used up.','mentor_provider_quota',60];
           }else if(r.status===408||r.status===504){
             lastFailure=[503,'The AI provider timed out.','mentor_provider_timeout',wait||30];
+          }else if(r.status>=300&&r.status<400){
+            lastFailure=[503,'The AI provider returned an unexpected redirect.','mentor_provider_request',30];
           }else if([400,404,405,410,415,422].includes(r.status)){
             lastFailure=[503,'The AI provider rejected the request.','mentor_provider_request',30];
           }else{
