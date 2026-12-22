@@ -91,6 +91,7 @@ function show(next){
  submit.textContent={login:'Sign in',register:'Create account',recover:'Send reset link',resend:'Resend confirmation',reset:'Save password'}[mode];
  switcher.textContent=mode==='login'?'Create account':'Sign in';
  $('#registration').hidden=!register;
+ const help=$('#mailHelp');if(help)help.hidden=!resend;
  firstName.disabled=lastName.disabled=!register;
  firstName.required=register;
  $('#passwordRow').hidden=password.disabled=recover||resend;
@@ -173,7 +174,7 @@ async function init(){
  code=params.get('code');
  const fragment=new URLSearchParams(location.hash.slice(1));
  const error=params.has('error')||fragment.has('error');
- const confirmed=fragment.get('type')==='signup'&&fragment.has('access_token');
+ const confirmed=window.teSignupLink===true||fragment.get('type')==='signup'&&fragment.has('access_token');
  if(code||error||location.hash.includes('access_token='))history.replaceState(null,'','/account/');
  busy(true);
  try{
@@ -189,7 +190,7 @@ async function init(){
    }
   }
   if(error)setStatus('Sign-in did not finish. Please try again.');
-  else if(confirmed)setStatus('Confirmation link opened. Please sign in.');
+  else if(confirmed){show('login');setStatus('Confirmation link opened. Please sign in.');return;}
   await request({action:'session'});return location.replace(home);
  }catch(e){if(e.status!==401)setStatus(e.message);}
  finally{busy(false);}

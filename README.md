@@ -267,3 +267,6 @@ on conflict do nothing returning user_id;
 Both landing pages link directly to /account/?mode=login and /account/?mode=register. After signup, check the confirmation screen. A 60-second per-address pause in the same tab limits duplicate sends. A provider HTTP 429 with a delay overrides the default countdown. Delivery still depends on SMTP. Check Supabase Auth logs and the sender's transactional log for delivery or rejection before retrying. No credentials or email contents should be logged. Test with node --test tests/account.test.js tests/signup.test.cjs.
 
 The offline page embeds its own SVG and two exercises in the v2 offline cache. Card borders and focus states use theme-specific colors.
+
+### Account return during network failures
+The account page removes email token fragments before external assets load. The inline script and CSP hashes in vercel.json and sw.js must stay in sync. In a browser already controlled by the service worker, failed account navigation or a 12-second timeout shows a local no-store sign-in link. No account responses are cached. Another device or a new browser without the worker still needs network access. OAuth and reset code exchanges are excluded. Run node --test tests/return.test.cjs tests/signup.test.cjs.
