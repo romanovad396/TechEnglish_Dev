@@ -1,0 +1,16 @@
+.word-studio{padding:18px clamp(12px,3vw,26px);border-left:4px solid var(--accent);background:var(--pane);color:var(--ink);margin:16px 0;overflow-wrap:anywhere}
+.word-studio h2{font-size:clamp(21px,3vw,30px);margin:0}
+.word-studio p,.word-studio small{line-height:1.5;font-size:15px;margin:8px 0}
+.word-studio .ws-row{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-block:12px}
+body[data-sky] main .word-studio form.ws-row{padding:0;border:0}
+.word-studio :is(input,select,button,summary){background:var(--control);color:var(--ink);border:1px solid var(--edge);border-radius:9px;font:600 15px/1.35 system-ui;padding:10px 13px;min-width:0;max-width:100%;width:auto;cursor:pointer;white-space:normal}
+.word-studio input{flex:1 1 160px;cursor:text}
+.word-studio .ws-row button:first-of-type{color:var(--run-ink);background:var(--run)}
+.word-studio .ws-words{max-height:185px;overflow:auto;padding:4px}
+.word-studio .ws-words button{padding:7px 10px}
+.word-studio .ws-title{color:var(--signal);font:700 22px/1.4 monospace}
+.word-studio .ws-credit a{font-size:13px!important;min-height:32px!important}
+.word-studio [hidden]{display:none!important}
+.word-studio select{appearance:auto}
+.word-studio button:hover{outline:2px solid var(--accent)}
+body[data-sky] main .word-studio details{border:none;padding:0}

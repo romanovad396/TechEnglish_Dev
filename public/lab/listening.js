@@ -57,12 +57,13 @@
     <p>${easy?'Listen to two people at work. Play it again or slow it down.':'Follow a technical conversation. Pick out the main point, then listen again for a specific detail.'}</p>
     <div class="wl-actions">${levels.map(l=>btn('level-'+l,l,l===level?'chosen':'',`aria-pressed="${l===level}"`)).join('')}</div>
     <div class="wl-actions">${btn('hello','Hear Byte')}${voice.toggle()}<span data-byte-line role="status"></span></div></div>${art('wave')}</section>
-    <div class="wl-top ear-lang"><div><b data-nav>Answer language</b><p class="wl-muted">For words and sentences only. Conversations stay in English.</p></div>
+    <section data-word-host></section><div class="wl-top ear-lang"><div><b data-nav>Answer language</b><p class="wl-muted">For words and sentences only. Conversations stay in English.</p></div>
     <div class="wl-actions">${btn('en','English',!ru?'chosen':'',`aria-pressed="${!ru}"`)}${btn('ru','Русский',ru?'chosen':'',`lang="ru" aria-pressed="${ru}"`)}</div></div>
     <div class="ear-sounds"><div><b>Can you hear the difference?</b><p class="wl-muted">sprint · print · paint · patch</p></div>${btn('sounds','Sound check')}</div>
     <div class="wl-grid">${[offset,offset+2].map(i=>`<section class="wl-box"><small>MODULE ${1+i/2} · ${level}</small><h2>${modules[i/2]}</h2>
      ${[i,i+1].map(n=>`<button type="button" class="wl-btn ear-open" data-ear="open-${n}"><span>${esc(dialogs[n].title)}<small>${history[n]?'Best · '+history[n].best+' / 6':'6 tasks'}</small></span><span aria-hidden="true">→</span></button>`).join('')}</section>`).join('')}</div>
     <p class="wl-muted ear-note">${window.Course?'Your best score per session earns 5 XP per correct answer.':'Guest scores stay in this browser. Open Listening in your account to earn XP.'}</p>`;
+   window.WordStudio?.mount($('[data-word-host]'));
   }
   function start(id,indices){
    const check=id==='sounds';

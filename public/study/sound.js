@@ -66,10 +66,11 @@ function mount(root){
   window.Voice.stop();
   if(utterance){speechSynthesis.cancel();utterance=null}
  }
- function search(value){
+ function search(value,remote=true){
   const q=clean(value);
   if(!q){input.setCustomValidity(tr('Enter an English word','Введи слово на английском'));input.reportValidity();return}
-  input.setCustomValidity('');query=q;input.value=q;index=0;
+  if(remote)window.WordStudio?.search(value);
+  input.setCustomValidity('');query=q;input.value=value;index=0;
   results=rows.map(row=>({...row,span:match(row.text,q)})).filter(r=>r.span);draw();
  }
  root.className='sound-lab';
@@ -80,6 +81,8 @@ function mount(root){
  form.onsubmit=e=>{e.preventDefault();search(input.value)};
  const chips=add(root,'div','','sound-row');
  for(const term of ['research','cache','API','pull request','server','code review','desk','roll out'])button(chips,term,()=>search(term));
+ const studio=add(root,'section');
+ window.WordStudio?.mount(studio,true);
  const slot=add(root,'section','','card sound-player');
  const more=add(root,'div','','sound-row');
  function draw(){
@@ -90,7 +93,7 @@ function mount(root){
   link(more,tr('Video examples on YouGlish ↗','Видео на YouGlish ↗'),'https://youglish.com/pronounce/'+encodeURIComponent(query)+'/english');
   link(more,tr('IT dictionary · TechTerms ↗','IT-словарь · TechTerms ↗'),'https://techterms.com/');
   if(!results.length){
-   add(slot,'h2',tr('No course clips for ','В курсе пока нет примеров для ')+query);
+   add(slot,'h2',tr('No course sentences for ','В курсе пока нет предложений для ')+query);
    add(slot,'p',tr('Try a shorter phrase or open the video search below.','Попробуй более короткую фразу или открой поиск видео ниже.'));return;
   }
   const row=results[index],key=mode+'|'+row.text;
@@ -118,6 +121,7 @@ function mount(root){
   function toggleCaption(){toggle.textContent=caption.hidden?tr('Show text','Показать текст'):tr('Hide text','Скрыть текст')}
   toggleCaption();if(mode===1)toggle.remove();
   function playClip(loop){
+   window.WordStudio?.pause();
    stop();const token=generation;let left=loop?3:1;
    play.textContent=tr('■ Stop','■ Стоп');play.onclick=()=>{stop();idle();status.textContent=''};
    function error(){if(token!==generation)return;stop();idle();status.textContent=tr('Audio unavailable. Try another example or open YouGlish.','Нет звука. Попробуй другой пример или открой YouGlish.')};
@@ -172,7 +176,7 @@ function mount(root){
   const nav=add(slot,'div','','sound-row');
   for(const [d,label] of [[-1,tr('← Previous','← Назад')],[1,tr('Next →','Дальше →')]])button(nav,label,()=>{index=(index+d+results.length)%results.length;draw()}).disabled=results.length===1;
  }
- search(query);
+ search(query,false);
  window.addEventListener('te-language-change',draw);
  dispose=()=>{stop();window.removeEventListener('te-language-change',draw);dispose=()=>{}};
 }
