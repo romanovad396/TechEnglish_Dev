@@ -14,3 +14,11 @@ body[data-sky] main .word-studio form.ws-row{padding:0;border:0}
 .word-studio select{appearance:auto}
 .word-studio button:hover{outline:2px solid var(--accent)}
 body[data-sky] main .word-studio details{border:none;padding:0}
+
+.word-studio input.ws-volume{flex:0 1 98px;width:98px;padding:0;accent-color:var(--signal);cursor:pointer}
+.word-studio .ws-coach:not(:empty){border-top:1px solid var(--rule);padding:14px 0;margin-block:10px}
+.ws-coach-title{display:block;color:var(--signal);font-size:17px;line-height:1.4}
+.ws-phone-row{margin:10px 0}
+.ws-phone-row .ws-row{margin:5px 0}
+.ws-phone-row .ws-row span{padding:6px 10px;background:var(--control);border:1px solid var(--edge);font:600 19px system-ui;color:var(--ink);border-radius:6px}
+.ws-phone-row .ws-row .ws-focus{outline:2px solid var(--accent);color:var(--signal)}

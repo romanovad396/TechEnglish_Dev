@@ -69,10 +69,11 @@
   if(!item)return;
   current=null;
   item.audio.pause();
+  item.abort?.abort();if(item.objectURL)URL.revokeObjectURL(item.objectURL);
   if(item.utterance)window.speechSynthesis.cancel();
   item.done?.();
  }
- function playClip(pack,key,text,{rate=1,start,progress,done,error}={},allowReader=false){
+ function playClip(pack,key,text,{rate=1,start,progress,done,error,clear=false}={},allowReader=false){
   stop();
   const audio=new Audio();
   const item=current={audio,done,byte:key.startsWith('byte')};
@@ -83,7 +84,7 @@
    audio.pause();
    // A device reader is a last resort for learning material only. Never
    // replace a preview or Byte with the device's default voice.
-   if(!allowReader||!window.speechSynthesis||!window.SpeechSynthesisUtterance)return fail();
+   if(clear||!allowReader||!window.speechSynthesis||!window.SpeechSynthesisUtterance)return fail();
    try{
     const u=item.utterance=new SpeechSynthesisUtterance(text);
     u.lang=pack==='ivy'?'en-GB':'en-US';u.rate=rate;u.onstart=guard(start);u.onend=guard(stop);u.onerror=fail;
@@ -95,10 +96,18 @@
   audio.ontimeupdate=guard(()=>{if(audio.duration)progress?.(audio.currentTime/audio.duration)});
   audio.onended=guard(stop);
   audio.onerror=fallback;
-  audio.src='/audio/'+pack+'/'+key+'.mp3'+(/^w\d+$/.test(key)?'?v=2':'');
-  audio.preservesPitch=true;
-  audio.defaultPlaybackRate=audio.playbackRate=rate;
-  audio.play().catch(fallback);
+  const url='/audio/'+pack+'/'+key+'.mp3'+(/^w\d+$/.test(key)?'?v=2':'');
+  const play=guard(src=>{
+   audio.src=src;audio.volume=1;audio.preservesPitch=true;
+   audio.defaultPlaybackRate=audio.playbackRate=rate;
+   audio.play().catch(fallback);
+  });
+  if(clear){
+   item.abort=new AbortController();
+   import('/speech-audio.mjs').then(m=>m.loud(url,item.abort.signal)).then(guard(blob=>{
+    item.objectURL=URL.createObjectURL(blob);play(item.objectURL);
+   })).catch(guard(()=>play(url)));
+  }else play(url);
  }
  function play(key,text,hooks){
   playClip(read().lesson,key,text,hooks,true);
@@ -203,3 +212,4 @@
  document.addEventListener('close',stop,true);
  window.Voice={play,stop,say,pick,react,lines,toggle,button,open,quick};
 })();
+

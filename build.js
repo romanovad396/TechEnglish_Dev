@@ -1,4 +1,10 @@
 import fs from 'node:fs';
+fs.mkdirSync('public/ort',{recursive:true});
+for(const name of ['ort.wasm.min.mjs','ort-wasm-simd-threaded.mjs','ort-wasm-simd-threaded.wasm']){
+ fs.copyFileSync('node_modules/onnxruntime-web/dist/'+name,'public/ort/'+name);
+}
+fs.copyFileSync('node_modules/cmu-pronouncing-dictionary/index.js','public/ort/cmu.mjs');
+fs.copyFileSync('node_modules/cmu-pronouncing-dictionary/license','public/ort/CMU-LICENSE.txt');
 const base=process.env.SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL && 'https://'+process.env.VERCEL_PROJECT_PRODUCTION_URL);
 if(!base)throw Error('Set SITE_URL to the public HTTPS origin');
 const origin=new URL(base).origin;
@@ -54,3 +60,4 @@ for(const path of paths){
 }
 fs.writeFileSync('public/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+paths.map(path=>'<url><loc>'+origin+path+'</loc></url>').join('')+'</urlset>');
 fs.writeFileSync('public/robots.txt','User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: '+origin+'/sitemap.xml\n');
+

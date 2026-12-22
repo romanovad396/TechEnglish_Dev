@@ -118,7 +118,7 @@
    $('.ear-wave').classList.add('on');
    const paint=ratio=>bars.forEach((b,i)=>b.classList.toggle('lit',i/bars.length<ratio));
    paint(0);
-   voice.play(t.audio,t.script,{
+   voice.play(t.audio,t.script,{clear:true,
     rate:slow?.75:1,
     start:()=>{unlock();if(!assisted&&!graded)$('.ear-help span').textContent=slow?'0.75×':'1×'},
     progress:paint,
@@ -211,3 +211,4 @@
  }
  window.Listening={mount,tasks,soundTasks};
 })();
+

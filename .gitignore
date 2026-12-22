@@ -30,3 +30,6 @@ Thumbs.db
 
 # Netlify local deployment and CLI state
 .netlify/
+
+
+/public/ort/

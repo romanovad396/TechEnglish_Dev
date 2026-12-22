@@ -132,9 +132,9 @@ function mount(root){
    }
    function once(){
     status.textContent=loop?(4-left)+' / 3':'';
-    if(row.id){window.Voice.play(row.id,row.text,{rate,done,error});return}
+    if(row.id){window.Voice.play(row.id,row.text,{rate,done,error,clear:true});return}
     if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)return error();
-    utterance=new SpeechSynthesisUtterance(row.text);utterance.lang='en-US';utterance.rate=rate;utterance.onend=done;utterance.onerror=error;speechSynthesis.speak(utterance);
+    utterance=new SpeechSynthesisUtterance(row.text);utterance.lang='en-US';utterance.rate=rate;utterance.volume=1;utterance.onend=done;utterance.onerror=error;speechSynthesis.speak(utterance);
    }
    once();
   }
@@ -182,3 +182,4 @@ function mount(root){
 }
 window.SoundLab={mount,unmount:()=>dispose(),corpus,match,clean};
 })();
+

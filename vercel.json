@@ -25,7 +25,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'sha256-L5Qn4N9hDgjrZAw8qW2QyF/CGx8khh+7VLMOLP8Ezes=' 'sha256-EZvjLLWvmA4cXixuriezmr/vRZmvg6P1MiB8Igjkd6U='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob: https://upload.wikimedia.org; connect-src 'self' https://en.wiktionary.org https://commons.wikimedia.org; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'"
+          "value": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-L5Qn4N9hDgjrZAw8qW2QyF/CGx8khh+7VLMOLP8Ezes=' 'sha256-EZvjLLWvmA4cXixuriezmr/vRZmvg6P1MiB8Igjkd6U='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob: https://upload.wikimedia.org; connect-src 'self' https://en.wiktionary.org https://commons.wikimedia.org https://upload.wikimedia.org https://huggingface.co https://us.aws.cdn.hf.co https://cdn-lfs.huggingface.co https://cdn-lfs-us-1.huggingface.co; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'"
         }
       ]
     },
@@ -60,7 +60,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'sha256-L5Qn4N9hDgjrZAw8qW2QyF/CGx8khh+7VLMOLP8Ezes=' 'sha256-EZvjLLWvmA4cXixuriezmr/vRZmvg6P1MiB8Igjkd6U='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob: https://upload.wikimedia.org; connect-src 'self' https://en.wiktionary.org https://commons.wikimedia.org; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'"
+          "value": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-L5Qn4N9hDgjrZAw8qW2QyF/CGx8khh+7VLMOLP8Ezes=' 'sha256-EZvjLLWvmA4cXixuriezmr/vRZmvg6P1MiB8Igjkd6U='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob: https://upload.wikimedia.org; connect-src 'self' https://en.wiktionary.org https://commons.wikimedia.org https://upload.wikimedia.org https://huggingface.co https://us.aws.cdn.hf.co https://cdn-lfs.huggingface.co https://cdn-lfs-us-1.huggingface.co; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'"
         }
       ]
     },
@@ -69,7 +69,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'sha256-L5Qn4N9hDgjrZAw8qW2QyF/CGx8khh+7VLMOLP8Ezes='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob: https://upload.wikimedia.org; connect-src 'self' https://en.wiktionary.org https://commons.wikimedia.org; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'"
+          "value": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-L5Qn4N9hDgjrZAw8qW2QyF/CGx8khh+7VLMOLP8Ezes='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob: https://upload.wikimedia.org; connect-src 'self' https://en.wiktionary.org https://commons.wikimedia.org https://upload.wikimedia.org https://huggingface.co https://us.aws.cdn.hf.co https://cdn-lfs.huggingface.co https://cdn-lfs-us-1.huggingface.co; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'"
         }
       ]
     },
@@ -84,3 +84,4 @@
     }
   ]
 }
+

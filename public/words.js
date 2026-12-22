@@ -55,7 +55,8 @@ let current;
 function mount(host,externalSearch=false){
  current?.destroy();
  host.className='word-studio';host.dataset.noI18n='';
- let controller,playing,recorder,blob,timer,generation=0,last='',recording=0;
+ let controller,playing,recorder,blob,recorded,timer,generation=0,last='',recording=0;
+ let playback=0,preparedURL,listenAbort,analysisAbort;
  function add(parent,tag,text='',cls=''){
   const node=document.createElement(tag);node.textContent=text;node.className=cls;parent.append(node);return node;
  }
@@ -66,17 +67,18 @@ function mount(host,externalSearch=false){
   const a=add(parent,'a',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;
  }
  function pause(){
-  playing?.pause();playing=null;
+  ++playback;listenAbort?.abort();playing?.pause();playing=null;
+  if(preparedURL){URL.revokeObjectURL(preparedURL);preparedURL=null}
  }
  function clearRecording(){
-  ++recording;clearTimeout(timer);
+  ++recording;analysisAbort?.abort();recorded=null;clearTimeout(timer);
   if(recorder){recorder.onstop=null;if(recorder.state==='recording')recorder.stop();recorder.stream.getTracks().forEach(x=>x.stop());recorder=null}
   if(blob){URL.revokeObjectURL(blob);blob=null}
  }
  function reset(){
   ++generation;controller?.abort();pause();clearRecording();
  }
- function capture(parent,player){
+ function capture(parent,player,clip,term,quiz){
   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){
    add(parent,'small',tr('Repeat aloud. Recording unavailable in this browser.','Повтори вслух. Запись в этом браузере недоступна.'));return;
   }
@@ -85,9 +87,9 @@ function mount(host,externalSearch=false){
   const start=btn(line,label,async()=>{
    if(recorder?.state==='recording'){clearTimeout(timer);recorder.stop();return}
    pause();clearRecording();const id=recording;
-   start.disabled=true;replay.hidden=true;
+   start.disabled=true;replay.hidden=true;check.hidden=true;feedback.replaceChildren();
    try{
-    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
     if(id!==recording||!host.isConnected){stream.getTracks().forEach(t=>t.stop());return}
     try{recorder=new MediaRecorder(stream)}catch(e){stream.getTracks().forEach(t=>t.stop());throw e}
     const parts=[];
@@ -95,8 +97,8 @@ function mount(host,externalSearch=false){
     recorder.onstop=()=>{
      stream.getTracks().forEach(t=>t.stop());
      if(id!==recording)return;
-     blob=URL.createObjectURL(new Blob(parts,{type:recorder.mimeType}));
-     start.textContent=label;replay.hidden=false;player.disabled=false;clearTimeout(timer);
+     recorded=new Blob(parts,{type:recorder.mimeType});blob=URL.createObjectURL(recorded);
+     start.textContent=label;replay.hidden=false;check.hidden=quiz;player.disabled=false;clearTimeout(timer);
     };
     recorder.start();start.textContent=tr('■ Stop','■ Остановить');player.disabled=true;
     timer=setTimeout(()=>{if(id===recording&&recorder.state==='recording')recorder.stop()},10000);
@@ -104,6 +106,48 @@ function mount(host,externalSearch=false){
    finally{start.disabled=false}
   });
   const replay=btn(line,tr('▶ My voice','▶ Мой голос'),()=>{pause();playing=new Audio(blob);playing.play().catch(()=>{})});replay.hidden=true;
+  const check=btn(line,tr('Compare sounds · AI','Сравнить звуки · ИИ'),async()=>{
+   if(!recorded)return;
+   if(analysisAbort){analysisAbort.abort();analysisAbort=null;return}
+   pause();const reference=clip(),voice=recorded,task=new AbortController(),id=recording;
+   analysisAbort=task;feedback.replaceChildren();check.textContent=tr('Cancel','Отмена');
+   start.disabled=true;replay.disabled=true;player.disabled=true;
+   const status=add(feedback,'p',tr('Preparing local speech analysis…','Подготовка локальной проверки…'));
+   try{
+    const {assess,tips}=await import('/practice-phones.mjs');
+    const result=await assess(reference.url,voice,term,reference.region,task.signal,ratio=>{
+     if(id===recording&&!task.signal.aborted)status.textContent=tr('Downloading local model · ','Загрузка локальной модели · ')+Math.round(100*ratio)+'%';
+    });
+    if(id!==recording||task.signal.aborted)return;
+    feedback.replaceChildren();
+    const {verdict,ref,spoken,hint}=result;
+    const messages={
+     unclear:tr('Byte: I could not identify a reliable difference. Listen and try again in a quiet room.','Byte: не удалось уверенно различить звуки. Послушай ещё раз и повтори в тишине.'),
+     reference:tr('Byte: the reference and dictionary differ. Try another recording; no correction is assigned.','Byte: распознавание образца расходится со словарём. Выбери другую запись. Исправлений не назначаю.'),
+     retry:tr('Byte: try the whole word again, slowly.','Byte: попробуй повторить всё слово медленнее.'),
+     match:tr('Byte: the recognized sounds agree with the selected recording!','Byte: распознанные звуки совпали с выбранной записью!'),
+     variant:tr('Byte: this is another dictionary pronunciation.','Byte: это другой словарный вариант произношения.'),
+     pair:tr('Byte: possible sound difference — compare these sounds.','Byte: возможное различие — сравни эти звуки.'),
+     missing:tr('Byte: one sound may be missing — try repeating it.','Byte: один звук мог потеряться — попробуй повторить его.')
+    };
+    add(feedback,'strong',messages[verdict.kind],'ws-coach-title');
+    if(['pair','missing','match','variant'].includes(verdict.kind)){
+     for(const [name,sounds,highlight] of [[tr('Reference','Образец'),ref,verdict.i],[tr('Your attempt','Твоя запись'),spoken,verdict.j]]){
+      const row=add(feedback,'div','','ws-phone-row');add(row,'small',name);
+      const phonemes=add(row,'div','','ws-row');
+      sounds.forEach((phone,i)=>add(phonemes,'span','/'+phone+'/',i===highlight?'ws-focus':''));
+     }
+    }
+    if(hint&&tips[hint]){
+     const [exercise,en,ru]=tips[hint];add(feedback,'p',tr(en,ru));add(feedback,'p',tr('Practise: ','Потренируй: ')+exercise);
+    }
+    add(feedback,'small',tr('An approximate sound comparison, not an accent or fluency score.','Приблизительное сравнение звуков. Не оценка акцента или беглости.'));
+   }catch(e){
+    if(id===recording)status.textContent=task.signal.aborted?tr('Cancelled','Отменено'):tr('Analysis unavailable or recording unclear. Listen to both clips and try again.','Проверка недоступна или запись неразборчива. Сравни обе записи и повтори.');
+   }finally{if(analysisAbort===task)analysisAbort=null;if(id===recording){check.textContent=tr('Compare sounds · AI','Сравнить звуки · ИИ');start.disabled=false;replay.disabled=false;player.disabled=false}}
+  });check.hidden=true;
+  const feedback=add(parent,'div','','ws-coach');feedback.setAttribute('role','status');
+  if(!quiz)add(parent,'small',tr('Optional AI: the first analysis downloads about 140 MB (WASM + model). Your recording never leaves the browser.','ИИ по желанию: первая проверка загрузит около 140 МБ (модель и WASM). Голос не отправляется из браузера.'));
   const note=add(parent,'small',tr('Up to 10 s · stays on this device. Alternate between the sample and your voice.','До 10 с · только на устройстве. Сравни свой голос с образцом.'));
  }
  add(host,'h2',tr('Word studio','Словарная студия'));
@@ -164,12 +208,21 @@ function mount(host,externalSearch=false){
   clips.forEach((x,i)=>{add(accent,'option',(Object.hasOwn(accents,x.region)?accents[x.region]:x.region)+' · '+(i+1)+'/'+clips.length).value=i});
   const speed=add(controls,'select');speed.setAttribute('aria-label',tr('Speed','Скорость'));
   [1,.85,.7].forEach(v=>add(speed,'option',v+'×').value=v);
-  const player=btn(controls,tr('▶ Listen','▶ Слушать'),()=>{
-   window.Voice?.stop();pause();error.textContent='';
-   const audio=new Audio(clips[accent.value].url);playing=audio;
-   audio.playbackRate=Number(speed.value);
-   audio.play().catch(()=>{if(playing===audio)error.textContent=tr('Try another recording or open Commons.','Выбери другую запись или открой Commons.')});
+  add(controls,'small',tr('Volume','Громкость'));const volume=add(controls,'input');volume.type='range';volume.min='0.2';volume.max='1';volume.step='.1';volume.value='1';volume.className='ws-volume';volume.setAttribute('aria-label',tr('Volume','Громкость'));volume.oninput=()=>{if(playing)playing.volume=Number(volume.value)};
+  const player=btn(controls,tr('▶ Listen','▶ Слушать'),async()=>{
+   window.Voice?.stop();pause();const id=playback,clip=clips[accent.value];listenAbort=new AbortController();error.textContent=tr('Preparing clear audio…','Подготавливаю звук…');
+   let url=clip.url;
+   try{
+    const {loud}=await import('/speech-audio.mjs');const data=await loud(url,listenAbort.signal);
+    if(id!==playback)return;
+    preparedURL=URL.createObjectURL(data);url=preparedURL;error.textContent=tr('Volume normalized','Громкость выровнена');
+   }catch{if(id!==playback)return;error.textContent=tr('Original volume','Исходная громкость')}
+   if(id!==playback)return;
+   const audio=new Audio(url);playing=audio;
+   audio.preservesPitch=true;audio.volume=Number(volume.value);audio.playbackRate=Number(speed.value);
+   audio.play().catch(()=>{if(playing===audio){error.textContent=tr('Press Play again or try another recording.','Нажми ещё раз или выбери другую запись.')}});
   });
+  btn(controls,tr('■ Stop','■ Стоп'),()=>pause());
   const error=add(output,'small');
   const credit=add(output,'div','','ws-row ws-credit');
   function creditLine(){
@@ -178,7 +231,7 @@ function mount(host,externalSearch=false){
    link(credit,clip.artist||'Commons ↗',clip.source);
    link(credit,clip.license,clip.licenseUrl?.startsWith('https://creativecommons.org/')?clip.licenseUrl:clip.source);
   }
-  accent.onchange=creditLine;creditLine();
+  accent.onchange=()=>{analysisAbort?.abort();output.querySelector('.ws-coach')?.replaceChildren();creditLine()};creditLine();
   if(quiz){
    const form=add(output,'form','','ws-row'),answer=add(form,'input');
    answer.placeholder=tr('What did you hear?','Что ты услышал?');answer.autocomplete='off';answer.spellcheck=false;answer.setAttribute('aria-label',answer.placeholder);
@@ -190,7 +243,7 @@ function mount(host,externalSearch=false){
    btn(form,tr('Show word','Показать слово'),()=>reveal(false));
    form.onsubmit=e=>{e.preventDefault();if(clean(answer.value).toLowerCase()===term.toLowerCase())reveal(true);else error.textContent=tr('Listen once more.','Послушай ещё раз.')};
   }else sources();
-  capture(output,player);
+  capture(output,player,()=>clips[accent.value],term,quiz);
  }
  function destroy(){
   reset();observer.disconnect();window.removeEventListener('pagehide',reset);
@@ -207,3 +260,4 @@ function mount(host,externalSearch=false){
 }
 window.WordStudio={mount,search:(...args)=>current?.search(...args),pause:()=>current?.pause(),samples,valid};
 })();
+
