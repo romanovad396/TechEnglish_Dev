@@ -1,0 +1,40 @@
+# Deploy the same code to the free backup host. Keep the existing search identity.
+[build]
+  command = "npm run build"
+  publish = "public"
+  functions = "netlify/functions"
+
+[build.environment]
+  NODE_VERSION = "22"
+  SITE_URL = "https://techenglishdev.vercel.app"
+  
+[functions]
+  node_bundler = "esbuild"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    "X-Content-Type-Options" = "nosniff"
+    "X-Frame-Options" = "DENY"
+    "Referrer-Policy" = "no-referrer"
+    "Permissions-Policy" = "camera=(), microphone=(), geolocation=(), payment=()"
+    "Content-Security-Policy" = "default-src 'self'; script-src 'self' 'sha256-L5Qn4N9hDgjrZAw8qW2QyF/CGx8khh+7VLMOLP8Ezes=' 'sha256-EZvjLLWvmA4cXixuriezmr/vRZmvg6P1MiB8Igjkd6U='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self'; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'"
+
+[[headers]]
+  for = "/study/*"
+  [headers.values]
+    "X-Robots-Tag" = "noindex, nofollow"
+    "Cache-Control" = "private, no-store"
+
+[[headers]]
+  for = "/account/*"
+  [headers.values]
+    "X-Robots-Tag" = "noindex, nofollow"
+    "Cache-Control" = "private, no-store"
+
+[[headers]]
+  for = "/api/*"
+  [headers.values]
+    "X-Robots-Tag" = "noindex, nofollow"
+    "Cache-Control" = "private, no-store"
+

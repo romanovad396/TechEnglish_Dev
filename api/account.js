@@ -48,7 +48,7 @@ const authCookies=({access_token='',refresh_token='',expires_in=3600}={})=>[
  secureCookie('session',access_token,Math.min(Number(expires_in)||3600,86400)),
  secureCookie('refresh',refresh_token,7*86400),oldCookie
 ];
-const callback='https://techenglishdev.vercel.app/account/';
+const primaryCallback='https://techenglishdev.vercel.app/account/';
 const challenge=secret=>createHash('sha256').update(secret).digest('base64url');
 // Study storage is a map of string values, matching the browser Storage interface.
 const forbiddenKeys=new Set(['__proto__','prototype','constructor']);
@@ -57,7 +57,7 @@ const validProgressMap=data=>data!==null&&typeof data==='object'&&!Array.isArray
     /^[A-Za-z0-9_.-]{1,100}$/.test(key)&&!forbiddenKeys.has(key)&&typeof value==='string');
 const validPassword=p=>typeof p==='string'&&Array.from(p).length>=15&&p.length<=128&&p.trim().length>0;
 export default function handler(req,res){return handleAccount(req,res);}
-export async function handleAccount(req,res,{providerRequest=requestCloudAI}={}){
+export async function handleAccount(req,res,{providerRequest=requestCloudAI,callback=primaryCallback}={}){
   res.setHeader('Cache-Control','private, no-store');
   const fail=(n,message,code)=>res.status(n).json(code?{message,code}:{message});
   if(req.method!=='POST')return fail(405,'POST required.');

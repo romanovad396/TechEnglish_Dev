@@ -270,3 +270,16 @@ The offline page embeds its own SVG and two exercises in the v2 offline cache. C
 
 ### Account return during network failures
 The account page removes email token fragments before external assets load. The inline script and CSP hashes in vercel.json and sw.js must stay in sync. In a browser already controlled by the service worker, failed account navigation or a 12-second timeout shows a local no-store sign-in link. No account responses are cached. Another device or a new browser without the worker still needs network access. OAuth and reset code exchanges are excluded. Run node --test tests/return.test.cjs tests/signup.test.cjs.
+
+
+## Резервная публикация на Netlify
+
+Vercel остаётся основным адресом для поисковой индексации. Netlify служит самостоятельной копией приложения на случай сетевых проблем с первым адресом. Сборка использует тот же репозиторий и ту же базу Supabase, а серверный обработчик вызывается через Netlify Functions по /api/account. Нет проксирования запросов к Vercel.
+
+1. Создайте проект Netlify из этого GitHub-репозитория, используйте ветку main. Параметры сборки заданы в netlify.toml.
+2. В настройках переменных проекта задайте NETLIFY_SITE_ORIGIN равным точному публичному HTTPS-адресу Netlify без завершающего слеша. Без этого API закрыт, а запросы с других адресов отвергаются. Не задавайте его для preview deployments.
+3. Задайте SUPABASE_URL и SUPABASE_ANON_KEY от существующего проекта, используя только публичный anon key или совместимый публичный ключ. Не используйте service_role. Для регистрации по email добавьте AUTH_EMAIL_READY=true после проверки SMTP. Для Tech Mentor задайте CLOUDFLARE_ACCOUNT_ID и CLOUDFLARE_API_TOKEN и, если доступен, GROQ_API_KEY. Введите секреты непосредственно в панели хостинга и не добавляйте их в Git. Используйте только бесплатный тариф и отключите автоматическое платное пополнение.
+4. В Supabase Authentication → URL Configuration → Redirect URLs добавьте точный адрес нового сайта с /account/ в конце. Сохраните основной адрес Vercel и его разрешённые URL. Это необходимо для подтверждения, восстановления пароля и GitHub OAuth. Не используйте маску для всех доменов Netlify.
+5. Повторно опубликуйте сайт. Проверьте главную, API, вход существующим тестовым аккаунтом, письмо подтверждения регистрации, восстановление пароля и Tech Mentor. Проверьте обе сети на одном устройстве. Вход на каждом адресе независимый. Синхронизированный прогресс хранит общая Supabase, а локальный гостевой прогресс, словарь и настройки браузера остаются привязанными к адресу, на котором были созданы.
+
+Локальный тест адаптера: `node --test tests/netlify.test.js`. Тесты проверяют ограничение источника запроса, размер и формат тела, несколько защищённых cookies, адрес OAuth и согласованность CSP. Реальный запуск на Netlify требует подключения хостинга и серверных переменных.

@@ -27,3 +27,6 @@ Thumbs.db
 .idea/
 .vscode/
 /public/analytics.js
+
+# Netlify local deployment and CLI state
+.netlify/
