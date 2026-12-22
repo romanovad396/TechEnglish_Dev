@@ -1,3 +1,4 @@
+# After rotating CLOUDFLARE_API_TOKEN in Production, redeploy functions and verify Mentor while signed in.
 # Deploy the same code to the free backup host. Keep the existing search identity.
 [build]
   command = "npm run build"
