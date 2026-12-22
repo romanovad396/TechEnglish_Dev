@@ -5,7 +5,7 @@ body[data-sky] {
  --mono:ui-monospace,"Cascadia Code",Consolas,monospace;
 }
 body[data-sky].light {--signal:#28611e;--syntax:#5635a8;--control:#f5f7ff;--ink:#1e2c51}
-body[data-sky] :is(header,main,footer,dialog,#sync) a:not(.brand,.button,.step,.wl-btn,.wl-row,.softbtn,.limebtn,.chip-link),
+body[data-sky] :is(header,main,footer,dialog,:where(#sync)) a:not(.brand,.button,.step,.wl-btn,.wl-row,.softbtn,.limebtn,.chip-link),
 body[data-sky] .sign-in button.plain,body[data-sky] main button.plain {
  display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;
  max-width:100%;min-height:40px;padding:8px 13px;gap:6px;margin:2px 0;
@@ -29,7 +29,7 @@ body[data-sky]:not([data-sky=quiet]) main>h1:before,body[data-sky] .hero h1:befo
 body[data-sky] main>.hero img{border-radius:0}
 body[data-sky] main>.grid,body[data-sky] main :is(.prgrid,.training-grid,.wl-grid) {display:block;counter-reset:line}
 body[data-sky] main :is(article,form,details,.career,.card,.wl-welcome,.wl-box,.hero,.journey-stage),
-body[data-sky] main.info section,body[data-sky] main .grid article:is(.recommended,article),
+body[data-sky] main.info section,body[data-sky] main .grid article,
 body[data-sky] main #byte-plan {
  border:0;border-top:1px solid var(--rule);border-radius:0;box-shadow:none;
  background:transparent;padding:24px 0;margin:0;min-width:0;
@@ -93,4 +93,69 @@ body[data-sky=quiet] .shell header:has(.entry-links) .header-right :is(.live,.mo
  body[data-sky] .shell header:has(.entry-links){padding-inline:12px}
  body[data-sky] header .brand{font-size:clamp(14px,4.5vw,18px)}
  body[data-sky] main .actions>*{max-width:100%;white-space:normal}
+}
+
+/* Connected editor surface with an active line and a syntax rail. */
+body[data-sky]{
+ --pane:#182443;--stripe:#202e50;--active:#313265;--edge:#52628b;
+ --accent:#b7a3ff;--run:#bef58a;--run-ink:#132410;--number:#d5caff;
+ --rule:#536487;
+}
+body[data-sky].light{
+ --pane:#fff;--stripe:#eef1ff;--active:#e0dcff;--edge:#a4afd0;
+ --accent:#6341ce;--run:#305f24;--run-ink:white;--number:#5235b1;--rule:#a4afd0;
+}
+body[data-sky] header .entry-links a[href*="register"]{
+ background:var(--run);color:var(--run-ink);border-color:var(--run);
+}
+body[data-sky] header .entry-links a[href*="login"]{border-color:var(--accent)}
+body[data-sky] main :is(.grid,.prgrid,.training-grid,.wl-grid){
+ display:block;border-block:2px solid var(--edge);background:var(--pane);
+ counter-reset:line;
+}
+body[data-sky] main :is(.grid,.prgrid,.training-grid,.wl-grid)>:nth-child(even){background:var(--stripe)}
+body[data-sky] main :is(.grid,.prgrid,.training-grid,.wl-grid)>:first-child{border-top:0}
+body[data-sky] main .grid article,body[data-sky] main article[data-answer]{
+ padding:clamp(18px,2.2vw,32px) clamp(14px,2.3vw,36px) clamp(18px,2.2vw,32px) clamp(46px,7.4vw,104px)!important;
+ border-left:4px solid var(--edge);transition:background-color .18s;
+}
+body[data-sky] main .grid article:before,body[data-sky] main article[data-answer]:before{
+ width:clamp(32px,5vw,70px);text-align:center;color:var(--number);
+ background:color-mix(in srgb,var(--accent) 9%,transparent);font-weight:700;
+ padding-top:clamp(20px,2.4vw,34px);
+}
+body[data-sky] main .grid article:is(:hover,:focus-within,.recommended),
+body[data-sky] main article[data-answer]:focus-within{
+ background:var(--active);border-left-color:var(--accent)
+}
+body[data-sky] main .grid article.recommended{
+ border-left-color:var(--signal);
+ background:linear-gradient(105deg,color-mix(in srgb,var(--signal) 14%,var(--pane)),var(--active) 78%);
+}
+body[data-sky] main .grid article.recommended:before{content:"▶"/"";font-size:16px;color:var(--signal)}
+body[data-sky] main .grid article>.step{
+ background:var(--control);border:1px solid var(--accent);color:var(--ink);
+ font-weight:700;padding:12px 18px;text-decoration:none;border-radius:9px;
+ max-width:100%;white-space:normal
+}
+body[data-sky] main .grid article.recommended>.step,
+body[data-sky] main .grid article>.step:hover{background:var(--run);color:var(--run-ink);border-color:var(--run)}
+body[data-sky] main article[data-answer]{background:var(--pane)}
+body[data-sky] main article[data-answer]:nth-of-type(even){background:var(--stripe)}
+body[data-sky] main article[data-answer][data-done="1"]{border-left-color:var(--signal)}
+body[data-sky] main :is(.card,.wl-box,.wl-welcome,.career,.prcard),body[data-sky] main.info section,
+body[data-sky] main.sign-in form,body[data-sky] main #byte-plan{
+ background:var(--pane);border-left:4px solid var(--accent);padding:clamp(16px,2.4vw,32px);
+ border-radius:0;box-shadow:none;
+}
+body[data-sky] main>.hero{
+ padding:clamp(16px,3vw,46px);border-left:4px solid var(--accent);
+ background:linear-gradient(115deg,var(--pane) 35%,color-mix(in srgb,var(--active) 82%,transparent));
+}
+body[data-sky] main>.hero h1{font-size:clamp(30px,5vw,76px)}
+body[data-sky] main :is(.grid,article[data-answer],.hero,.sign-in,.career) p{color:var(--ink)}
+@media(max-width:640px){
+ body[data-sky] main .grid article{flex-direction:column}
+ body[data-sky] main .grid article>.step{width:100%;justify-content:center;margin-top:6px}
+ body[data-sky] main article[data-answer] button{white-space:normal;overflow-wrap:anywhere;max-width:100%}
 }
