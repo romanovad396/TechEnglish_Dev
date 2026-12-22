@@ -1,8 +1,14 @@
 <!doctype html><html lang="en"><head><meta name="referrer" content="no-referrer"><meta charset="utf-8"><script>(()=>{const f=new URLSearchParams(location.hash.slice(1));if(!f.has('access_token')&&!f.has('refresh_token'))return;window.teSignupLink=f.get('type')==='signup'&&f.has('access_token');history.replaceState(null,'',location.pathname+location.search)})();</script><meta name="viewport" content="width=device-width,initial-scale=1"><title>Account · TechEnglish Dev</title><meta name="robots" content="noindex,nofollow">
 <link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/sky.css"><link rel="stylesheet" href="/nav.css">
-<script defer src="/sky.js"></script><script defer src="/nav.js"></script></head><body data-sky="entry">
+<script defer src="/sky.js"></script><script defer src="/nav.js"></script><link rel="stylesheet" href="/byte-finale.css"><link rel="stylesheet" href="/confirmed.css"><script defer src="/byte-finale.js"></script></head><body data-sky="entry">
 <header><a class="brand" href="/">TechEnglish<b>.dev</b></a><nav><a href="/catalog/">Course</a><a href="/lab/">Practice</a><a href="/reference/">Grammar</a></nav></header>
-<main class="sign-in"><h1 data-nav data-ru="Личный кабинет">My account</h1>
+<main class="sign-in">
+<section id="confirmed" hidden aria-labelledby="welcomeTitle">
+ <div id="welcomeByte" aria-hidden="true"></div>
+ <h1 id="welcomeTitle" tabindex="-1" data-ru="Почта подтверждена!">Email confirmed!</h1>
+ <p data-ru="Добро пожаловать в TechEnglish.dev! Войди в аккаунт, чтобы продолжить обучение.">Welcome to TechEnglish.dev! Sign in to continue learning.</p>
+ <button type="button" id="welcomeLogin" data-ru="Войти в аккаунт →">Sign in to your account →</button>
+</section><h1 data-nav data-ru="Личный кабинет">My account</h1>
 <p data-nav data-ru="Все 48 уроков бесплатны. Войди, чтобы продолжить на другом устройстве.">All 48 lessons are free. Sign in to sync your progress across devices.</p>
 <a class="step" id="guest" href="/study/?guest=1" data-nav data-ru="Учиться без регистрации">Continue as a guest</a>
 <p class="note" data-nav data-ru="Гостевой прогресс остаётся в этом браузере отдельно от аккаунта.">Guest progress stays in this browser, separate from your account.</p>

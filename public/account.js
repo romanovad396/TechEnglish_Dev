@@ -190,7 +190,19 @@ async function init(){
    }
   }
   if(error)setStatus('Sign-in did not finish. Please try again.');
-  else if(confirmed){show('login');setStatus('Confirmation link opened. Please sign in.');return;}
+  else if(confirmed && !code){
+   // Presentation only. A signup redirect never grants access to the workspace.
+   show('login');
+   const panel=$('#confirmed');
+   $('#welcomeLogin').onclick=()=>{
+    panel.hidden=true;
+    email.focus();
+   };
+   panel.hidden=false;
+   $('#welcomeTitle').focus();
+   if(window.ByteArt)$('#welcomeByte').innerHTML=window.ByteArt(1,'win');
+   return;
+  }
   await request({action:'session'});return location.replace(home);
  }catch(e){if(e.status!==401)setStatus(e.message);}
  finally{busy(false);}

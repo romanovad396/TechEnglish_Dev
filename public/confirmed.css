@@ -1,0 +1,22 @@
+main.sign-in:has(#confirmed:not([hidden])) > :not(#confirmed){display:none}
+#confirmed:not([hidden]){
+ display:grid;justify-items:center;text-align:center;gap:18px;
+ margin-block:clamp(16px,5vh,64px);padding:26px 12px 40px;
+ background:radial-gradient(ellipse at 50% 30%,#8872fc33,transparent 70%);
+ border-block:1px solid var(--rule);
+}
+#confirmed h1{font-size:clamp(26px,5vw,44px);margin:0;line-height:1.12;outline:none}
+#confirmed p{margin:0;max-width:40ch;color:inherit}
+#welcomeLogin{background:var(--run);color:var(--run-ink);padding:15px 24px;border:0;border-radius:10px;font-weight:750;cursor:pointer}
+#welcomeByte{width:min(158px,51vw);position:relative}
+#welcomeByte:empty{display:none}
+#welcomeByte:before,#welcomeByte:after{position:absolute;content:"✦";color:var(--accent);font-size:32px;left:-10%;top:30%}
+#welcomeByte:after{left:auto;right:-7%;top:6%;color:var(--signal)}
+@media(prefers-reduced-motion:no-preference){
+ #welcomeByte{animation:arrival .7s ease-out}
+ #welcomeByte:before,#welcomeByte:after{animation:flare 1s ease-in-out 2}
+ #welcomeByte:after{animation-delay:.3s}
+}
+@keyframes arrival{0%{transform:translateY(20px) scale(.84)}65%{transform:translateY(-7px)}}
+@keyframes flare{50%{opacity:.4;transform:rotate(45deg) scale(.55)}}
+@media(prefers-reduced-motion:reduce){#welcomeByte *{animation:none!important}}
