@@ -335,3 +335,11 @@ test('missing migration fails closed',async()=>{
  const r=await invoke(remove,sessionCookie,[[person],[{},404]]);
  assert.equal(r.statusCode,503);assert.equal(r.calls.length,2);
 });
+
+test('email cooldown respects both provider timing formats without leaking the raw error',async()=>{
+ for(const [body,headers,seconds] of [[{msg:'For security purposes, you can only request this after 37 seconds.'},{},37],[{message:'private'}, {'Retry-After':'12'},12],[{msg:'private'},{},undefined]]){
+  const r=await invoke({action:'resend',email},'',[[body,429,headers]]);
+  assert.equal(r.statusCode,429);assert.equal(r.payload.retryAfter,seconds);
+  assert.equal(r.payload.code,'rate_limited');assert.ok(!JSON.stringify(r.payload).includes('private'));
+ }
+});

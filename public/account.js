@@ -7,6 +7,8 @@ const home='/study/'+lesson;
 $('#guest').href='/study/?guest=1'+lesson;
 let code='',mode='login',working=false,github=false,emailReady=false,allowSignup=false;
 const messages={
+ "Check your inbox and spam folder. Open the confirmation link, then sign in. If nothing arrives, check the address before resending.":"Проверь входящие и «Спам». Перейди по ссылке из письма, затем войди. Если письма нет, проверь адрес перед повторной отправкой.",
+ "Mail requests are limited. Check your inbox and spam folder. If the limit persists, try later.":"Почтовый сервис ограничил отправку. Проверь входящие и «Спам». Если после паузы письмо не отправится, попробуй позже.",
  "Enter your first name.": "Введи имя.",
  "Choose a longer passphrase with at least 15 characters.": "Выбери пароль длиной не менее 15 символов.",
  "Please wait…": "Подожди…",
@@ -46,12 +48,42 @@ const messages={
 function setStatus(message=''){
  status.dataset.ru=(Object.hasOwn(messages,message)?messages[message]:'')||'Сервис временно недоступен. Попробуй позже.';
  status.textContent=Object.hasOwn(messages,message)||!message?message:'Service temporarily unavailable.';
- window.TENav.sync(status);
+ window.TENav?.sync(status);
 }
+const direct=new URLSearchParams(location.search).get('mode');
+const notice=$('#waitMail')||form.appendChild(document.createElement('p'));
+const waits=new Map();
+function waitKey(){return email.value.trim().toLowerCase()}
+function waitForMail(seconds){
+ const until=Date.now()+seconds*1000;
+ waits.set(waitKey(),until);
+ try{sessionStorage.setItem('te-mail-wait',JSON.stringify([waitKey(),until]))}catch{}
+}
+function remaining(){
+ const key=waitKey();
+ let until=waits.get(key)||0;
+ try{
+  const [saved,stamp]=JSON.parse(sessionStorage.getItem('te-mail-wait')||'[]');
+  if(saved===key&&Number.isFinite(stamp)&&stamp<=Date.now()+86400000)until=Math.max(until,stamp);
+  if(stamp<=Date.now())sessionStorage.removeItem('te-mail-wait');
+ }catch{}
+ return Math.max(0,Math.ceil((until-Date.now())/1000));
+}
+function updateWait(){
+ const n=mode==='resend'||mode==='register'?remaining():0;
+ submit.disabled=working||n>0;
+ notice.hidden=!n;
+ if(n){
+  const text=window.TENav?.language?.()==='ru'?'Следующая попытка через '+n+' сек.':'Try again in '+n+' s.';
+  if(notice.textContent!==text)notice.textContent=text;
+ }
+}
+email.addEventListener('input',()=>{updateWait();if(mode==='resend')setStatus()});
+setInterval(()=>{if(!notice.hidden)updateWait()},1000);
 function busy(value){
  working=value;
  for(const b of form.querySelectorAll('button'))b.disabled=value;
- form.setAttribute('aria-busy',String(value));
+ form.setAttribute('aria-busy',String(value));updateWait();
 }
 function show(next){
  mode=next;
@@ -73,12 +105,16 @@ function show(next){
  password.value='';password.type='password';
  $('#reveal').textContent='Show';
  setStatus();
- window.TENav.sync(form);
+ const heading=$('#formTitle')||form.appendChild(document.createElement('h2'));
+ if(resend)heading.dataset.ru='Подтверждение почты';else delete heading.dataset.ru;
+ heading.textContent=resend?'Confirm email':submit.textContent;
+ window.TENav?.sync(form);updateWait();
 }
 function enter(){
- if(typeof BroadcastChannel==='function'){
+ try{sessionStorage.removeItem('te-mail-wait')}catch{}
+ try{if(typeof BroadcastChannel==='function'){
   const channel=new BroadcastChannel('te-account');channel.postMessage('login');channel.close();
- }
+ }}catch{}
  location.replace(home);
 }
 switcher.onclick=()=>{show(mode==='login'?'register':'login');(mode==='register'?firstName:email).focus();};
@@ -87,7 +123,7 @@ $('#resend').onclick=()=>{show('resend');email.focus();};
 $('#reveal').onclick=()=>{
  const reveal=password.type==='password';
  password.type=reveal?'text':'password';$('#reveal').textContent=reveal?'Hide':'Show';
- window.TENav.sync(form);
+ window.TENav?.sync(form);
 };
 $('#github').onclick=async()=>{
  busy(true);
@@ -101,6 +137,7 @@ form.onsubmit=async e=>{
  e.preventDefault();
  if(working)return;
  const action=mode;
+ if((action==='resend'||action==='register')&&remaining()){updateWait();return;}
  if(action==='register'&&!firstName.value.trim()){setStatus('Enter your first name.');firstName.focus();return;}
  if(['register','reset'].includes(action)&&(Array.from(password.value).length<15||!password.value.trim())){
   setStatus('Choose a longer passphrase with at least 15 characters.');password.focus();return;
@@ -110,15 +147,26 @@ form.onsubmit=async e=>{
  if(!password.disabled)payload.password=password.value;
  if(action==='register')Object.assign(payload,{firstName:firstName.value.trim(),lastName:lastName.value.trim()});
  if(action==='reset')payload.code=code;
- busy(true);setStatus('Please wait…');
+ busy(true);email.readOnly=true;setStatus('Please wait…');
  try{
   const reply=await request(payload);
   if(reply.signedIn)return enter();
+  if(action==='register'||action==='resend'){
+   waitForMail(60);show('resend');
+   setStatus('Check your inbox and spam folder. Open the confirmation link, then sign in. If nothing arrives, check the address before resending.');
+   form.scrollIntoView?.({block:'nearest'});return;
+  }
   show('login');
   setStatus(action==='recover'?'If an account exists, open the reset link in this browser within an hour.':
-   action==='reset'?'Password saved. Sign in with your new password.':action==='resend'?'If confirmation is pending, check your inbox and spam folder.':'Check your inbox to confirm your email, then sign in.');
- }catch(error){setStatus(error.message);}
- finally{busy(false);}
+   'Password saved. Sign in with your new password.');
+ }catch(error){
+  if(error.status===429&&(action==='register'||action==='resend')){
+   waitForMail(error.retryAfter||60);
+   setStatus('Mail requests are limited. Check your inbox and spam folder. If the limit persists, try later.');
+  }else if(error.code==='email_not_confirmed'){
+   show('resend');setStatus(error.message);
+  }else setStatus(error.message);
+ }finally{email.readOnly=false;busy(false);}
 };
 async function init(){
  const params=new URLSearchParams(location.search);
@@ -146,11 +194,15 @@ async function init(){
  }catch(e){if(e.status!==401)setStatus(e.message);}
  finally{busy(false);}
 }
-show('login');
+const wantsRegistration=direct==='register'&&!location.hash.includes('access_token')&&!/[?&](code|error)=/.test(location.search);
+show(wantsRegistration?'register':'login');
 init();
 request({action:'githubStatus'}).then(result=>{
  github=result.enabled;
  emailReady=result.emailReady;allowSignup=result.allowSignup;
+ if(mode==='register'&&!working&&(!emailReady||!allowSignup)){
+  show('login');setStatus('Email registration is temporarily unavailable.');
+ }
  if(mode==='login'){
   $('#forgot').hidden=!emailReady;
   $('#resend').hidden=!emailReady;
@@ -158,4 +210,4 @@ request({action:'githubStatus'}).then(result=>{
   $('#mailNotice').hidden=emailReady||!github||!allowSignup;
  }
  $('#oauth').hidden=!github||!['login','register'].includes(mode);
-}).catch(()=>{});
+}).catch(()=>{if(mode==='login'){switcher.hidden=false;$('#resend').hidden=false;$('#forgot').hidden=false}});

@@ -6,7 +6,7 @@
 <p data-nav data-ru="Все 48 уроков бесплатны. Войди, чтобы продолжить на другом устройстве.">All 48 lessons are free. Sign in to sync your progress across devices.</p>
 <a class="step" id="guest" href="/study/?guest=1" data-nav data-ru="Учиться без регистрации">Continue as a guest</a>
 <p class="note" data-nav data-ru="Гостевой прогресс остаётся в этом браузере отдельно от аккаунта.">Guest progress stays in this browser, separate from your account.</p>
-<form method="post"><div id="oauth" hidden><button type="button" data-nav id="github">Continue with GitHub</button></div>
+<form method="post"><h2 id="formTitle" data-nav>Sign in</h2><div id="oauth" hidden><button type="button" data-nav id="github">Continue with GitHub</button></div>
 <p class="note" id="mailNotice" data-nav hidden data-ru="Для нового аккаунта выбери GitHub. Вход по почте доступен существующим пользователям.">New here? Use GitHub to create a free account. Existing users can also sign in with email.</p>
 <div id="registration" hidden><label><span data-nav>First name</span><input name="firstName" autocomplete="given-name" maxlength="50"></label>
 <label><span data-nav>Last name (optional)</span><input name="lastName" autocomplete="family-name" maxlength="50"></label></div>
@@ -15,5 +15,5 @@
 <small id="hint" data-nav hidden data-ru="От 15 до 128 символов. Можно использовать фразу с пробелами.">Use 15–128 characters. A phrase with spaces works well.</small></div>
 <button class="plain" id="forgot" hidden type="button" data-nav data-ru="Забыли пароль?">Forgot password?</button>
 <button class="plain" id="resend" hidden type="button" data-nav data-ru="Отправить письмо подтверждения снова">Resend confirmation email</button>
-<div class="actions"><button data-nav type="submit" disabled>Sign in</button><button class="step" data-nav type="button" id="switch" hidden>Create account</button></div>
+<p id="waitMail" data-no-i18n hidden></p><div class="actions"><button data-nav type="submit" disabled>Sign in</button><button class="step" data-nav type="button" id="switch" hidden>Create account</button></div>
 <p role="status" data-nav aria-live="polite"></p></form><script src="/account.js" type="module"></script></main></body></html>

@@ -63,3 +63,32 @@ footer .info-links a:after{content:none}
 .light .feedback :is(select,textarea){background:white;color:#172448}
 .feedback p{font-size:1rem}
 .feedback button:disabled{opacity:.6}
+
+/* Clear surfaces over the moving sky */
+body{--surface:#1c2945;--edge:#526991;--accent:#c1b2ff;--shade:0 12px 30px #03081b42;--tint:#30436b}
+body.light{--surface:#fff;--edge:#a4b4ce;--accent:#6042bd;--shade:0 10px 26px #27366719;--tint:#e8edff}
+body[data-sky] main :is(article,form,details),body main :is(.career,.info section){
+ background:linear-gradient(120deg,color-mix(in srgb,var(--accent) 8%,var(--surface)),var(--surface) 68%);
+ background-color:var(--surface);border:1px solid var(--edge);box-shadow:var(--shade),inset 0 1px #ffffff20;border-radius:19px;
+}
+body[data-sky] main article h2,body main article h3{margin-block:.35em;line-height:1.25}
+body main :is(.career,.info section){padding:clamp(18px,3vw,32px)}
+body main .info section h2{margin-top:0}
+body[data-sky] main .grid article.recommended{border-color:#9cdd76;box-shadow:var(--shade),inset 0 4px #9cdd76}
+body.light main .grid article.recommended{border-color:#468763;box-shadow:var(--shade),inset 0 4px #468763}
+body main a:not(:hover),body footer .info-links a:not(:hover),body .sign-in button.plain{text-decoration:none}
+body main p a:not(.button,.step),body footer .info-links a{font-weight:600}
+body main a:focus-visible,body header a:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+body .sign-in button.plain{background:var(--tint);color:inherit;border-radius:10px;padding:9px 12px;margin:4px 0;min-height:42px;white-space:normal}
+body .sign-in button.plain:hover{box-shadow:inset 0 0 0 1px var(--accent)}
+.sign-in #formTitle{margin:0 0 18px;font-size:1.45rem}
+.sign-in #waitMail,.sign-in [role=status]:not(:empty){background:var(--tint);padding:12px 15px;border-radius:11px;overflow-wrap:anywhere;font-size:.96rem}
+.sign-in #waitMail{font-variant-numeric:tabular-nums}
+.sign-in input{min-width:0;max-width:100%;font-size:1rem}
+.sign-in .actions{display:flex;flex-wrap:wrap;gap:10px}
+.entry-links{display:flex;gap:8px;align-items:center;order:2;flex-wrap:wrap}
+body header nav .entry-links a{display:inline-flex;align-items:center;justify-content:center;border-radius:11px;background:var(--tint);border:1px solid var(--edge);font-weight:650;min-height:44px;padding:8px 16px;font-size:15px;color:inherit}
+body[data-sky] header nav .entry-links a:last-child{background:#c0f682;color:#162610;border-color:#b4ed79}
+.entry-links a:hover{filter:brightness(1.1)}
+@media(max-width:980px){body[data-sky] header nav{gap:10px 14px;flex-wrap:wrap}.entry-links{order:-1}}
+@media(max-width:640px){.entry-links{width:100%}.entry-links a{flex:1 1 auto}body[data-sky] header nav{width:100%}body[data-sky] main.sign-in{padding-top:20px}}

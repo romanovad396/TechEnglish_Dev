@@ -139,7 +139,13 @@ export async function handleAccount(req,res,{providerRequest=requestCloudAI}={})
       const payload=await r.json().catch(()=>({}));
       const code=payload.error_code||payload.code;
       if(r.status===429||['over_email_send_rate_limit','over_request_rate_limit'].includes(code))
-        return fail(429,'Too many requests. Try again later.','rate_limited');
+        {
+          const msg=String(payload.msg||payload.message||'');
+          const seconds=Number(r.headers?.get?.('retry-after'))||Number(msg.match(/(\d+)\s*seconds?/i)?.[1]);
+          const wait=Number.isSafeInteger(seconds)&&seconds>0&&seconds<=86400?seconds:null;
+          if(wait)res.setHeader('Retry-After',String(wait));
+          return res.status(429).json({message:'Too many requests. Try again later.',code:'rate_limited',...(wait?{retryAfter:wait}:{})});
+        }
       if(code==='email_address_not_authorized'||(kind!=='login'&&r.status>=500))
         return fail(503,'Confirmation email could not be sent. Please try again later.','email_delivery');
       if(r.status>=500)return fail(503,'Account service is unavailable.','unavailable');

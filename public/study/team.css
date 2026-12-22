@@ -79,3 +79,19 @@
 .admin-stats strong{display:block;font-size:23px;color:var(--green-ink)}
 .te-manage article{border-top:1px solid var(--line);padding-top:12px;margin:14px 0}
 .te-manage article p{white-space:pre-wrap;margin:6px 0}
+
+body[data-sky=quiet]{--panel:#202b42;--line:#526383;--hover:#2b3854;--sub:#c0cbdf;--card-shadow:0 10px 26px #02071c35}
+body[data-sky=quiet].light{--panel:#fff;--line:#a5b5d0;--hover:#edf2ff;--sub:#455474;--card-shadow:0 10px 26px #22396016}
+body[data-sky=quiet] main .card,body[data-sky=quiet] dialog#prefs{
+ background-color:var(--panel);border:1px solid var(--line);box-shadow:var(--card-shadow),inset 0 1px #ffffff15;border-radius:18px}
+body[data-sky=quiet] main .card h2{letter-spacing:-.02em;line-height:1.25}
+body[data-sky=quiet] main :is(a,.plain):not(:hover),#prefs a:not(:hover){text-decoration:none}
+body[data-sky=quiet] main .sectiontitle{margin-bottom:14px}
+body[data-sky=quiet] main .sectiontitle .plain{background:var(--hover);border-radius:10px;padding:7px 12px}
+body[data-sky=quiet] #byte-plan{border-left:4px solid var(--purple)}
+body[data-sky=quiet] .team-lab .team-log p{line-height:1.55}
+
+body[data-sky=quiet] .wl:not(.light .wl){--surface:#202b42;--border:#526383}
+body[data-sky=quiet]:not(.light) .px-overlay{--px-bg:#172139;--px-panel:#24324d;--px-line:#586c92}
+.px-overlay .px-passage a,.ce-dialog .ce-footer a{text-decoration:none;font-weight:600;padding:5px 8px;border-radius:7px;background:var(--hover)}
+.px-overlay .px-passage a:hover,.ce-dialog .ce-footer a:hover{text-decoration:underline}

@@ -261,3 +261,9 @@ on conflict do nothing returning user_id;
 Удаление доступно обычному пользователю первые пять минут после входа. Введите DELETE в отдельном диалоге. Функция проверяет действующую сессию, получает владельца из auth.uid() и удаляет его запись. Связанные записи удаляются по внешним ключам. Браузер очищает локальные наборы, карточки, отметки чата и гида текущего аккаунта. Остальные устройства требуют отдельной очистки. Гостевые данные сохраняются.
 
 Проверка на тестовом проекте после миграции — войти двумя тестовыми аккаунтами, выдать роль одному, проверить недоступность отчёта второму и невозможность удаления администратором. После повторного входа удалить только одноразовый тестовый аккаунт. Сверить связанные строки и сохранность второго профиля. При ошибке проверить журнал PostgreSQL и связи auth.users. Не отключать внешние ключи.
+
+## Registration and visual updates
+
+Both landing pages link directly to /account/?mode=login and /account/?mode=register. After signup, check the confirmation screen. A 60-second per-address pause in the same tab limits duplicate sends. A provider HTTP 429 with a delay overrides the default countdown. Delivery still depends on SMTP. Check Supabase Auth logs and the sender's transactional log for delivery or rejection before retrying. No credentials or email contents should be logged. Test with node --test tests/account.test.js tests/signup.test.cjs.
+
+The offline page embeds its own SVG and two exercises in the v2 offline cache. Card borders and focus states use theme-specific colors.
