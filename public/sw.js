@@ -1,4 +1,4 @@
-const cacheName='te-offline-v3';
+const cacheName='te-offline-v4';
 self.addEventListener('install',event=>event.waitUntil(caches.open(cacheName).then(c=>c.add('/offline.html'))));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
  for(const key of await caches.keys())if(key.startsWith('te-offline-')&&key!==cacheName)await caches.delete(key);

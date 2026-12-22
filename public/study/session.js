@@ -11,10 +11,17 @@ function guest(){
  const caption=document.querySelector('.profile-copy small');
  caption.textContent='This browser only';
  caption.dataset.ru='В этом браузере';
- const link=document.createElement('a');
- link.href='/account/'+lesson;link.textContent='Sign in';link.dataset.nav='';
- link.style.cssText='color:var(--fg);font-weight:600;text-decoration:underline;text-underline-offset:3px';
- logout.replaceWith(link);
+ const entry=document.createElement('span');
+ entry.className='entry-links';
+ for(const [mode,en,ru] of [['login','Sign in','Войти'],['register','Create account','Регистрация']]){
+   const link=document.createElement('a');
+   link.href='/account/?mode='+mode+lesson;
+   link.textContent=en;link.dataset.nav='';link.dataset.ru=ru;
+   entry.append(link);
+ }
+ shell.querySelector('header').insertBefore(entry,shell.querySelector('.header-right'));
+ logout.remove();
+ side.querySelector('.person').style.gridTemplateColumns='minmax(0,1fr)';
  const clear=document.createElement('button');
  clear.className='guest-clear';clear.type='button';clear.textContent='Clear guest progress';clear.dataset.nav='';clear.dataset.ru='Очистить прогресс гостя';
  clear.onclick=()=>{

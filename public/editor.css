@@ -1,0 +1,96 @@
+/* The project tree uses one continuous gutter and a ruled list. */
+body[data-sky] {
+ --rule:color-mix(in srgb,currentColor 24%,transparent);
+ --signal:#c0f682; --syntax:#c4b5fd; --control:#202e50; --ink:#f1f5ff;
+ --mono:ui-monospace,"Cascadia Code",Consolas,monospace;
+}
+body[data-sky].light {--signal:#28611e;--syntax:#5635a8;--control:#f5f7ff;--ink:#1e2c51}
+body[data-sky] :is(header,main,footer,dialog,#sync) a:not(.brand,.button,.step,.wl-btn,.wl-row,.softbtn,.limebtn,.chip-link),
+body[data-sky] .sign-in button.plain,body[data-sky] main button.plain {
+ display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;
+ max-width:100%;min-height:40px;padding:8px 13px;gap:6px;margin:2px 0;
+ font:600 14px/1.35 system-ui,sans-serif;overflow-wrap:anywhere;text-align:center;
+ color:var(--ink);background:var(--control);border:1px solid var(--rule);border-radius:8px;
+ text-decoration:none;
+}
+body[data-sky] :is(a,button,summary):focus-visible {outline:3px solid var(--syntax);outline-offset:3px}
+body[data-sky] :is(header,main,footer,dialog) a:not(.brand):hover {text-decoration:none;filter:brightness(1.09);box-shadow:0 0 0 1px var(--syntax)}
+body[data-sky] header .entry-links {display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+body[data-sky] header .entry-links.entry-links a[href*="mode=register"] {background:#bdf484;color:#172515;border-color:#aee276}
+body[data-sky] header .entry-links.entry-links a[href*="mode=login"] {border-color:var(--syntax)}
+body[data-sky]:not([data-sky=quiet])>header {gap:10px;align-items:center}
+body[data-sky]:not([data-sky=quiet])>header nav {gap:7px;flex-wrap:wrap}
+body[data-sky] header .brand {white-space:nowrap}
+body[data-sky] main :is(h1,h2,h3,p){overflow-wrap:anywhere}
+body[data-sky]:not([data-sky=quiet]) main>h1,body[data-sky] .hero h1{line-height:1.08;letter-spacing:-.045em;margin-block:.38em}
+body[data-sky]:not([data-sky=quiet]) main>h1:before,body[data-sky] .hero h1:before{
+ content:"›_"/"";color:var(--signal);font:700 .65em var(--mono);margin-right:.25em;
+}
+body[data-sky] main>.hero img{border-radius:0}
+body[data-sky] main>.grid,body[data-sky] main :is(.prgrid,.training-grid,.wl-grid) {display:block;counter-reset:line}
+body[data-sky] main :is(article,form,details,.career,.card,.wl-welcome,.wl-box,.hero,.journey-stage),
+body[data-sky] main.info section,body[data-sky] main .grid article:is(.recommended,article),
+body[data-sky] main #byte-plan {
+ border:0;border-top:1px solid var(--rule);border-radius:0;box-shadow:none;
+ background:transparent;padding:24px 0;margin:0;min-width:0;
+}
+body[data-sky] main>.hero {border:0;padding-top:0;color:inherit}
+body[data-sky] main .grid article,body[data-sky] main article[data-answer] {
+ position:relative;counter-increment:line;padding:24px 0 24px clamp(38px,6vw,80px) !important;
+}
+body[data-sky] main .grid article:before,body[data-sky] article[data-answer]:before {
+ content:counter(line,decimal-leading-zero)/"";position:absolute;inset:0 auto 0 0;
+ width:clamp(28px,4.5vw,60px);padding-top:26px;border-right:1px solid var(--rule);
+ font:500 14px/1.5 var(--mono);color:var(--syntax);
+}
+body[data-sky] main .grid article.recommended:before,body[data-sky] article[data-done="1"]:before{
+ content:"›"/"";font:700 1.55rem/1 var(--mono);border-color:var(--signal);color:var(--signal)
+}
+body[data-sky] main .grid article.recommended h3{color:var(--signal)}
+body[data-sky] main .grid article{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 22px}
+body[data-sky] main .grid article>*{grid-column:1;margin:0}
+body[data-sky] main .grid article>.step{grid-column:2;grid-row:1/3;align-self:center;margin:0}
+body[data-sky] main .grid article>.actions{grid-column:1/-1;margin-top:6px}
+body[data-sky] main .tracks article h3{font:700 24px var(--mono);color:var(--syntax)}
+body[data-sky] main .grid article p{margin:0}
+body[data-sky] main .career{margin-top:36px}
+body[data-sky] main details {padding:14px 0}
+body[data-sky] main details summary{color:inherit;cursor:pointer}
+body[data-sky] main article[data-answer] details{border:0;padding:10px 0 0}
+body[data-sky] main article[data-answer] summary{display:inline-flex;background:var(--control);color:var(--ink);padding:8px 14px;border-radius:8px;border:1px solid var(--rule);align-items:center;gap:10px}
+article[data-answer] summary:before{content:"+"}
+article[data-answer] details[open] summary:before{content:"−"}
+body[data-sky] main article[data-answer] [role=status]{flex-wrap:wrap}
+body[data-sky] main article[data-answer] [role=status] span{flex:1 1 160px}
+body[data-sky] main article[data-answer] button:disabled{opacity:.7}
+body[data-sky] footer .info-links{gap:8px}
+body[data-sky] main.sign-in form{margin-top:16px}
+body[data-sky=quiet] main .hero{color:var(--fg);padding:24px 0;border-top:0}
+body[data-sky=quiet] main .hero :is(h2,.meta,.over){color:inherit}
+body[data-sky=quiet] main .prcard{width:100%;display:flex;align-items:center;flex-direction:row;gap:16px;text-align:left;transform:none;color:inherit}
+body[data-sky=quiet] main .prcard:hover{background:var(--hover)}
+body[data-sky=quiet] .prcard .thumb{width:clamp(72px,17%,130px);height:auto;aspect-ratio:3/2;object-fit:cover}
+body[data-sky=quiet] .prcard .prcopy{padding:0;min-width:0}
+body[data-sky=quiet] .prcopy p{margin:6px 0}
+body[data-sky=quiet] .shell header:has(.entry-links){height:auto;min-height:66px;gap:8px;flex-wrap:wrap;padding-block:10px}
+body[data-sky=quiet] .shell .entry-links{margin-left:auto}
+body[data-sky=quiet] .shell header:has(.entry-links) .header-right :is(.live,.mono,i){display:none}
+@media(max-width:1050px){
+ body[data-sky]:not([data-sky=quiet])>header{display:grid;grid-template-columns:minmax(0,1fr) auto auto}
+ body[data-sky]:not([data-sky=quiet])>header nav{grid-column:1/-1;grid-row:2;margin:0;width:100%}
+ body[data-sky]:not([data-sky=quiet]) #te-nav{grid-area:1/2}
+ body[data-sky]:not([data-sky=quiet]) #sky-theme{grid-area:1/3}
+ body[data-sky=quiet] .shell header .entry-links{order:5;width:100%}
+ body[data-sky=quiet] .shell header .entry-links a{flex:1}
+}
+@media(max-width:640px){
+ body[data-sky] main .grid article{display:flex;align-items:flex-start;gap:10px}
+ body[data-sky] main .grid article>.step{align-self:flex-start}
+ body[data-sky] header nav .entry-links{order:-1;width:100%}
+ body[data-sky] header nav .entry-links a,body[data-sky] header nav>a{flex:1 1 auto}
+ body[data-sky] :is(header,footer) a:not(.brand,.button,.step,.wl-btn,.wl-row,.softbtn,.limebtn,.chip-link){padding:8px 10px;font-size:13px}
+ body[data-sky] .shell header:has(.entry-links) .crumb{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+ body[data-sky] .shell header:has(.entry-links){padding-inline:12px}
+ body[data-sky] header .brand{font-size:clamp(14px,4.5vw,18px)}
+ body[data-sky] main .actions>*{max-width:100%;white-space:normal}
+}

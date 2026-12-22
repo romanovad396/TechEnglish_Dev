@@ -4,11 +4,19 @@ if(!base)throw Error('Set SITE_URL to the public HTTPS origin');
 const origin=new URL(base).origin;
 if(!origin.startsWith('https://'))throw Error('SITE_URL requires HTTPS');
 const paths=JSON.parse(fs.readFileSync('routes.json','utf8'));
-const icons='<link rel="manifest" href="/manifest.webmanifest"><script defer src="/install.js"></script><link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any"><link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">';
+const entry='<span class="entry-links"><a href="/account/?mode=login" data-nav data-ru="Войти">Sign in</a><a href="/account/?mode=register" data-nav data-ru="Регистрация">Create account</a></span>';
+const icons='<link rel="stylesheet" href="/editor.css">'+'<link rel="manifest" href="/manifest.webmanifest"><script defer src="/install.js"></script><link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any"><link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">';
 const infoLinks='<nav class="info-links"><a href="/about/" data-ru="О проекте">About</a><a href="/privacy/" data-ru="Конфиденциальность">Privacy</a><a href="/terms/" data-ru="Условия использования">Terms of use</a><a href="/feedback/" data-ru="Обратная связь">Feedback</a><a href="/install/" data-ru="Установить">Install</a></nav>';
 for(const path of new Set([...paths,'/account/','/study/'])){
  const file='public'+path+'index.html';
  let html=fs.readFileSync(file,'utf8').replaceAll(icons,'').replaceAll(infoLinks,'');
+ if(path!=='/study/'){
+   html=html.replace(/<header>[\s\S]*?<\/header>/,header=>header
+     .replace(/<span class="entry-links">[\s\S]*?<\/span>/,'')
+     .replace('<a href="/account/">My account</a>','')
+     .replace('</nav>',entry+'</nav>'));
+   if(!html.includes(entry))throw Error('Missing account navigation '+path);
+ }
  if(path==='/account/'&&!html.includes('</footer>'))html=html.replace('</body>','<footer></footer></body>');
  html=html.replace('</footer>',infoLinks+'</footer>');
  fs.writeFileSync(file,html.replace('</head>',icons+'</head>'));
