@@ -43,6 +43,9 @@
  body[data-sky=quiet] .shell header .crumb{display:none}
  body[data-sky=quiet] .shell header .header-right{flex:1;justify-content:flex-end;flex-wrap:wrap;min-width:0;gap:5px}
  body[data-sky=quiet] .shell header .header-right i{display:none}
- body[data-sky=quiet] .shell header .header-right [data-chip]{max-width:94px}
+ body[data-sky=quiet] .shell header .header-right [data-chip]{max-width:none}
+ body[data-sky=quiet] .shell header [data-chip] span{display:none}
  #wallet{padding:8px 6px;font-size:12px}
 }
+
+#wallet:empty{display:none}
