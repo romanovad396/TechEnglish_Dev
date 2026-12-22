@@ -1,7 +1,7 @@
 const paths={headset:'M3 16v-4a9 9 0 0 1 18 0v4M3 14h4v7H5a2 2 0 0 1-2-2zM21 14h-4v7h2a2 2 0 0 0 2-2z',dashboard:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',path:'M3 5l6-2 6 3 6-2v15l-6 2-6-3-6 2z M9 3v15 M15 6v15',terminal:'M3 5h18v15H3z M7 10l3 3-3 3 M13 16h4',book:'M12 6C9 3 5 4 2 5v14c3-1 7-2 10 1 3-3 7-2 10-1V5c-3-1-7-2-10 1z M12 6v14',folder:'M3 6h7l2 3h9v11H3z',spark:'M12 3l2.2 6.7L21 12l-6.8 2.3L12 21l-2.3-6.7L3 12l6.7-2.3z',settings:'M10 3h4l1 3 3-1 2 3-2 3 2 2-1 4-4 1-1 3h-4l-1-3-3-1-2-3 2-3-1-3 3-2 2 1z M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0',chev:'M9 5l7 7-7 7',sun:'M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M12 2v2 M12 20v2 M2 12h2 M20 12h2 M5 5l2 2 M17 17l2 2 M19 5l-2 2 M7 17l-2 2',menu:'M3 5h18 M3 12h18 M3 19h18',time:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0 M12 6v6l4 2',play:'M7 4l13 8-13 8z',calendar:'M3 6h18v15H3z M7 3v5 M17 3v5 M3 11h18',bot:'M5 7h14v2h2v9h-2v2H5v-2H3V9h2z M12 7V3h3 M8 12v2 M16 12v2 M9 17h6',chat:'M3 4h18v13H9l-5 4v-4H3z',layers:'M12 3l10 5-10 5L2 8z M3 12l9 5 9-5 M3 16l9 5 9-5'};
 const icon=k=>'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[k]+'"/></svg>';
 document.querySelectorAll('[data-i]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.i)));
-const $=s=>document.querySelector(s), labels={team:'Team chat',sound:'Pronunciation',lab:'Case lab',overview:'Overview',practice:'Practice',materials:'Library',universe:'Developer Universe'};
+const $=s=>document.querySelector(s), labels={shop:'XP Shop',team:'Team chat',sound:'Pronunciation',lab:'Case lab',overview:'Overview',practice:'Practice',materials:'Library',universe:'Developer Universe'};
 const modes=[['code','Code in English','Read code and describe what it does.','Code and vocabulary'],['interview','Interview Room','Rehearse a technical interview.','Conversation'],['docs','Docs Reading','Read documentation and learn new words.','Reading']];
 const practiceCards=()=>'<div class="prgrid">'+modes.map(([key,t,d,tag])=>'<button class="card prcard" data-mode="'+key+'"><img class="thumb" alt="" loading="lazy" decoding="async" src="art/'+key+'.png"><span class="prcopy"><h3>'+t+'</h3><p>'+d+'</p><span class="codehint">'+tag+'</span></span></button>').join('')+'</div>';
 function getStats(){return window.Course?.stats()||{xp:0,completed:0,words:0,streak:0,dates:[],goal:10}}
@@ -38,7 +38,21 @@ function skillLinks(){
  return '<div class="trainer-links">'+[['lab/listen','Listening','Аудирование'],['sound','Pronunciation','Произношение'],['team','Team chat','Рабочий чат'],['lab','Case lab','Практикум'],['universe','Developer Universe','Мир разработчика']].map(([page,en,ru])=>'<button class="softbtn" data-page="'+page+'" data-ru="'+ru+'">'+en+'</button>').join('')+'</div>';
 }
 function practiceHub(){return '<h1>Practice</h1><p class="listintro">Choose a situation to practise.</p>'+skillLinks()+portfolioLinks()+practiceCards()+'<div class="training-grid"><section class="card activity"><h2>Daily warm-up</h2><p>Five grammar and vocabulary questions.</p><button class="limebtn" data-act="warmup">Start warm-up</button></section><section class="card activity"><h2>Word review</h2><p>Review words from your own list.</p><button class="limebtn" data-act="review">Review words</button></section></div>'}
+function updateWallet(){
+ $('#wallet').textContent='✦ '+XPShop.balance(XPShop.read())+' XP';
+}
+function mountShop(){
+ updateWallet();
+ const host=$('#xpStore');
+ if(host)XPShop.mount(host,{portrait,current:()=>face[0],equip(item){
+  if(!faces.some(f=>f[0]===item[0])){faces.push(item);refreshFaces()}
+  face=item;
+  $('.avatar').innerHTML=portrait(face);
+  window.studyStore.setItem('te-avatar',face[0]);
+ }});
+}
 function render(event){
+ updateWallet();
  const [route,id]=location.hash.slice(1).split('/');
  const page=Object.hasOwn(labels,route)?route:'overview';
  if(event?.type==='coursechange'&&page==='materials'&&$('#sources'))return;
@@ -50,8 +64,10 @@ function render(event){
  window.SoundLab?.unmount();
  window.WorkLab.unmount();
  const listening=page==='lab'&&id==='listen';
+ if(page==='shop')$('#crumb').dataset.ru='Магазин XP';else delete $('#crumb').dataset.ru;
  $('#crumb').textContent=listening?'Listening':labels[page];
- $('main').innerHTML=page==='team'?'<div id="team"></div>':page==='sound'?'<div id="soundlab"></div>':page==='overview'?overview():page==='practice'?practiceHub():page==='universe'?(window.ByteGame?.page()||materials()):page==='lab'?'<div id="worklab" class="wl"></div>':materials();
+ $('main').innerHTML=page==='shop'?'<div id="xpStore" data-no-i18n></div>':page==='team'?'<div id="team"></div>':page==='sound'?'<div id="soundlab"></div>':page==='overview'?overview():page==='practice'?practiceHub():page==='universe'?(window.ByteGame?.page()||materials()):page==='lab'?'<div id="worklab" class="wl"></div>':materials();
+ if(page==='shop')mountShop();
  if(page==='team')window.TeamLab.mount($('#team'));
  if(page==='overview'){
   window.TeamLab.plan($('#byte-plan'));
@@ -83,11 +99,14 @@ const faces=[
 function portrait([,,bg,art]){
  return '<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="'+bg+'"/><path d="M9 8v6m-3-3h6m41 40v6m-3-3h6" stroke="#fff" stroke-width="2" opacity=".75"/><g fill="none" stroke="#191933" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">'+art+'</g></svg>';
 }
+const unlockedFaces=new Set(XPShop.read().owned);
+for(const item of XPShop.items)if(item.face&&unlockedFaces.has(item.id))faces.push(item.face);
 let face=faces.find(([id])=>id===window.studyStore.getItem('te-avatar'))||faces[0];
 $('.avatar').innerHTML=portrait(face);
 $('#profile-email').textContent=window.guestMode?'Guest':$('#email').textContent;
 if(window.guestMode)$('#profile-email').dataset.nav='';
-$('.face-grid').innerHTML=faces.map(item=>'<label data-nav title="'+item[1]+'"><input data-nav type="radio" name="face" aria-label="'+item[1]+'" value="'+item[0]+'">'+portrait(item)+'</label>').join('');
+function refreshFaces(){$('.face-grid').innerHTML=faces.map(item=>'<label data-nav title="'+item[1]+'"><input data-nav type="radio" name="face" aria-label="'+item[1]+'" value="'+item[0]+'">'+portrait(item)+'</label>').join('');}
+refreshFaces();
 function displayName(){
  const email=$('#email'),name=[profile.first,profile.last].filter(Boolean).join(' ');
  if(window.guestMode&&!name){email.dataset.nav='';email.textContent='Guest';}
@@ -126,6 +145,7 @@ function networkStatus(){const status=$('.header-right .mono');status.textConten
 window.addEventListener('online',networkStatus);window.addEventListener('offline',networkStatus);networkStatus();
 
 window.addEventListener('te-language-change',()=>{
+ if($('#xpStore'))mountShop();
  const plan=$('#byte-plan');
  if(plan){plan.replaceChildren();window.TeamLab.plan(plan);window.TeamLab.guide($('#quick-tour'))}
  const el=document.querySelector('[data-today]');if(el)el.textContent=new Intl.DateTimeFormat(window.TENav.language(),{weekday:'short',day:'numeric',month:'short'}).format(new Date());});

@@ -2,11 +2,11 @@
 (() => {
  let serial=0;
  const poses=['ready','wave','think','care','listen','happy','combo','win','type','review'];
- function robot(rank=1,mood='ready'){
+ function robot(rank=1,mood='ready',look=window.XPShop?.outfit()||{}){
   if(!poses.includes(mood))mood='ready';
   if(![1,2,3].includes(rank))rank=1;
   const uid='byte'+(++serial), paint=name=>'url(#'+uid+name+')';
-  const [rim,shade,glow]=[
+  const [rim,shade,glow]=look.paint||[
    ['#bceaff','#7965db','#baff94'],['#e7ccff','#8654da','#9ff8ff'],['#baffef','#318793','#fff69f']
   ][rank-1];
   const joy=['happy','combo','win'].includes(mood),care=mood==='care',think=['review','think'].includes(mood);
@@ -38,6 +38,7 @@
      ${care?'<path d="M52 54l13-6m38 0 13 6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>':''}
      <path class="bt-mouth" d="${joy?'M75 75Q84 92 93 75Z':think?'M80 78h8':care?'M78 79q6-5 12 0':'M77 76q7 8 14 0'}" stroke="${glow}" fill="${joy?glow:'none'}" stroke-width="3" stroke-linecap="round"/>
      <path d="M49 76h6m58 0h6" stroke="#ff9fb7" stroke-width="4" stroke-linecap="round"/></g>
+     ${look.gear||''}
     </g>
     ${arm('left',24)}${arm('right',124)}
     ${mood==='type'?'<path d="M49 112h70l-5 24H54z" fill="#525693" stroke="#a5c4fa" stroke-width="2"/><path d="M80 123h8" stroke="white" stroke-width="4"/>':''}

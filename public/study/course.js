@@ -505,6 +505,9 @@ function finish(){
  const misses=[...new Set(r.marks.filter(m=>m.correct===false&&!m.personal).map(m=>m.l))];
  if(r.mode==='drill'&&!misses.length&&!unclear)delete data.errors[r.l.id];
  actions=misses.length?'<h3>Review plan</h3>'+misses.map(i=>btn('drill-'+i,esc(lessons[i].title)+' · short review')).join(''):'';
+ if(r.mode==='lesson'&&window.XPShop?.bonus(c,r.items.length)){
+  actions+='<p data-ru="Бонус дня · +25 XP в магазин">Daily shop bonus · +25 XP</p>';
+ }
  if(r.mode==='lesson'){addWord(r.l);actions+='<p><span data-nav>Added to your vocabulary ·</span> <b lang="en">'+esc(r.l.word)+'</b> — '+esc(r.l.meaning)+'.</p>';}
  if(r.mode==='lesson')actions+=btn('case-'+r.l.id,'Try the case','ce-secondary')+' ';actions+=btn('catalog','Back to lessons','ce-main');
  }

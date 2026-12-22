@@ -194,7 +194,7 @@ async function start(){
  if(account)signedIn(account);else guest();
  side.hidden=shell.hidden=false;
  window.TENav.sync();
- const scripts=['course','mentor','practice','byte-engine','byte','main'];
+ const scripts=['shop','course','mentor','practice','byte-engine','byte','main'];
  // Fetch in parallel while retaining the existing dependency order.
  for(const name of scripts){
   const link=document.createElement('link');link.rel='preload';link.as='script';link.href='/study/'+name+'.js';document.head.append(link);
