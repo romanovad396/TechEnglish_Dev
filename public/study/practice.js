@@ -139,6 +139,10 @@
       note:'Must marks a requirement. May allows the exception for historical records. Optional labels remain optional.'
     }
   );
+  docs.push(
+    {"title":"Read a validation result","file":"schema.safeParse()","excerpt":"a plain result object containing either the successfully parsed data or a ZodError","glossary":[["parsed data","data that passed validation"],["result object","an object that reports success or failure"],["validation","checking data against rules"]],"question":"A presentation title fails validation. What does safeParse() return?","choices":["A result object containing a ZodError.","A valid presentation with an empty title.","The ID of the presentation in the database."],"correct":0,"note":"When validation fails, safeParse returns success: false and an error. The editor can check that result before sending data to the server.","source":"Zod · Basics · MIT","url":"https://zod.dev/basics#handling-errors"},
+    {"title":"Read about a pending request","file":"PocketBase JS SDK","excerpt":"The SDK client will auto cancel duplicated pending requests for you.","glossary":[["pending request","a request that has not finished yet"],["duplicated","sent again while the earlier request is still running"],["cancel","stop before completion"]],"question":"Two identical list requests overlap under the default settings. What happens to the first pending request?","choices":["It is written to the database as a new record.","It is cancelled by the SDK.","It waits for the second request to finish."],"correct":1,"note":"By default, the SDK cancels an earlier matching request that is still running. Debouncing is different: it waits for a pause before sending a request.","source":"PocketBase JavaScript SDK · Auto cancellation · MIT","url":"https://github.com/pocketbase/js-sdk/blob/master/README.md#auto-cancellation"}
+  );
   interview.push(
     {
       title:'Explain your first project',speaker:'You have no industry experience yet. What did you build during your studies?',
@@ -209,7 +213,7 @@
   }
   function content(item){
     if(mode==='code')return '<div class="px-code"><div class="px-file">⌘ &nbsp;'+esc(item.file)+'</div><pre>'+item.lines.map((line,i)=>'<span class="px-codeline"><span aria-hidden="true">'+(i+1)+'</span><code>'+highlight(line)+'</code></span>').join('')+'</pre></div>';
-    if(mode==='docs'&&!item.method)return '<div class="px-passage"><code>'+esc(item.file)+'</code><blockquote lang="en">'+esc(item.excerpt)+'</blockquote></div><details class="px-gloss"><summary>Key words</summary><dl>'+item.glossary.map(([w,t])=>'<div><dt>'+esc(w)+'</dt><dd>'+esc(t)+'</dd></div>').join('')+'</dl></details>';
+    if(mode==='docs'&&!item.method)return '<div class="px-passage"><code>'+esc(item.file)+'</code><blockquote lang="en">'+esc(item.excerpt)+'</blockquote>'+(item.url?'<a href="'+esc(item.url)+'" target="_blank" rel="noopener noreferrer">'+esc(item.source)+'</a>':'')+'</div><details class="px-gloss"><summary>Key words</summary><dl>'+item.glossary.map(([w,t])=>'<div><dt>'+esc(w)+'</dt><dd>'+esc(t)+'</dd></div>').join('')+'</dl></details>';
     if(mode==='docs')return '<div class="px-passage"><code>'+esc(item.file)+'()</code><blockquote lang="en">'+esc(item.excerpt)+'</blockquote><a href="https://docs.python.org/3.12/library/pathlib.html#pathlib.'+(item.method==='with_suffix'?'PurePath':'Path')+'.'+item.method+'" target="_blank" rel="noopener noreferrer">Python 3.12 · pathlib</a></div><details class="px-gloss"><summary>Key words</summary><dl>'+item.glossary.map(([w,t])=>'<div><dt lang="en">'+esc(w)+'</dt><dd>'+esc(t)+'</dd></div>').join('')+'</dl></details>';
     return '<div class="px-passage"><span class="px-label">INTERVIEWER</span><blockquote lang="en">'+esc(item.speaker)+'</blockquote></div><details class="px-gloss"><summary>Useful phrases</summary><p lang="en">'+item.words.map(esc).join(' &nbsp; · &nbsp; ')+'</p></details>';
   }
